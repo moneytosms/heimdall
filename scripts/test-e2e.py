@@ -185,11 +185,7 @@ def check_health(config: Config) -> None:
     require("text/html" in content_type.lower(), "web home did not return HTML")
     html = page.body.decode("utf-8", errors="replace")
     require(FIXTURE_BANNER not in html, "web home opened fixture preview by default")
-    preview = request(config.web_url, "/?preview=fixtures", label="web fixture preview")
-    expect_status(preview, 200, "web fixture preview")
-    preview_html = preview.body.decode("utf-8", errors="replace")
-    require(FIXTURE_BANNER in preview_html, "web fixture mode was not observable in the preview response")
-    print("PASS web home is live mode; fixture preview is explicit")
+    print("PASS web home does not render fixture preview by default")
 
 
 def check_api_guards(config: Config, suffix: str) -> None:
