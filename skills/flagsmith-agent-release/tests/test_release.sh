@@ -94,6 +94,17 @@ export FAKE_MUTATIONS_FILE="$TEMP/mutations.log"
 
 python3 "$SKILL/tests/validate_skill.py" >/dev/null
 
+if FLAGSMITH_API_URL="http://flagsmith.example" bash "$SCRIPT" inspect --project 123 --environment Staging --flag support-agent-release --experiment 7 --output "$TEMP/remote-http.json" >/dev/null 2>&1; then
+  echo "plaintext HTTP to a non-loopback host unexpectedly passed" >&2
+  exit 1
+else
+  [[ "$?" == 2 ]]
+fi
+[[ ! -e "$TEMP/remote-http.json" ]]
+
+FLAGSMITH_API_URL="http://127.0.0.1:8000" bash "$SCRIPT" inspect --project 123 --environment Staging --flag support-agent-release --experiment 7 --output "$TEMP/loopback-ip.json" >/dev/null
+FLAGSMITH_API_URL="https://flagsmith.example" bash "$SCRIPT" inspect --project 123 --environment Staging --flag support-agent-release --experiment 7 --output "$TEMP/https-remote.json" >/dev/null
+
 SNAPSHOT="$TEMP/snapshot.json"
 PLAN="$TEMP/plan.json"
 ROLLBACK="$TEMP/rollback.json"
@@ -105,6 +116,14 @@ mode="$(stat -c '%a' "$SNAPSHOT" 2>/dev/null || stat -f '%Lp' "$SNAPSHOT")"
 [[ "$mode" == "600" ]]
 ! rg -q "$FLAGSMITH_ENVIRONMENT" "$SNAPSHOT"
 [[ ! -s "$FAKE_MUTATIONS_FILE" ]]
+
+jq '.context.api_url = "http://flagsmith.example"' "$SNAPSHOT" >"$TEMP/nonloopback-snapshot.json"
+if bash "$SCRIPT" plan --snapshot "$TEMP/nonloopback-snapshot.json" --candidate-key candidate --target-percent 10 --decision promote_candidate --reason "Should reject insecure URL" --identity "$IDENTITY" --output "$TEMP/insecure-plan.json" >/dev/null 2>&1; then
+  echo "plaintext HTTP snapshot unexpectedly passed" >&2
+  exit 1
+else
+  [[ "$?" == 2 ]]
+fi
 
 plan_output="$(bash "$SCRIPT" plan --snapshot "$SNAPSHOT" --candidate-key candidate --target-percent 10 --decision promote_candidate --reason "Reviewed native results" --identity "$IDENTITY" --output "$PLAN")"
 proposal_hash="$(jq -r '.proposal_sha256' "$PLAN")"

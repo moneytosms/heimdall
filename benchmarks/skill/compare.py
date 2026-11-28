@@ -77,6 +77,10 @@ def check_sha(value: Any, field: str) -> str:
     return value
 
 
+def reject_env_path_components(path: Path, field: str) -> None:
+    require(all(not part.startswith(".env") for part in path.parts), f"{field}: .env* paths are never accepted")
+
+
 def check_nonnegative_int(value: Any, field: str) -> int:
     require(isinstance(value, int) and not isinstance(value, bool) and value >= 0, f"{field} must be a nonnegative integer")
     return value
@@ -95,7 +99,7 @@ def check_evidence_file(
     rel = nonempty_string(raw_path, f"{run_id}.token_usage.evidence_file")
     candidate = Path(rel)
     require(not candidate.is_absolute(), f"{run_id}: token evidence path must be relative to the evidence file")
-    require(all(not part.startswith(".env") for part in candidate.parts), f"{run_id}: .env* files are never evidence inputs")
+    reject_env_path_components(candidate, f"{run_id}: token evidence")
     file = root / candidate
     require(not file.is_symlink(), f"{run_id}: token evidence symlinks are not accepted")
     try:
@@ -103,6 +107,7 @@ def check_evidence_file(
         resolved.relative_to(root.resolve(strict=True))
     except (FileNotFoundError, ValueError) as exc:
         raise EvidenceError(f"{run_id}: token evidence file is missing or outside the evidence directory") from exc
+    reject_env_path_components(resolved, f"{run_id}: token evidence")
     require(resolved.is_file(), f"{run_id}: token evidence must be a file")
     actual = file_digest(resolved)
     require(actual == check_sha(expected_sha, f"{run_id}.token_usage.evidence_sha256"), f"{run_id}: token evidence hash mismatch")
@@ -312,7 +317,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines = [
         "# Flagsmith release skill token comparison",
         "",
-        "Evidence gate: **passed**. Counts below are actual provider/agent usage records whose file hashes were checked.",
+        "Validation: **passed** for the submitted normalized usage records and their file hashes. The harness does not independently authenticate source logs or provider exports. An operator must manually verify each source-log hash and its connection to the normalized record before treating these figures as measured usage.",
         "",
         f"- Collected: {report['collected_at']}",
         f"- Task: `{report['comparison']['task_id']}`",
@@ -372,8 +377,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
+        reject_env_path_components(args.input, "input")
         evidence_path = args.input.resolve(strict=True)
-        require(not evidence_path.name.startswith(".env"), "input cannot be an .env* file")
+        reject_env_path_components(evidence_path, "input")
         doc = json.loads(evidence_path.read_text(encoding="utf-8"))
         current_skill_sha = skill_digest(args.skill_dir.resolve(strict=True))
         clean = validate_document(doc, evidence_path.parent, current_skill_sha)

@@ -3,6 +3,7 @@
 ## Preconditions
 
 - Every operation names a numeric project ID, environment name, feature, and experiment ID. The CLI environment key and API URL must be supplied through the private shell environment. The CLI config path must be explicit and exist. The environment lookup must resolve to the supplied project and exact environment name.
+- Use HTTPS for non-loopback Flagsmith API URLs. Plain HTTP is allowed only for `localhost` or a valid IPv4 loopback address in `127.0.0.0/8`.
 - CLI v2.0.0 flag writes require Flagsmith 2.263.0 or newer. If the server rejects the write, stop and report the CLI error privately; do not try raw API workarounds.
 - The experiment must be `completed`, its `feature.id` must match the selected feature, and native results must have `is_final: true` with a non-null payload. The operator reviews those results; scripts do not make promotion decisions.
 - The feature must have exactly one keyed candidate variant and a different baseline UUID in `default_value`. The environment flag must be enabled and match those UUIDs. Any segment or identity override blocks a rollout.

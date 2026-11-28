@@ -51,12 +51,31 @@ require_tools() {
   fi
 }
 
+validate_api_url() {
+  local url="$1" host octet
+  if [[ "$url" =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$ ]]; then
+    return 0
+  fi
+  [[ "$url" =~ ^http://([A-Za-z0-9.-]+)(:[0-9]{1,5})?/?$ ]] || die 2 "invalid_api_url" "FLAGSMITH_API_URL must be a plain http(s) origin without user-info, path, query, or fragment."
+  host="${BASH_REMATCH[1],,}"
+  [[ "$host" == "localhost" ]] && return 0
+  if [[ "$host" =~ ^127\.([0-9]{1,3}\.){2}[0-9]{1,3}$ ]]; then
+    local -a octets
+    IFS=. read -r -a octets <<<"$host"
+    for octet in "${octets[@]:1}"; do
+      ((10#$octet <= 255)) || die 2 "invalid_api_url" "Use HTTPS except for a valid loopback Flagsmith URL."
+    done
+    return 0
+  fi
+  die 2 "insecure_api_url" "Use HTTPS except for loopback Flagsmith URLs."
+}
+
 require_context() {
   require_tools
   [[ -n "${FLAGSMITH_CONFIG_PATH:-}" && -f "$FLAGSMITH_CONFIG_PATH" ]] || die 2 "missing_context" "Set FLAGSMITH_CONFIG_PATH to an existing isolated flagsmith.json."
   [[ -n "${FLAGSMITH_API_URL:-}" ]] || die 2 "missing_context" "Set FLAGSMITH_API_URL explicitly."
   [[ -n "${FLAGSMITH_ENVIRONMENT:-}" ]] || die 2 "missing_context" "Set FLAGSMITH_ENVIRONMENT in the private CLI context."
-  [[ "$FLAGSMITH_API_URL" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$ ]] || die 2 "invalid_api_url" "FLAGSMITH_API_URL must be a plain http(s) origin without user-info, path, query, or fragment."
+  validate_api_url "$FLAGSMITH_API_URL"
   local version
   version="$(flagsmith --version 2>/dev/null)" || die 3 "cli_unavailable" "Flagsmith CLI is unavailable."
   [[ "$version" == "flagsmith version v2.0.0" ]] || die 3 "unsupported_cli" "This skill is pinned to Flagsmith CLI v2.0.0."
@@ -139,7 +158,9 @@ snapshot_summary() {
 }
 
 check_release_state() {
-  local snapshot="$1" candidate_key="$2"
+  local snapshot="$1" candidate_key="$2" api_url
+  api_url="$(jq -er '.context.api_url | strings' "$snapshot")" || die 4 "unsafe_state" "Snapshot API URL is missing or invalid."
+  validate_api_url "$api_url"
   jq -e --arg key "$candidate_key" '
     .schema_version == 1 and .cli_version == "v2.0.0" and
     (.context.project_id | type == "number" and . > 0) and
