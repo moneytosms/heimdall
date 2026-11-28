@@ -1,0 +1,4 @@
+flask
+flagsmith
+requests
+python-dotenv
