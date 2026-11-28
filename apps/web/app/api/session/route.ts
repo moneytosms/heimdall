@@ -8,10 +8,12 @@ import {
   isSameOrigin,
   verifyOperatorSecret,
 } from "@/lib/session";
+import { readBoundedBody } from "@/lib/http";
 
 export const runtime = "nodejs";
 
 const failedLogins: number[] = [];
+const maxLoginBytes = 8 * 1024;
 
 function errorResponse(status: number, code: string, message: string) {
   return NextResponse.json(
@@ -54,9 +56,24 @@ export async function POST(request: Request) {
       "Too many sign-in attempts. Wait a minute and try again.",
     );
 
+  const bodyResult = await readBoundedBody(request, maxLoginBytes);
+  if (!bodyResult.ok) {
+    return errorResponse(
+      bodyResult.reason === "too_large" ? 413 : 400,
+      bodyResult.reason === "too_large"
+        ? "request_too_large"
+        : "invalid_request",
+      bodyResult.reason === "too_large"
+        ? "The sign-in request exceeds the 8 KB limit."
+        : "The sign-in request body could not be read.",
+    );
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(
+      new TextDecoder("utf-8", { fatal: true }).decode(bodyResult.body),
+    ) as unknown;
   } catch {
     return errorResponse(
       400,
