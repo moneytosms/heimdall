@@ -353,6 +353,15 @@ class Run:
                 raise RuntimeResolutionError(
                     "assignment source does not match Flagsmith evaluation"
                 )
+            if (
+                resolution.assignment.variant_key
+                != (evaluation.variant_key if evaluation.enrolled else None)
+                or resolution.assignment.experiment_id
+                != (descriptor.experiment.id if evaluation.enrolled else None)
+                or resolution.assignment.flagsmith_experiment_id
+                != (evaluation.experiment_id if evaluation.enrolled else None)
+            ):
+                raise RuntimeResolutionError("assignment attestation does not match Flagsmith")
             if not _same_descriptor(descriptor, resolution):
                 raise RuntimeResolutionError("runtime descriptor changed during assignment")
         except RuntimeScopeError:
@@ -377,9 +386,7 @@ class Run:
             variation_key=evaluation.variant_key if evaluation.enrolled else None,
             metric_key=metric_key,
             experiment_id=descriptor.experiment.id if evaluation.enrolled else None,
-            flagsmith_experiment_id=(
-                descriptor.experiment.flagsmith_experiment_id if evaluation.enrolled else None
-            ),
+            flagsmith_experiment_id=(evaluation.experiment_id if evaluation.enrolled else None),
         )
         if evaluation.enrolled:
             assert descriptor.experiment is not None
@@ -429,10 +436,12 @@ class Run:
                 or evaluation.experiment_id is None
             ):
                 raise RuntimeResolutionError("experiment assignment attestation is incomplete")
-            if not isinstance(evaluation.experiment_id, int) or isinstance(
-                evaluation.experiment_id, bool
+            if (
+                not isinstance(evaluation.experiment_id, int)
+                or isinstance(evaluation.experiment_id, bool)
+                or evaluation.experiment_id < 1
             ):
-                raise RuntimeResolutionError("Flagsmith experiment ID is not an integer")
+                raise RuntimeResolutionError("Flagsmith experiment ID is not a positive integer")
             body["variant_key"] = evaluation.variant_key
             body["flagsmith_experiment_id"] = evaluation.experiment_id
         try:
@@ -492,6 +501,9 @@ class Run:
                 if (
                     resolution.assignment.source != "fallback"
                     or resolution.assignment.release_id != release.id
+                    or resolution.assignment.variant_key is not None
+                    or resolution.assignment.experiment_id is not None
+                    or resolution.assignment.flagsmith_experiment_id is not None
                     or server_release.id != release.id
                     or server_release.sha256 != release.sha256
                 ):

@@ -251,17 +251,20 @@ class SupportAgentRuntime:
 
     @staticmethod
     def _assistant_tool_message(response: Completion) -> dict[str, Any]:
+        tool_calls = []
+        for call in response.tool_calls:
+            tool_call = {
+                "id": call.call_id,
+                "name": call.name,
+                "arguments": dict(call.arguments),
+            }
+            if call.provider_metadata is not None:
+                tool_call["provider_metadata"] = call.provider_metadata
+            tool_calls.append(tool_call)
         return {
             "role": "assistant",
             "content": response.content,
-            "tool_calls": [
-                {
-                    "id": call.call_id,
-                    "name": call.name,
-                    "arguments": dict(call.arguments),
-                }
-                for call in response.tool_calls
-            ],
+            "tool_calls": tool_calls,
         }
 
     @staticmethod
