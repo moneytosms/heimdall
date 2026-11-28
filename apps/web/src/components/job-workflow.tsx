@@ -69,6 +69,7 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
   const [mode, setMode] = useState<"offline" | "online">("offline");
   const [limit, setLimit] = useState("5");
   const [concurrency, setConcurrency] = useState("1");
+  const [maxProviderCalls, setMaxProviderCalls] = useState("");
   const [maxTokens, setMaxTokens] = useState("20000");
   const [maxCost, setMaxCost] = useState("");
   const [seed, setSeed] = useState("42");
@@ -104,6 +105,7 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
     event.preventDefault();
     const parsedLimit = Number(limit);
     const parsedConcurrency = Number(concurrency);
+    const parsedProviderCalls = Number(maxProviderCalls);
     const parsedTokens = Number(maxTokens);
     const parsedCost = Number(maxCost);
     const parsedSeed = Number(seed);
@@ -115,6 +117,8 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
       !Number.isInteger(parsedConcurrency) ||
       parsedConcurrency < 1 ||
       parsedConcurrency > 8 ||
+      !Number.isInteger(parsedProviderCalls) ||
+      parsedProviderCalls < 1 ||
       !Number.isInteger(parsedTokens) ||
       parsedTokens < 1 ||
       !Number.isFinite(parsedCost) ||
@@ -128,6 +132,7 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
       confirm_live: true,
       limit: parsedLimit,
       concurrency: parsedConcurrency,
+      max_provider_calls: parsedProviderCalls,
       max_total_tokens: parsedTokens,
       max_cost_usd: parsedCost,
       seed: parsedSeed,
@@ -162,6 +167,7 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
   }
 
   const tokenValue = Number(maxTokens);
+  const providerCallsValue = Number(maxProviderCalls);
   const costValue = Number(maxCost);
   const formValid =
     Number.isInteger(Number(limit)) &&
@@ -169,6 +175,8 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
     Number.isInteger(Number(concurrency)) &&
     Number(concurrency) >= 1 &&
     Number(concurrency) <= 8 &&
+    Number.isInteger(providerCallsValue) &&
+    providerCallsValue > 0 &&
     Number.isInteger(tokenValue) &&
     tokenValue > 0 &&
     Number.isInteger(Number(seed)) &&
@@ -181,7 +189,7 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
   return (
     <SectionCard
       title="Start a benchmark job"
-      description="Offline and online modes both call an LLM. The API must enforce its job and budget policy."
+      description="Offline and online modes both call an LLM. Jobs require explicit call, token and cost ceilings, plus server-side opt-in."
     >
       {preview && (
         <StateMessage kind="info" title="Fixture preview is read-only">
@@ -249,6 +257,20 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
           </label>
         </div>
         <div className="field-grid">
+          <label className="field-label" htmlFor="job-provider-calls">
+            Maximum provider calls
+            <input
+              id="job-provider-calls"
+              className="text-input"
+              type="number"
+              min="1"
+              step="1"
+              value={maxProviderCalls}
+              onChange={(event) => setMaxProviderCalls(event.target.value)}
+              placeholder="Required call ceiling"
+              required
+            />
+          </label>
           <label className="field-label" htmlFor="job-cost">
             Maximum cost (USD)
             <input
@@ -287,6 +309,13 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
             <span>
               I authorize live model work up to{" "}
               <strong>
+                {Number.isFinite(providerCallsValue)
+                  ? providerCallsValue.toLocaleString()
+                  : "—"}{" "}
+                provider calls
+              </strong>
+              ,{" "}
+              <strong>
                 {Number.isFinite(tokenValue)
                   ? tokenValue.toLocaleString()
                   : "—"}{" "}
@@ -304,8 +333,9 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
             </span>
           </label>
           <span className="job-note">
-            <CircleDollarSign size={13} aria-hidden="true" /> A cost cap is
-            required. No pricing or results are assumed by this form.
+            <CircleDollarSign size={13} aria-hidden="true" /> Provider-call and
+            cost ceilings are required. No pricing or results are assumed by
+            this form.
           </span>
         </div>
         {error && (

@@ -14,7 +14,7 @@ describe("job launch acknowledgement", () => {
     vi.unstubAllGlobals();
   });
 
-  it("requires a budget acknowledgement and sends confirm_live", async () => {
+  it("requires a budget acknowledgement and sends hard execution ceilings", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -39,6 +39,9 @@ describe("job launch acknowledgement", () => {
     fireEvent.change(screen.getByLabelText("Maximum cost (USD)"), {
       target: { value: "5" },
     });
+    fireEvent.change(screen.getByLabelText("Maximum provider calls"), {
+      target: { value: "10" },
+    });
     fireEvent.click(
       screen.getByRole("checkbox", { name: /I authorize live model work/i }),
     );
@@ -50,6 +53,7 @@ describe("job launch acknowledgement", () => {
     expect(JSON.parse(String(init.body))).toMatchObject({
       mode: "offline",
       confirm_live: true,
+      max_provider_calls: 10,
       max_cost_usd: 5,
     });
     expect(new Headers(init.headers).get("idempotency-key")).toBeTruthy();
