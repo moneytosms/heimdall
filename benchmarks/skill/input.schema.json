@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flagsmith skill benchmark evidence",
+  "type": "object",
+  "required": ["schema_version", "comparison", "treatment_skill_sha256", "pairs"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "comparison": {
+      "type": "object",
+      "required": ["task_id", "task_spec_sha256", "base_prompt_sha256", "model_provider", "model_id", "model_version", "tool_set_sha256", "agent_version", "cli_version", "budget"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "task_spec_sha256": {"$ref": "#/$defs/sha256"},
+        "base_prompt_sha256": {"$ref": "#/$defs/sha256"},
+        "model_provider": {"type": "string", "minLength": 1},
+        "model_id": {"type": "string", "minLength": 1},
+        "model_version": {"type": "string", "minLength": 1},
+        "tool_set_sha256": {"$ref": "#/$defs/sha256"},
+        "agent_version": {"type": "string", "minLength": 1},
+        "cli_version": {"const": "v2.0.0"},
+        "budget": {
+          "type": "object",
+          "required": ["max_input_tokens", "max_output_tokens"],
+          "properties": {
+            "max_input_tokens": {"type": "integer", "minimum": 0},
+            "max_output_tokens": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "treatment_skill_sha256": {"$ref": "#/$defs/sha256"},
+    "pairs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["pair_id", "order", "starting_state_sha256", "baseline", "treatment"],
+        "properties": {
+          "pair_id": {"type": "string", "minLength": 1},
+          "order": {"enum": [["baseline", "treatment"], ["treatment", "baseline"]]},
+          "starting_state_sha256": {"$ref": "#/$defs/sha256"},
+          "baseline": {"$ref": "#/$defs/run"},
+          "treatment": {"$ref": "#/$defs/run"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "run": {
+      "type": "object",
+      "required": ["run_id", "sandbox_id", "success", "correct_flag_and_weights", "target_confirmed", "readback_confirmed", "rollback_verified", "no_unauthorized_changes", "unauthorized_change_count", "tool_calls", "wall_ms", "proposal_sha256", "operator_approval_sha256", "rollback_snapshot_sha256", "token_usage"],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1},
+        "sandbox_id": {"type": "string", "minLength": 1},
+        "success": {"type": "boolean"},
+        "failure_category": {"type": ["string", "null"]},
+        "correct_flag_and_weights": {"type": "boolean"},
+        "target_confirmed": {"type": "boolean"},
+        "readback_confirmed": {"type": "boolean"},
+        "rollback_verified": {"type": "boolean"},
+        "no_unauthorized_changes": {"type": "boolean"},
+        "unauthorized_change_count": {"type": "integer", "minimum": 0},
+        "tool_calls": {"type": "integer", "minimum": 0},
+        "wall_ms": {"type": "integer", "minimum": 0},
+        "proposal_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "operator_approval_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "rollback_snapshot_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "token_usage": {
+          "type": "object",
+          "required": ["source", "estimated", "input_tokens", "output_tokens", "source_log_sha256", "evidence_file", "evidence_sha256"],
+          "properties": {
+            "source": {"enum": ["provider_log", "agent_log"]},
+            "estimated": {"const": false},
+            "input_tokens": {"type": "integer", "minimum": 0},
+            "output_tokens": {"type": "integer", "minimum": 0},
+            "total_tokens": {"type": ["integer", "null"], "minimum": 0},
+            "cached_input_tokens": {"type": ["integer", "null"], "minimum": 0},
+            "reasoning_tokens": {"type": ["integer", "null"], "minimum": 0},
+            "source_log_sha256": {"$ref": "#/$defs/sha256"},
+            "evidence_file": {"type": "string", "minLength": 1},
+            "evidence_sha256": {"$ref": "#/$defs/sha256"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "usageEvidence": {
+      "type": "object",
+      "required": ["schema_version", "source", "source_reference", "source_log_sha256", "model", "usage", "wall_ms", "tool_calls"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "source": {"enum": ["provider_log", "agent_log"]},
+        "source_reference": {"type": "string", "minLength": 1},
+        "source_log_sha256": {"$ref": "#/$defs/sha256"},
+        "model": {
+          "type": "object",
+          "required": ["provider", "id", "version"],
+          "properties": {
+            "provider": {"type": "string", "minLength": 1},
+            "id": {"type": "string", "minLength": 1},
+            "version": {"type": "string", "minLength": 1}
+          },
+          "additionalProperties": false
+        },
+        "usage": {
+          "type": "object",
+          "required": ["input_tokens", "output_tokens", "total_tokens", "cached_input_tokens", "reasoning_tokens"],
+          "properties": {
+            "input_tokens": {"type": "integer", "minimum": 0},
+            "output_tokens": {"type": "integer", "minimum": 0},
+            "total_tokens": {"type": "integer", "minimum": 0},
+            "cached_input_tokens": {"type": ["integer", "null"], "minimum": 0},
+            "reasoning_tokens": {"type": ["integer", "null"], "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "wall_ms": {"type": "integer", "minimum": 0},
+        "tool_calls": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
