@@ -68,8 +68,8 @@ class UrllibTransport:
 class FlagsmithNative:
     """Read and operate on the verified Flagsmith API surface.
 
-    Feature allocation and snapshot restore remain unsupported until the
-    upstream mutation semantics and rollback scope are approved and verified.
+    Production allocation uses the pinned experimental update-flag route and
+    requires a clean scope plus independent readback. Approval remains upstream.
     """
 
     def __init__(
@@ -127,6 +127,12 @@ class FlagsmithNative:
         if state.get("enabled") is not True:
             raise UnsupportedOperation("Flagsmith flag is disabled")
         allocations, base_value = self._state_allocations(state, options)
+        if binding.stable_release_id is not None and base_value != str(
+            binding.stable_release_id
+        ):
+            raise UnsupportedOperation(
+                "Flagsmith base release differs from the configured stable release"
+            )
         experiment = self._active_experiment(binding, environment_key, feature_id)
         active_id: int | None = None
         experiment_status: str | None = None
@@ -150,9 +156,7 @@ class FlagsmithNative:
             "active_experiment_id": active_id,
             "experiment_status": experiment_status,
             "variations": variations,
-            "stable_release_id": str(binding.stable_release_id)
-            if binding.stable_release_id is not None
-            else None,
+            "stable_release_id": base_value,
         }
         revision_input = {
             "feature_id": feature_id,
@@ -168,12 +172,291 @@ class FlagsmithNative:
     def set_allocation(
         self, binding: EnvironmentBinding, release_id: UUID, percentage: int
     ) -> None:
-        raise UnsupportedOperation("Flagsmith allocation mutation is not verified")
+        release = self._uuid_value(str(release_id), "allocation release id")
+        if not isinstance(percentage, int) or isinstance(percentage, bool):
+            raise UnsupportedOperation("Flagsmith allocation must be an integer")
+        self._percent(percentage)
+        context = self._allocation_context(binding)
+        if release == context["base_value"]:
+            raise UnsupportedOperation(
+                "The base release cannot be weighted as a variant"
+            )
+        matching_options = [
+            option
+            for option in context["options"].values()
+            if option["release_id"] == release
+        ]
+        if len(matching_options) != 1:
+            raise UnsupportedOperation(
+                "Allocation release must match exactly one existing Flagsmith variant"
+            )
+        weights = dict(context["option_weights"])
+        weights[matching_options[0]["id"]] = percentage
+        self._write_allocation(binding, context, weights)
 
     def restore_snapshot(
         self, binding: EnvironmentBinding, snapshot: dict[str, Any]
     ) -> None:
-        raise UnsupportedOperation("Flagsmith snapshot restore is not verified")
+        required = {
+            "flag_name",
+            "allocations",
+            "stable_release_id",
+            "active_experiment_id",
+            "experiment_status",
+            "revision",
+        }
+        if not isinstance(snapshot, dict) or not required.issubset(snapshot):
+            raise UnsupportedOperation("Flagsmith allocation snapshot is incomplete")
+        if snapshot["flag_name"] != binding.flag_name:
+            raise UnsupportedOperation("Snapshot flag does not match the binding")
+        if (
+            snapshot["active_experiment_id"] is not None
+            or snapshot["experiment_status"] is not None
+        ):
+            raise UnsupportedOperation(
+                "Snapshot restore is unsupported with an active experiment"
+            )
+        if (
+            not isinstance(snapshot["revision"], str)
+            or len(snapshot["revision"]) != 64
+            or any(
+                char not in "0123456789abcdef" for char in snapshot["revision"].lower()
+            )
+        ):
+            raise UnsupportedOperation(
+                "Flagsmith allocation snapshot revision is invalid"
+            )
+
+        context = self._allocation_context(binding)
+        try:
+            snapshot_base = self._uuid_value(
+                snapshot["stable_release_id"], "snapshot base release id"
+            )
+            raw_allocations = snapshot["allocations"]
+            if not isinstance(raw_allocations, dict):
+                raise UnsupportedOperation("Snapshot allocation map is invalid")
+            allocations = {
+                self._uuid_value(key, "snapshot allocation release id"): self._percent(
+                    value
+                )
+                for key, value in raw_allocations.items()
+            }
+        except (TypeError, ValueError):
+            raise UnsupportedOperation("Snapshot allocation map is invalid") from None
+        if snapshot_base != context["base_value"]:
+            raise UnsupportedOperation("Snapshot base release differs from live state")
+
+        option_release_ids = {
+            option["release_id"] for option in context["options"].values()
+        }
+        expected_releases = option_release_ids | {snapshot_base}
+        if set(allocations) != expected_releases:
+            raise UnsupportedOperation(
+                "Snapshot variants do not match the live Flagsmith variants"
+            )
+        weights = {
+            option_id: allocations[option["release_id"]]
+            for option_id, option in context["options"].items()
+        }
+        if sum(weights.values()) + allocations[snapshot_base] != 100:
+            raise UnsupportedOperation("Snapshot weights do not total 100 percent")
+        self._write_allocation(binding, context, weights)
+
+    def _allocation_context(self, binding: EnvironmentBinding) -> dict[str, Any]:
+        if binding.name.strip().casefold() != "production":
+            raise UnsupportedOperation(
+                "Production allocation changes are supported only in production"
+            )
+        environment_key = self._environment_key(binding)
+        project_id = self._project_id(binding)
+        headers = self._management_headers()
+        environment = self._request_json(
+            "GET",
+            self._path(f"environments/{self._segment(environment_key)}/"),
+            headers=headers,
+        )
+        if not isinstance(environment, dict):
+            raise FlagsmithUnavailable("Flagsmith environment response is invalid")
+        environment_id = self._positive_id(environment.get("id"), "environment id")
+        if (
+            environment.get("name") != binding.name
+            or self._positive_id(environment.get("project"), "environment project id")
+            != project_id
+        ):
+            raise UnsupportedOperation(
+                "Flagsmith environment does not match the bound project and name"
+            )
+        if "minimum_change_request_approvals" not in environment:
+            raise UnsupportedOperation(
+                "Flagsmith workflow state is unavailable; direct allocation is blocked"
+            )
+        if environment["minimum_change_request_approvals"] is not None:
+            raise UnsupportedOperation(
+                "Flagsmith change-request workflow blocks direct allocation"
+            )
+
+        features = self._get_pages(
+            headers,
+            self._path(
+                f"projects/{project_id}/features/",
+                query={"environment": environment_id},
+            ),
+        )
+        matches = [
+            item
+            for item in features
+            if isinstance(item, dict) and item.get("name") == binding.flag_name
+        ]
+        if len(matches) != 1:
+            raise UnsupportedOperation("Bound Flagsmith flag is missing or ambiguous")
+        feature = matches[0]
+        feature_id = self._positive_id(feature.get("id"), "feature id")
+        if str(feature.get("type", "")).casefold() != "multivariate":
+            raise UnsupportedOperation("Bound Flagsmith flag is not multivariate")
+        segment_override_count = feature.get("num_segment_overrides")
+        if (
+            not isinstance(segment_override_count, int)
+            or isinstance(segment_override_count, bool)
+            or segment_override_count != 0
+        ):
+            raise UnsupportedOperation(
+                "Flagsmith segment overrides must be absent for production allocation"
+            )
+        identity_overrides = feature.get("num_identity_overrides")
+        if not isinstance(identity_overrides, int) or isinstance(
+            identity_overrides, bool
+        ):
+            raise UnsupportedOperation(
+                "Flagsmith identity override count is unavailable; allocation is blocked"
+            )
+        if identity_overrides != 0:
+            raise UnsupportedOperation(
+                "Flagsmith identity overrides must be absent for production allocation"
+            )
+
+        options = self._feature_options(feature)
+        live = self._request_json(
+            "GET",
+            self._future_flag_url(environment_key, feature_id),
+            headers=headers,
+            url_is_absolute=True,
+        )
+        if not isinstance(live, dict):
+            raise FlagsmithUnavailable("Flagsmith allocation readback is invalid")
+        segment_overrides = live.get("segment_overrides")
+        if not isinstance(segment_overrides, list) or segment_overrides:
+            raise UnsupportedOperation(
+                "Flagsmith segment overrides must be absent for production allocation"
+            )
+        default = live.get("environment_default")
+        if not isinstance(default, dict) or default.get("enabled") is not True:
+            raise UnsupportedOperation(
+                "Flagsmith environment default is missing or disabled"
+            )
+        raw_value = default.get("value")
+        if not isinstance(raw_value, dict) or raw_value.get("type") != "string":
+            raise UnsupportedOperation("Flagsmith base release value is unsupported")
+        base_value = self._uuid_value(raw_value.get("value"), "base release value")
+        if binding.stable_release_id is not None and base_value != str(
+            binding.stable_release_id
+        ):
+            raise UnsupportedOperation(
+                "Flagsmith base release differs from the configured stable release"
+            )
+        if base_value in {option["release_id"] for option in options.values()}:
+            raise UnsupportedOperation(
+                "Flagsmith base release duplicates a multivariate option"
+            )
+
+        raw_variants = default.get("variants")
+        if not isinstance(raw_variants, list):
+            raise UnsupportedOperation("Flagsmith variant allocation is unavailable")
+        option_ids = set(options)
+        weights: dict[int, int] = {}
+        for item in raw_variants:
+            if not isinstance(item, dict):
+                raise UnsupportedOperation("Flagsmith variant allocation is invalid")
+            option_id = self._positive_id(item.get("id"), "variation option id")
+            if option_id in weights or option_id not in option_ids:
+                raise UnsupportedOperation(
+                    "Flagsmith variant allocations do not match the live options"
+                )
+            weights[option_id] = self._percent(item.get("weight"))
+        if set(weights) != option_ids:
+            raise UnsupportedOperation(
+                "Flagsmith variant allocations do not include every live option"
+            )
+        total = sum(weights.values())
+        if total > 100:
+            raise UnsupportedOperation(
+                "Flagsmith variant allocations exceed 100 percent"
+            )
+
+        if self._active_experiment(binding, environment_key, feature_id) is not None:
+            raise UnsupportedOperation(
+                "An active Flagsmith experiment blocks production allocation"
+            )
+        allocations = {
+            option["release_id"]: weights[option_id]
+            for option_id, option in options.items()
+        }
+        allocations[base_value] = 100 - total
+        return {
+            "environment_key": environment_key,
+            "feature_id": feature_id,
+            "options": options,
+            "option_weights": weights,
+            "base_value": base_value,
+            "allocations": allocations,
+        }
+
+    def _write_allocation(
+        self,
+        binding: EnvironmentBinding,
+        before: dict[str, Any],
+        weights: dict[int, int],
+    ) -> None:
+        options = before["options"]
+        if set(weights) != set(options):
+            raise UnsupportedOperation(
+                "Allocation update must include every Flagsmith variant"
+            )
+        if sum(weights.values()) > 100:
+            raise UnsupportedOperation(
+                "Flagsmith variant allocations exceed 100 percent"
+            )
+        expected = {
+            option["release_id"]: weights[option_id]
+            for option_id, option in options.items()
+        }
+        base_value = before["base_value"]
+        expected[base_value] = 100 - sum(weights.values())
+        body = {
+            "environment_default": {
+                "variants": [
+                    {"id": option_id, "weight": weights[option_id]}
+                    for option_id in sorted(options)
+                ]
+            }
+        }
+        # This pinned experimental route has no compare-and-swap token. The
+        # caller must recheck its approved operation hash before entering here.
+        self._request_json(
+            "PATCH",
+            self._future_flag_url(before["environment_key"], before["feature_id"]),
+            headers=self._management_headers(),
+            body=body,
+            url_is_absolute=True,
+        )
+        after = self._allocation_context(binding)
+        if (
+            after["base_value"] != base_value
+            or after["allocations"] != expected
+            or after["options"] != options
+        ):
+            raise FlagsmithUnavailable(
+                "Flagsmith allocation readback differs from the approved target; inspect state"
+            )
 
     def evaluate_identities(
         self, binding: EnvironmentBinding, identities: list[str]
@@ -998,6 +1281,7 @@ class FlagsmithNative:
             raise UnsupportedOperation("Flagsmith flag has no multivariate options")
         options: dict[int, dict[str, Any]] = {}
         keys: set[str] = set()
+        releases: set[str] = set()
         for raw in raw_options:
             if not isinstance(raw, dict):
                 raise UnsupportedOperation("Flagsmith variation option is invalid")
@@ -1009,8 +1293,13 @@ class FlagsmithNative:
                 )
             value = self._option_value(raw)
             release_id = self._uuid_value(value, "variation release value")
+            if release_id in releases:
+                raise UnsupportedOperation(
+                    "Flagsmith variations must map to unique release UUIDs"
+                )
             options[option_id] = {"id": option_id, "key": key, "release_id": release_id}
             keys.add(key)
+            releases.add(release_id)
         return options
 
     def _state_allocations(
@@ -1026,7 +1315,14 @@ class FlagsmithNative:
             raise UnsupportedOperation(
                 "Flagsmith multivariate allocation shape is unsupported"
             )
-        allocations: dict[str, int] = {}
+        if base_value in {option["release_id"] for option in options.values()}:
+            raise UnsupportedOperation(
+                "Flagsmith base release duplicates a multivariate option"
+            )
+        allocations: dict[str, int] = {
+            option["release_id"]: 0 for option in options.values()
+        }
+        allocations[base_value] = 0
         total = 0
         for item in values:
             if not isinstance(item, dict):
@@ -1208,6 +1504,16 @@ class FlagsmithNative:
         if query:
             encoded += "?" + urllib.parse.urlencode(query)
         return encoded
+
+    def _future_flag_url(self, environment_key: str, feature_id: int) -> str:
+        parsed = urllib.parse.urlsplit(self.api_url)
+        api_path = parsed.path.rstrip("/")
+        prefix = api_path[: -len("/api/v1")] if api_path.endswith("/api/v1") else ""
+        path = (
+            f"{prefix}/api/__future__/environments/"
+            f"{self._segment(environment_key)}/features/{feature_id}/"
+        )
+        return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, path, "", ""))
 
     def _url(self, path: str) -> str:
         return urllib.parse.urljoin(self.api_url, path)
