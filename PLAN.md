@@ -1,0 +1,146 @@
+# Project plan (all tracks)
+
+Hackathon: Toggle Wars (WeMakeDevs x Flagsmith). Submissions close 8 PM IST, Nov 29, 2026. Late entries are not accepted.
+Rules that shape the plan:
+- Teams of 1 to 4. Each person is on one team, each team submits ONE project (Rule 1).
+- One project can enter several tracks and is judged in each (Rule 5).
+- Submission needs a public GitHub repo, a README with setup steps and how Flagsmith is used, and a short demo video.
+- Flagsmith must be a core part of the project. AI coding tools are allowed, but every member must be able to explain the code.
+
+## 1. One project, four tracks
+One repo, one README, one demo video. Each track is a feature of the same project, not a separate folder or project.
+
+Project idea: a security alert triage dashboard whose behaviour is controlled and tested through Flagsmith.
+
+| Track | Prize | How the project covers it |
+|---|---|---|
+| T1 Test Something Real | $2,000 | The dashboard runs one real A/B test: severity-ranked vs time-ordered alerts, click metric, 50/50 split |
+| T2 AI Agents and Feature Flags | $1,000 | An agent that sets up that experiment from a prompt using the Flagsmith CLI or API, with a human approving changes |
+| T3 Build on Open Source Flagsmith | PS5 + GTA 6 | Flagsmith self-hosted with Docker Compose, the whole project runs as a reusable starter template |
+| T4 Flagsmith Agent Skills | $500 | An Agent Skill that guides a coding agent through the same experiment job using only the CLI, token count recorded |
+
+Scorecard (all tracks): use of Flagsmith, impact, creativity, demo video.
+
+## 2. Priority order
+Time is short (about 1.5 days), so build in this order and stop adding scope when time runs out:
+1. T1 core (must finish): app, flag, experiment, results, README, video.
+2. T2 agent (second): reuses the flag and experiment definitions from T1.
+3. T3 self-hosting (third): a docker-compose file and a switch for the app to point at it.
+4. T4 skill (last): a SKILL.md written from what T2 already proved works.
+A half-done track hurts the project. Enter only the tracks that are working and demoed by the deadline.
+
+## 3. T1: the experiment
+- Hypothesis: a severity-ranked alert list makes analysts open an alert more often than a time-ordered list.
+- Flag: `alert_order`, multivariate, values `control` (time order, newest first, plain rows) and `ranked` (severity order with colored badges).
+- Split: 50/50. Primary metric: an alert click.
+- Traffic: simulated visitors with stable identities, seeded and logged.
+- Decision rule: ship `ranked` if its click rate is higher and Flagsmith reports a significant difference. Otherwise keep `control` and report the result honestly.
+- Decisions already made by the team: security alert UI, Flagsmith Cloud for T1, Flask and plain JS, click metric.
+
+Judges want one experiment done well, a clear hypothesis, versions behind a flag, a metric from real events and results you can explain. Only about 4 days of data exist, so a click is the right metric.
+
+## 4. T2: AI agent
+- Input: a plain-English prompt such as "test ranked vs time-ordered alerts, measure clicks".
+- Action: creates the flag, variants and experiment through the Flagsmith CLI or API.
+- Safety: prints a diff of the planned changes and waits for a human yes before applying anything.
+- Judged on: use of the CLI, API or MCP server, real time saved, human approval, clear output.
+- Not verified: no MCP server link is listed on the resources page. Check the Flagsmith docs and Discord before relying on one.
+
+## 5. T3: self-hosted Flagsmith
+- `docker-compose.yml` that runs Flagsmith with Experimentation included. Doc: https://docs.flagsmith.com/deployment-self-hosting/hosting-guides/docker#experimentation
+- The app reads the API URL and environment key from `.env`, so one switch points it at Cloud or at the self-hosted instance.
+- Judged on: self-hosting, integrations and plugins, developer tools, easy for others to reuse. Write the README so a stranger can run it in a few commands.
+- Open decision for the team: T1 uses Cloud. The final demo for T3 should run against the self-hosted instance. Decide which one the demo video uses.
+
+## 6. T4: Agent Skill
+- A skill folder in the Agent Skills format (https://agentskills.io/specification) that takes a coding agent through the whole job: create flag, variants, experiment, check results, ship the winner.
+- Uses only the Flagsmith CLI. Docs: https://docs.flagsmith.com/integrating-with-flagsmith/CLI
+- Judged on: completing the whole job, token efficiency (record the token count of the demo run), creative CLI use, safety around production changes.
+- Winning skills are merged into the official Flagsmith skills repo. Its link is not on the resources page, so find it before submitting.
+
+## 7. Repository layout (flat, at the repo root)
+| Path | Purpose | Track |
+|---|---|---|
+| README.md | Single README: setup, how Flagsmith is used, results | all |
+| PLAN.md | This file | all |
+| requirements.txt, .gitignore | Python deps, keeps .env out of git | all |
+| app.py | Flask routes: GET /, POST /event | T1 |
+| alerts.py | Static security alerts with severity and timestamp | T1 |
+| templates/, static/ | Page, variants, click tracking, styling | T1 |
+| simulate.py | Seeded visitor simulator, writes results/<timestamp>/ | T1 |
+| results/ | Timestamped outputs, seed logged in each run | T1 |
+| agent/ | Prompt-to-experiment tool | T2 |
+| docker-compose.yml | Self-hosted Flagsmith | T3 |
+| skills/ | Agent Skill folder | T4 |
+
+## 8. Setup instructions
+Local:
+1. `python -m venv venv && source venv/bin/activate`
+2. `pip install -r requirements.txt`
+3. Create `.env` in the repo root (never commit it) with `FLAGSMITH_ENV_KEY` and `SEED=42`.
+
+Flagsmith Cloud (free tier, done by a team member):
+1. Sign up at https://app.flagsmith.com. Create an organisation and a project.
+2. Open the Development environment. The client-side environment key is shown during onboarding and later under the environment Settings, SDK Keys. Put it in `.env`.
+3. Features, Create Feature: name `alert_order`, multivariate, default value `control`, one variation `ranked` at 50% weight, enable the flag.
+4. Set up the experiment (split and success metric) following https://docs.flagsmith.com/experimentation. UI button names may differ from this plan, record the real steps in the README.
+5. Do not paste the key into chats or commit it.
+
+## 9. Build steps (commit and push after each)
+1. Skeleton: README, .gitignore, requirements (done).
+2. Flask app, alert data, flag read via the Flagsmith Python SDK.
+3. Frontend with both variants and click tracking.
+4. Simulator with fixed seed, results folder.
+5. Wire Flagsmith Experimentation (flag, split, metric), results in README. First read the Experimentation docs, the metric mechanism is not verified yet:
+   - https://docs.flagsmith.com/experimentation
+   - https://docs.flagsmith.com/experimentation/set-up-with-a-coding-agent
+   - https://docs.flagsmith.com/experimentation/example-paypal-button
+   - https://github.com/Flagsmith/experimentation-demo-app
+6. T2 agent.
+7. T3 docker-compose and the Cloud or self-hosted switch.
+8. T4 skill.
+9. Demo video, final README pass, public repo check, submit.
+
+## 10. Timeline (IST)
+| When | Work |
+|---|---|
+| Nov 28 evening | Flagsmith account and flag, steps 2 and 3 |
+| Nov 28 night | Step 4, read the Experimentation docs |
+| Nov 29 morning | Step 5, first full experiment run |
+| Nov 29 late morning to early afternoon | Steps 6 and 7, only if T1 is working |
+| Nov 29 1 PM | Freeze scope. T4 only if everything else works |
+| Nov 29 3 PM | Record the demo video |
+| Nov 29 by 6 PM | Submit, leaving a 2 hour buffer before 8 PM |
+
+## 11. Demo video script (2 to 3 minutes, no length limit is stated)
+1. Problem (20 s): long alert lists, does ordering change what analysts open?
+2. Hypothesis and flag (30 s): `alert_order` in Flagsmith with the 50/50 split.
+3. App (40 s): control and ranked side by side.
+4. Experiment run (30 s): run `simulate.py`, show the seed.
+5. Results (30 s): Flagsmith results, the winner or an honest null result.
+6. Ship (20 s): flip the flag for everyone without a redeploy.
+7. Extras for the tracks that are working: agent prompt to experiment (T2), self-hosted instance (T3), skill run with token count (T4).
+
+## 12. Submission checklist
+- [ ] Every team member registered with a WeMakeDevs account
+- [ ] Public GitHub repo (moneytosms/heimdall must be made public)
+- [ ] README with setup steps and how Flagsmith is used
+- [ ] Demo video of the working project
+- [ ] Flagsmith clearly a core part of the project
+- [ ] Tracks entered match what is actually working and demoed
+- [ ] Submission form location confirmed (not stated on the rules page, check the Overview or Schedule tab or the registration flow)
+- [ ] Optional: star Flagsmith on GitHub for the AirPods draw
+- [ ] No secrets in the repo (check `git status` and `git log` for `.env`)
+- [ ] Everyone can explain the code
+
+## 13. Risks
+- Metric events may not reach Flagsmith Experimentation the way assumed. Verify early, before polish.
+- The free tier may limit Experimentation. Check in the dashboard.
+- Simulated clicks only prove the pipeline. Say so clearly in the README and the video.
+- Spreading across four tracks can weaken the core experiment. Follow the priority order in section 2.
+- One project per person, so every track must reuse the same codebase and keep it modular.
+
+## 14. Working rules
+- Decisions are made by the team, not the assistant. The assistant asks before writing code.
+- Commit and push after each working step. No co-author lines.
+- Set and log random seeds. Write results to `results/<timestamp>/`.
