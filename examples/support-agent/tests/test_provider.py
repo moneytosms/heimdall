@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import pytest
+
 from support_agent.provider import GeminiProvider, GeminiProviderError
 
 MODEL = "gemini-3.5-flash-lite"
