@@ -28,7 +28,7 @@
       "payload": {
         "name": "lookup_order",
         "duration_ms": 25,
-        "status": "ok",
+        "status": "success",
         "metadata": {}
       }
     }

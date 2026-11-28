@@ -10,7 +10,7 @@ with client.run(
     mode="online",
 ) as run:
     cfg = run.config
-    run.record_tool("lookup_order", duration_ms=25, status="ok", sanitized_metadata={})
+    run.record_tool("lookup_order", duration_ms=25, status="success", sanitized_metadata={})
     run.finish(success=True, input_tokens=100, output_tokens=40)
 ```
 
@@ -22,7 +22,7 @@ Assignment source is `experiment|regular|offline|fallback`. Keep observable `fla
 
 `run.config` contains the immutable manifest and digest. Reject unknown manifest fields, wrong-agent releases, malformed digests, and digest mismatches. Release digest bytes are the normalized Python wire manifest serialized with sorted keys, compact separators, `ensure_ascii=False`, and `allow_nan=False`; see `api.md` and `fixtures/release-digest.json` for the exact algorithm and vector.
 
-`run.record_tool(name, duration_ms, status, sanitized_metadata)` adds one bounded `tool_completed` trace event with a monotonic per-run sequence. Payload has `{name,duration_ms,status,metadata}`; the server adds the timestamp. Trace data is JSON-sanitized and capped by the API contract. Do not include raw prompts, credentials, PII, or hidden reasoning.
+`run.record_tool(name, duration_ms, status, sanitized_metadata)` adds one bounded `tool_completed` trace event with a monotonic per-run sequence. `status` is `success|error|timeout`. Payload has `{name,duration_ms,status,metadata}`; the server adds the timestamp. Trace data is JSON-sanitized and capped by the API contract. Do not include raw prompts, credentials, PII, or hidden reasoning.
 
 `run.finish(success, input_tokens=None, output_tokens=None)` records the caller's observed outcome and usage. A finished run has `status=completed` and boolean success, including `success=false` for a scored incorrect answer. Leaving the context without `finish`, or raising before finish, submits `status=failed`, `success=null`, and a generic error code; the raw exception is not sent. Unknown token counts/cost remain null.
 
