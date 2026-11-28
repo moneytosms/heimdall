@@ -8,6 +8,15 @@ HEIMDALL_API_PORT="${HEIMDALL_API_PORT:-8002}"
 FLAGSMITH_API_PORT="${FLAGSMITH_API_PORT:-8000}"
 FLAGSMITH_TASK_PORT="${FLAGSMITH_TASK_PORT:-8001}"
 export HEIMDALL_WEB_PORT HEIMDALL_API_PORT FLAGSMITH_API_PORT FLAGSMITH_TASK_PORT
+REQUIRED_PROCESS_CONFIG=(
+  HEIMDALL_DB_PASSWORD
+  HEIMDALL_OPERATOR_SECRET
+  HEIMDALL_OPERATOR_TOKEN
+  HEIMDALL_SESSION_SECRET
+  FLAGSMITH_DB_PASSWORD
+  FLAGSMITH_DJANGO_SECRET_KEY
+  FLAGSMITH_WAREHOUSE_SECRET
+)
 
 fail() {
   printf 'ERROR: %s\n' "$*" >&2
@@ -19,12 +28,49 @@ require_bin() {
 }
 
 compose() {
-  docker compose --project-name "$PROJECT" --file "$ROOT/compose.yaml" "$@"
+  local -a compose_files=(--project-name "$PROJECT" --file "$ROOT/compose.yaml")
+  if [[ "${HEIMDALL_BENCHMARK_ENABLED:-false}" == true ]]; then
+    compose_files+=(--file "$ROOT/infrastructure/flagsmith/compose.benchmark.yaml")
+  fi
+  case "${HEIMDALL_CONFIG_MODE:-file}" in
+    process)
+      COMPOSE_DISABLE_ENV_FILE=1 docker compose --env-file /dev/null "${compose_files[@]}" "$@"
+      ;;
+    file)
+      docker compose "${compose_files[@]}" "$@"
+      ;;
+    *) fail "HEIMDALL_CONFIG_MODE must be file or process" ;;
+  esac
+}
+
+process_config_missing() {
+  local name
+  local -a missing=()
+  local -a required=("${REQUIRED_PROCESS_CONFIG[@]}")
+  if [[ "${HEIMDALL_BENCHMARK_ENABLED:-false}" == true ]]; then
+    required+=(GEMINI_API_KEY GEMINI_MODEL HEIMDALL_BENCHMARK_RUNTIME_TOKEN)
+  fi
+  for name in "${required[@]}"; do
+    [[ -n "${!name:-}" ]] || missing+=("$name")
+  done
+  printf '%s' "${missing[*]}"
+}
+
+require_process_config() {
+  local missing
+  missing="$(process_config_missing)"
+  [[ -z "$missing" ]] || fail "process configuration is missing: $missing (values hidden)"
 }
 
 require_config() {
   require_bin docker
-  [[ -f "$ROOT/.env" ]] || fail "local configuration missing; run make setup"
+  case "${HEIMDALL_CONFIG_MODE:-file}" in
+    file)
+      [[ -f "$ROOT/.env" ]] || fail "local configuration missing; run make setup"
+      ;;
+    process) require_process_config ;;
+    *) fail "HEIMDALL_CONFIG_MODE must be file or process" ;;
+  esac
   compose config --quiet >/dev/null 2>&1 || fail "Compose configuration invalid; run make doctor (raw values hidden)"
 }
 

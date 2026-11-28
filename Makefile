@@ -5,6 +5,7 @@
 help:
 	@printf '%s\n' \
 	  'make setup             Check tools, create private local config, install dependencies' \
+	  'HEIMDALL_CONFIG_MODE=process make up  Use exported config; skip .env loading' \
 	  'make doctor            Check tools, ports, stack health and Flagsmith warehouse' \
 	  'make up                Build and start the complete stack; preserve volumes' \
 	  'make dev               Start hot-reload stack; preserve volumes' \
@@ -15,7 +16,7 @@ help:
 	  'make down              Stop containers; preserve volumes' \
 	  'make test              Run deterministic backend, SDK, experiment, web and skill tests' \
 	  'make test-api|test-sdk|test-web|test-skill' \
-	  'make test-e2e          Run isolated end-to-end checks' \
+	  'make test-e2e          Run on opted-in disposable stack only' \
 	  'make lint|format|typecheck' \
 	  'make benchmark MODE=offline LIMIT=5 EXPERIMENT_ID=<id>' \
 	  'make benchmark-skill EVIDENCE=<path>' \
@@ -70,6 +71,8 @@ test-skill:
 	@python3 skills/flagsmith-agent-release/tests/validate_skill.py
 
 test-e2e:
+	@test "$${HEIMDALL_E2E_DISPOSABLE:-}" = heimdall-e2e || { printf '%s\n' 'ERROR: set HEIMDALL_E2E_DISPOSABLE=heimdall-e2e to opt into synthetic disposable-stack writes' >&2; exit 1; }
+	@test -f scripts/test-e2e.py || { printf '%s\n' 'ERROR: scripts/test-e2e.py is not integrated yet' >&2; exit 1; }
 	@python3 scripts/test-e2e.py
 
 lint:

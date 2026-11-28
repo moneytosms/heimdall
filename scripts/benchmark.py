@@ -84,6 +84,8 @@ def main() -> None:
 
     if os.environ.get("LIVE_APPROVED") != "YES":
         fail("benchmark jobs call a live model; set LIVE_APPROVED=YES only after approving the exact run and budget")
+    if os.environ.get("HEIMDALL_BENCHMARK_ENABLED") != "true":
+        fail("benchmark worker is disabled; explicitly enable HEIMDALL_BENCHMARK_ENABLED before startup")
 
     limit = integer("LIMIT")
     max_total_tokens = integer("MAX_TOTAL_TOKENS")
@@ -113,6 +115,7 @@ def main() -> None:
     except ValueError:
         fail("SEED must be an integer")
     request_body = {
+        "confirm_live": True,
         "mode": mode,
         "limit": limit,
         "concurrency": concurrency,

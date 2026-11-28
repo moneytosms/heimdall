@@ -2,8 +2,6 @@
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
-[[ -f "$ROOT/infrastructure/flagsmith/flagsmith.env" ]] || fail "local configuration missing; run make setup first"
-
 # Compose needs interpolation even for `down`; these process-only placeholders
 # are used only when the generated local config is absent.
 export HEIMDALL_DB_PASSWORD="${HEIMDALL_DB_PASSWORD:-unused-for-down}"
