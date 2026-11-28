@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.12.5"
+          enable-cache: true
+          cache-dependency-glob: |
+            **/pyproject.toml
+            **/uv.lock
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: "12.23.0"
+          run_install: false
+
+      - name: Check scaffold
+        run: make scaffold-check
+
+      - name: Install backend dependencies
+        run: uv sync --locked --dev
+        working-directory: backend
+
+      - name: Install SDK dependencies
+        run: uv sync --locked --dev
+        working-directory: packages/sdk
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: apps/web
+
+      - name: Run deterministic tests
+        run: make test
+
+      - name: Run experiment tests
+        run: python3 -m unittest discover -s experiments/tests -p 'test_*.py'
+
+      - name: Run skill tests
+        run: |
+          bash skills/flagsmith-agent-release/tests/test_release.sh
+          python3 -m unittest benchmarks.skill.tests.test_compare
+
+      - name: Validate skill metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          path = Path("skills/flagsmith-agent-release/SKILL.md")
+          lines = path.read_text(encoding="utf-8").splitlines()
+          if not lines or lines[0] != "---":
+              sys.exit("SKILL.md must start with YAML frontmatter")
+          try:
+              end = lines.index("---", 1)
+          except ValueError:
+              sys.exit("SKILL.md frontmatter is not closed")
+
+          metadata = {}
+          for line in lines[1:end]:
+              match = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+              if match:
+                  metadata[match.group(1)] = match.group(2).strip().strip("'\"")
+
+          for key in ("name", "description", "license", "compatibility"):
+              if not metadata.get(key):
+                  sys.exit(f"SKILL.md frontmatter requires nonempty {key}")
+          if metadata["name"] != path.parent.name:
+              sys.exit("SKILL.md name must match its directory")
+          if len(lines) >= 150:
+              sys.exit("SKILL.md must be under 150 lines")
+          PY
+
+      - name: Lint
+        run: make lint
+
+      - name: Type check
+        run: make typecheck
+
+      - name: Build frontend
+        run: pnpm build
+        working-directory: apps/web
