@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { Page, PageHeader, StateMessage } from "@/components/page";
 import { ResourcePanel } from "@/components/resources";
 import { JobRunForm } from "@/components/job-workflow";
+import { ExperimentResultsLookup } from "@/components/experiment-workflows";
 import { isUuid } from "@/lib/api";
 
 export default function ExperimentRoute() {
@@ -29,14 +30,8 @@ export default function ExperimentRoute() {
         description="Observed experiment configuration and status."
         path={experimentPath}
       />
-      <ResourcePanel
-        title="Measured results"
-        description="Backend results only. Pending native analytics are not replaced with local estimates."
-        path={`${experimentPath}/results`}
-        emptyTitle="No result report returned"
-        emptyDescription="This experiment has no result report yet."
-      />
       <JobRunForm experimentId={id} />
+      <ExperimentResultsLookup experimentId={id} />
     </Page>
   );
 }

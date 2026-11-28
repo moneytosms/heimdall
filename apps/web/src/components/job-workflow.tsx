@@ -125,6 +125,7 @@ export function JobRunForm({ experimentId }: { experimentId: string }) {
 
     const request = {
       mode,
+      confirm_live: true,
       limit: parsedLimit,
       concurrency: parsedConcurrency,
       max_total_tokens: parsedTokens,

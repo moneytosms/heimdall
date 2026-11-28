@@ -5,6 +5,7 @@ import { Page, PageHeader, StateMessage } from "@/components/page";
 import { ResourcePanel } from "@/components/resources";
 import { ReleaseDiffForm } from "@/components/release-diff";
 import { isUuid } from "@/lib/api";
+import { createFixtures } from "@/lib/create-fixtures";
 
 export default function ReleaseRoute() {
   const params = useParams<{ id: string }>();
@@ -26,6 +27,11 @@ export default function ReleaseRoute() {
         title="Release manifest and digest"
         description="Published release content is immutable."
         path={`/api/v1/releases/${encodeURIComponent(id)}`}
+        fixture={
+          id === createFixtures.releaseResponse.id
+            ? createFixtures.releaseResponse
+            : undefined
+        }
       />
       <ReleaseDiffForm />
     </Page>

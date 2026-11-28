@@ -5,6 +5,7 @@ import {
   FlaskConical,
   Gauge,
   Moon,
+  Search,
   Settings2,
   ShieldCheck,
   Sun,
@@ -23,6 +24,7 @@ const navigation = [
   { label: "Experiments", href: "/experiments", icon: FlaskConical },
   { label: "Runs", href: "/runs", icon: Activity },
   { label: "Governance", href: "/governance", icon: ShieldCheck },
+  { label: "Inspector", href: "/inspector", icon: Search },
   { label: "Settings", href: "/settings", icon: Settings2 },
 ];
 
@@ -32,6 +34,7 @@ function titleForPath(pathname: string): string {
       entry.href === pathname ||
       (entry.href !== "/" && pathname.startsWith(`${entry.href}/`)),
   );
+  if (pathname.startsWith("/operations/")) return "Operation review";
   return item?.label ?? "Workspace";
 }
 
