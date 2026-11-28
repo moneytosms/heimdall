@@ -1,5 +1,5 @@
 {
-  "operation_id": "22222222-2222-4222-8222-222222222222",
+  "operation_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
   "state": "proposed",
   "proposal_hash": "0000000000000000000000000000000000000000000000000000000000000000",
   "checks": [
@@ -9,5 +9,7 @@
       "message": "10% <= 10%"
     }
   ],
-  "expected_revision": 4
+  "expected_revision": 4,
+  "policy_revision": 2,
+  "snapshot": {}
 }
