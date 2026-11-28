@@ -1,0 +1,26 @@
+# Learnings
+
+Record dated, reusable observations with evidence, scope and implications. Separate verified results from documentation claims; link detailed logs rather than copying secrets.
+
+## 2026-11-28
+
+- Upstream Flagsmith release `v2.295.2` uses container tag `2.295.2`, not `v2.295.2`; image OCI revision matched the release source. See [sandbox evidence](flagsmith-contract.md).
+- The isolated instance reported experimentation enabled, migrations completed and both named warehouse connections connected. This does not prove SDK event delivery or native results. See [sandbox evidence](flagsmith-contract.md).
+- Flagsmith Python SDK `6.7.0` separates identity evaluation from exposure recording. `get_experiment_flag()` requires events enabled and queues an exposure only for an existing, enabled flag enrolled in a running experiment with a variant. `flush_events()` has no per-event delivery acknowledgement. The implementation uses the same identity for evaluation, exposure and conversion after the manifest is validated; tests are not live delivery evidence. See the [pinned SDK source](https://github.com/Flagsmith/flagsmith-python-client/blob/v6.7.0/flagsmith/flagsmith.py), [event processor source](https://github.com/Flagsmith/flagsmith-python-client/blob/v6.7.0/flagsmith/analytics.py), and owner implementation paths `packages/sdk/src/heimdall/client.py` and `packages/sdk/src/heimdall/flagsmith_adapter.py`.
+- W1 added setup, doctor, stack lifecycle and read-only smoke commands. W1 verified a Flagsmith-only scratch stack; I0's integrated application-stack receipt is still pending. `make scaffold-check` validates scaffold contracts, not application behavior.
+- W1's Compose fix (`1190be4`) removed service-level references to the optional Flagsmith env file and added process mode, which uses explicitly exported settings without automatic `.env` loading. Static checks and config rendering passed; no full Heimdall stack runtime was tested by W1.
+- Inspector's CPA adapter uses a UTF-8 byte estimate plus framing reserve, not the provider's tokenizer; it requires response usage and checks the aggregate after the call. Owner-reported tests used fake transport only, so no live provider behavior or strict pre-call token guarantee is established. See owner handoff through `0a1b1e6`.
+
+## Staging experiment, 2026-11-28
+
+- Upstream Flagsmith `2.295.2` uses `created` for the startable experiment state; Heimdall's proposed local state is `draft`. Explicitly map them.
+- Forty identity evaluations produced 21 candidate and 19 control assignments; a read-only aggregate found 39 synthetic conversions and zero exposures. Buffer warnings show that some events were evicted, but do not identify their event types or prove an exposure was queued. The spike script is unavailable, so do not attribute the missing exposures to buffer drops. Use verified event counts, not `flush_events()` alone, as delivery evidence. See the [staging ledger](flagsmith-contract.md).
+
+## Native assignment mapping, 2026-11-28
+
+- In Flagsmith `2.295.2`, the experiment control variant is the evaluator's literal `control`; it is not a multivariate option, and the upstream serializer reserves that key. Heimdall maps it to the local control release. Only verified treatment option keys map to treatment releases. Sources: [Flagsmith constants](https://github.com/Flagsmith/flagsmith/blob/5369ece3ff3aefbd021d2496f82a7ce0e9cd04d6/api/features/constants.py), [reserved option validation](https://github.com/Flagsmith/flagsmith/blob/5369ece3ff3aefbd021d2496f82a7ce0e9cd04d6/api/features/multivariate/serializers.py), [pinned evaluator](https://github.com/Flagsmith/flagsmith-engine/blob/v11.1.2/flag_engine/segments/evaluator.py). F0 and W2 owner handoffs confirm the runtime mapping in `backend/app/api/runtime.py`.
+- Keep local and native experiment IDs separate: Heimdall's local ID is a UUID; Flagsmith's native ID is a positive integer. The descriptor serializes the native ID as a decimal string, while phase-two requests and run telemetry retain the native integer; SDK event metadata uses the native integer. W2 contract/runtime and W4 SDK owner handoffs confirm this shape; see `contracts/api.md`, `backend/app/schemas.py` and `packages/sdk/src/heimdall/client.py`.
+
+## Gemini token preflight, 2026-11-28
+
+- Google `countTokens` estimates input tokens only. A preflight can send the same model, conversation contents, system instruction and function declarations as generation, then record the returned count as `preflight_input_tokens_estimate`. Post-generation `usageMetadata` reports input, tool-use prompt, thoughts, output and total counts. A generation output cap can limit generated tokens, but input-only preflight is not a strict total-token guarantee. No numeric benchmark estimate or live benchmark result is recorded; the strict total cap remains unresolved. Sources: [CountTokens API](https://aistudio.google.com/api-reference/tokens/count-tokens), [token guide](https://ai.google.dev/gemini-api/docs/generate-content/tokens), [generation usage fields](https://ai.google.dev/api/generate-content), [thinking token limits](https://ai.google.dev/gemini-api/docs/generate-content/thinking). Provider owner handoff, 2026-11-28.

@@ -4,13 +4,25 @@
 
 ## Current state
 
-As of 2026-11-28, a clean-clone operator path and an integrated end-to-end demo have not been verified. In this scaffold, product Make targets are fail-closed placeholders; `make help` lists them, but they do not start Heimdall. Do not treat this repository as submission-ready. See the [submission evidence checklist](docs/submission.md) and [Flagsmith verification ledger](docs/flagsmith-contract.md) for dated evidence and gaps.
+As of 2026-11-28, W1 verified an isolated Flagsmith-only stack: migration exited 0, Flagsmith `2.295.2` reported experimentation enabled, and the stack was stopped without deleting its volume. I0's integrated application-stack result is pending. This does not demonstrate Heimdall startup, SDK event delivery, experiment outcomes or a working demo. Do not treat the repository as submission-ready. See the [next steps](docs/NEXT_STEPS.md), [submission evidence checklist](docs/submission.md) and [Flagsmith verification ledger](docs/flagsmith-contract.md) for dated evidence and gaps.
 
 ## Operator setup
 
-There is no supported Heimdall launch procedure yet. The specified full local stack targets Docker Compose v2, Python 3.12 with `uv`, Node.js with `pnpm`, and about 8 GB of available memory. The upstream Flagsmith guide asks for at least 4 GB allocated to Docker by itself. These are specification targets; the integrated stack and pinned prerequisites have not been verified.
+The W1 scripts define the local launch path below; I0 still needs to verify it end to end. The specified full stack targets Docker Compose v2, `python3`, `uv` and `pnpm`; allocate about 8 GB for the full stack. Flagsmith alone needs at least 4 GB allocated to Docker according to its [local setup guide](https://docs.flagsmith.com/getting-started/run-locally-with-a-coding-agent).
 
-Use `make help` to inspect the current command interface. `make scaffold-check` is the scaffold check. Commands such as `make setup`, `make up`, `make smoke` and `make demo` are still placeholders in this revision. No stable application environment-variable interface or live benchmark procedure is published. Do not provide credentials or approve live spend until the owning implementation and its operator instructions are integrated.
+1. Run `make setup`. It checks tools and required project files, creates `.env` with generated local stack secrets and an empty private `infrastructure/flagsmith/flagsmith.env` only when those files are missing, and installs locked backend, SDK and web dependencies. Existing config files are preserved without displaying their values.
+2. Run `make up`. The stack binds to loopback by default: web `3000`, API `8002`, Flagsmith API `8000`, task processor `8001`. Override ports with `HEIMDALL_WEB_PORT`, `HEIMDALL_API_PORT`, `FLAGSMITH_API_PORT` and `FLAGSMITH_TASK_PORT`; leave occupied ports running.
+3. Complete local Flagsmith onboarding in the dashboard: create the admin, organization, project and environments, then connect a database warehouse for staging and production. `make up` creates no flags or experiments. Put `FLAGSMITH_MANAGEMENT_TOKEN`, `FLAGSMITH_STAGING_ENV_KEY` and `FLAGSMITH_PRODUCTION_ENV_KEY` in the private `infrastructure/flagsmith/flagsmith.env`; never commit their values.
+4. Export those three Flagsmith settings in your shell, then run `make doctor` and `make smoke`:
+   ```bash
+   set -a; source infrastructure/flagsmith/flagsmith.env; set +a
+   make doctor
+   make smoke
+   ```
+   Smoke checks both migrations, API/web health, Flagsmith experimentation, read-only warehouse connections and an SDK fetch of staging environment flags with events disabled. It writes no flags, metrics or events and does not test identity assignment or native event delivery.
+5. Use `make dev` for hot reload, `make logs SERVICE=api` to inspect API logs, and `make down` to stop containers while preserving volumes.
+
+Check `make help` for current targets. `make benchmark` requires explicit budget authorization before any live model run. The clean-clone launch and full application stack remain pending I0 verification.
 
 ## Target architecture
 
