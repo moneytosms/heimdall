@@ -1,0 +1,224 @@
+# Flagsmith v2.295.2 upstream Compose, pinned to the verified image digest.
+# This local stack binds only to loopback and keeps each database in a volume.
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://postgres:${FLAGSMITH_DB_PASSWORD:?Run make setup}@flagsmith-db:5432/flagsmith
+  USE_POSTGRES_FOR_ANALYTICS: "true"
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,flagsmith
+  FLAGSMITH_DOMAIN: localhost:${FLAGSMITH_API_PORT:-8000}
+  DJANGO_SECRET_KEY: ${FLAGSMITH_DJANGO_SECRET_KEY:?Run make setup}
+  WAREHOUSE_CREDENTIALS_SECRET: ${FLAGSMITH_WAREHOUSE_SECRET:?Run make setup}
+  TASK_RUN_METHOD: TASK_PROCESSOR
+  PROMETHEUS_ENABLED: "true"
+  EXPERIMENTATION_ENABLED: "true"
+
+x-backend-build: &backend-build
+  context: .
+  dockerfile: backend/Dockerfile
+
+x-backend-env: &backend-env
+  HEIMDALL_DATABASE_URL: postgresql+psycopg://heimdall:${HEIMDALL_DB_PASSWORD:?Run make setup}@heimdall-db:5432/heimdall
+  HEIMDALL_OPERATOR_TOKEN: ${HEIMDALL_OPERATOR_TOKEN:?Run make setup}
+  HEIMDALL_PUBLIC_URL: http://localhost:${HEIMDALL_WEB_PORT:-3000}
+  HEIMDALL_API_ORIGIN: http://api:8002
+  FLAGSMITH_MANAGEMENT_URL: http://flagsmith:8000
+  FLAGSMITH_API_URL: http://flagsmith:8000/api/v1/
+  FLAGSMITH_EVENTS_URL: http://flagsmith:8000/api/
+
+services:
+  flagsmith-db:
+    image: postgres:15.5-alpine@sha256:934be6ae0a5bce0f607a5edc437e6bd606c074e595c28d4897845d6502823104
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${FLAGSMITH_DB_PASSWORD:?Run make setup}
+      POSTGRES_DB: flagsmith
+    volumes:
+      - flagsmith-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d flagsmith]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 5s
+
+  flagsmith-migrate:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.295.2@sha256:48905c664152d8ae2c843ec9cee72ff197e7caff6e91b959bb851a235915ea35
+    command: [migrate]
+    environment: *flagsmith-env
+    depends_on:
+      flagsmith-db:
+        condition: service_healthy
+
+  flagsmith:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.295.2@sha256:48905c664152d8ae2c843ec9cee72ff197e7caff6e91b959bb851a235915ea35
+    command: [serve]
+    restart: unless-stopped
+    environment: *flagsmith-env
+    ports:
+      - 127.0.0.1:${FLAGSMITH_API_PORT:-8000}:8000
+    depends_on:
+      flagsmith-migrate:
+        condition: service_completed_successfully
+
+  flagsmith-task-processor:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.295.2@sha256:48905c664152d8ae2c843ec9cee72ff197e7caff6e91b959bb851a235915ea35
+    command: [run-task-processor]
+    restart: unless-stopped
+    environment: *flagsmith-env
+    ports:
+      - 127.0.0.1:${FLAGSMITH_TASK_PORT:-8001}:8000
+    depends_on:
+      flagsmith-migrate:
+        condition: service_completed_successfully
+
+  heimdall-db:
+    image: postgres:15.5-alpine@sha256:934be6ae0a5bce0f607a5edc437e6bd606c074e595c28d4897845d6502823104
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: heimdall
+      POSTGRES_PASSWORD: ${HEIMDALL_DB_PASSWORD:?Run make setup}
+      POSTGRES_DB: heimdall
+    volumes:
+      - heimdall-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U heimdall -d heimdall]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 5s
+
+  heimdall-migrate:
+    image: heimdall-backend:local
+    build: *backend-build
+    working_dir: /app/backend
+    command: [uv, run, alembic, upgrade, head]
+    environment: *backend-env
+    depends_on:
+      heimdall-db:
+        condition: service_healthy
+
+  api:
+    image: heimdall-backend:local
+    build: *backend-build
+    profiles: [app]
+    working_dir: /app/backend
+    command: [uv, run, uvicorn, app.main:app, --host, 0.0.0.0, --port, "8002"]
+    environment: *backend-env
+    env_file:
+      - infrastructure/flagsmith/flagsmith.env
+    ports:
+      - 127.0.0.1:${HEIMDALL_API_PORT:-8002}:8002
+    depends_on:
+      heimdall-db:
+        condition: service_healthy
+      heimdall-migrate:
+        condition: service_completed_successfully
+      flagsmith:
+        condition: service_started
+
+  worker:
+    image: heimdall-backend:local
+    build: *backend-build
+    profiles: [app]
+    working_dir: /app/backend
+    command: [uv, run, python, -m, app.worker]
+    environment: *backend-env
+    env_file:
+      - infrastructure/flagsmith/flagsmith.env
+    depends_on:
+      heimdall-db:
+        condition: service_healthy
+      heimdall-migrate:
+        condition: service_completed_successfully
+      flagsmith:
+        condition: service_started
+
+  web:
+    image: heimdall-web:local
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    profiles: [app]
+    environment:
+      HEIMDALL_API_ORIGIN: http://api:8002
+      HEIMDALL_OPERATOR_SECRET: ${HEIMDALL_OPERATOR_SECRET:?Run make setup}
+      HEIMDALL_OPERATOR_TOKEN: ${HEIMDALL_OPERATOR_TOKEN:?Run make setup}
+      HEIMDALL_SESSION_SECRET: ${HEIMDALL_SESSION_SECRET:?Run make setup}
+    ports:
+      - 127.0.0.1:${HEIMDALL_WEB_PORT:-3000}:3000
+    depends_on:
+      api:
+        condition: service_started
+
+  api-dev:
+    image: heimdall-backend:local
+    build: *backend-build
+    profiles: [dev]
+    working_dir: /app/backend
+    command: [uv, run, uvicorn, app.main:app, --host, 0.0.0.0, --port, "8002", --reload]
+    environment: *backend-env
+    env_file:
+      - infrastructure/flagsmith/flagsmith.env
+    volumes:
+      - ./backend:/app/backend
+      - ./experiments:/app/experiments
+    ports:
+      - 127.0.0.1:${HEIMDALL_API_PORT:-8002}:8002
+    networks:
+      default:
+        aliases: [api]
+    depends_on:
+      heimdall-db:
+        condition: service_healthy
+      heimdall-migrate:
+        condition: service_completed_successfully
+      flagsmith:
+        condition: service_started
+
+  worker-dev:
+    image: heimdall-backend:local
+    build: *backend-build
+    profiles: [dev]
+    working_dir: /app/backend
+    command: [uv, run, python, -m, app.worker]
+    environment: *backend-env
+    env_file:
+      - infrastructure/flagsmith/flagsmith.env
+    volumes:
+      - ./backend:/app/backend
+      - ./experiments:/app/experiments
+    depends_on:
+      heimdall-db:
+        condition: service_healthy
+      heimdall-migrate:
+        condition: service_completed_successfully
+      flagsmith:
+        condition: service_started
+
+  web-dev:
+    image: heimdall-web:local
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    profiles: [dev]
+    command: [pnpm, dev, --, --hostname, 0.0.0.0, --port, "3000"]
+    environment:
+      HEIMDALL_API_ORIGIN: http://api:8002
+      HEIMDALL_OPERATOR_SECRET: ${HEIMDALL_OPERATOR_SECRET:?Run make setup}
+      HEIMDALL_OPERATOR_TOKEN: ${HEIMDALL_OPERATOR_TOKEN:?Run make setup}
+      HEIMDALL_SESSION_SECRET: ${HEIMDALL_SESSION_SECRET:?Run make setup}
+    volumes:
+      - ./apps/web:/app/apps/web
+      - ./contracts/fixtures:/app/contracts/fixtures:ro
+      - web-node-modules:/app/apps/web/node_modules
+    ports:
+      - 127.0.0.1:${HEIMDALL_WEB_PORT:-3000}:3000
+    depends_on:
+      api-dev:
+        condition: service_started
+
+volumes:
+  flagsmith-data:
+  heimdall-data:
+  web-node-modules:
