@@ -144,3 +144,54 @@ Flagsmith Cloud (free tier, done by a team member):
 - Decisions are made by the team, not the assistant. The assistant asks before writing code.
 - Commit and push after each working step. No co-author lines.
 - Set and log random seeds. Write results to `results/<timestamp>/`.
+
+## 15. Sprint plan for the product
+
+### What is being built
+Heimdall: a security alert triage page where the alert order is set by a Flagsmith flag, and Flagsmith Experimentation measures whether ranking alerts by severity gets more alert opens than time order.
+
+### MVP (3 bullets)
+1. A Flask page with about 10 mock security alerts. The order for each visitor comes from the Flagsmith flag `alert_order` (`control` or `ranked`).
+2. Clicking an alert sends an event that Flagsmith Experimentation counts. A seeded simulator generates visitors and clicks.
+3. Flagsmith shows the results, the winner is shipped by flipping the flag, and the README and demo video explain it.
+
+### Later list (only after the MVP works)
+- T2 agent, T3 self-hosting, T4 skill (in that order)
+- Real alert data, login, charts, a second metric
+
+### Hello-world path (build first, end to end)
+Flagsmith flag -> Flask reads it for one visitor -> page shows one variant -> click -> event reaches Flagsmith. If this works, everything else is polish.
+
+### Time-boxed plan (IST, ends 6 PM Nov 29)
+| Block | Time | Work | Done when |
+|---|---|---|---|
+| 0 | 30 min | Flagsmith account, `alert_order` flag, `.env` | SDK returns the flag value |
+| 1 | 1.5 h | Flask app, mock alerts, flag read | Two identities get different orders |
+| 2 | 1.5 h | Both variants in the page, click tracking | A click posts an event |
+| 3 | 1 h | Seeded simulator, `results/<timestamp>/` | A run logs its seed and counts |
+| 4 | 2 h | Wire Experimentation: split and click metric (read the docs first, mechanism unverified) | Dashboard shows both variants and clicks |
+| 5 | 1 h | README, results, honest conclusion | A stranger can run it |
+| 6 | 3 h | T2 agent, only if blocks 0 to 5 are done | Prompt creates the experiment after approval |
+| 7 | 2 h | T3 docker-compose and Cloud or self-hosted switch | App runs against self-hosted |
+| 8 | 2 h | T4 skill, record token count | Skill completes the job with the CLI |
+| 9 | 1 h | Demo video (3 PM), submit by 6 PM | Public repo, video, form submitted |
+Freeze scope at 1 PM. Skip any block that is not working by then.
+
+### Demo script (90 seconds)
+1. 0:00 Problem: analysts face long alert lists, does ordering change what they open?
+2. 0:15 Flag: show `alert_order` and the 50/50 split in Flagsmith.
+3. 0:30 App: control and ranked side by side.
+4. 0:45 Run: run the simulator, show the seed. Say that visitors are simulated.
+5. 1:05 Result: show Flagsmith results and the winner or an honest null result.
+6. 1:20 Ship: flip the flag for everyone, no redeploy.
+
+### Pitch outline (5 slides)
+1. Problem: alert fatigue, ordering is a guess.
+2. Solution: test the ordering with a real experiment instead of guessing.
+3. Demo: the 90 second flow above.
+4. Tech and impact: Flagsmith flag plus Experimentation, Flask, simulated traffic. Do not claim measured impact beyond the run.
+5. Next steps: real alert data, agent-created experiments (T2), self-hosting (T3), reusable skill (T4).
+
+### Rules for the pitch
+- Alerts and traffic are mock or simulated, and the pitch says so.
+- No accuracy or impact numbers that were not measured in a logged run.
