@@ -61,7 +61,14 @@ class AgentCreate(StrictModel):
     slug: str = Field(min_length=1, max_length=100, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     name: str = Field(min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=2000)
-    supported_capabilities: dict[str, Any] = Field(default_factory=dict)
+    supported_capabilities: list[str] = Field(default_factory=list, max_length=100)
+
+    @field_validator("supported_capabilities")
+    @classmethod
+    def unique_capabilities(cls, capabilities: list[str]) -> list[str]:
+        if len(capabilities) != len(set(capabilities)):
+            raise ValueError("supported_capabilities must not contain duplicates")
+        return capabilities
 
 
 class EnvironmentCreate(StrictModel):
@@ -151,6 +158,7 @@ class RuntimeAssignment(StrictModel):
     flag_value: str | None = Field(default=None, max_length=200)
     variant_key: str | None = Field(default=None, max_length=100)
     experiment_id: UUID | None = Field(default=None, strict=False)
+    flagsmith_experiment_id: int | None = Field(default=None, ge=1)
 
 
 class TraceEventInput(StrictModel):

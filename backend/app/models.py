@@ -43,7 +43,7 @@ class Agent(Base):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     idempotency_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
     request_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    supported_capabilities: Mapped[dict[str, Any]] = mapped_column(json_type, default=dict)
+    supported_capabilities: Mapped[list[str]] = mapped_column(json_type, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     environments: Mapped[list[Environment]] = relationship(back_populates="agent")
