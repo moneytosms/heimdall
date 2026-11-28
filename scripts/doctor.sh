@@ -43,12 +43,32 @@ else
   printf 'INFO Flagsmith CLI not installed; CLI skill commands need v2.0.0\n'
 fi
 
-if [[ -f "$ROOT/.env" ]]; then
-  printf 'OK  Local config present (values hidden)\n'
-else
-  printf 'ERR Local config missing; run make setup\n'
-  failed=1
-fi
+config_ready=0
+case "${HEIMDALL_CONFIG_MODE:-file}" in
+  file)
+    if [[ -f "$ROOT/.env" ]]; then
+      printf 'OK  Local config present (values hidden)\n'
+      config_ready=1
+    else
+      printf 'ERR Local config missing; run make setup\n'
+      failed=1
+    fi
+    ;;
+  process)
+    missing="$(process_config_missing)"
+    if [[ -z "$missing" ]]; then
+      printf 'OK  Process config present (values hidden)\n'
+      config_ready=1
+    else
+      printf 'ERR Process config missing: %s (values hidden)\n' "$missing"
+      failed=1
+    fi
+    ;;
+  *)
+    printf '%s\n' 'ERR HEIMDALL_CONFIG_MODE must be file or process'
+    failed=1
+    ;;
+esac
 
 for config in \
   "$HEIMDALL_WEB_PORT:3000:web web-dev" \
@@ -74,7 +94,7 @@ for config in \
   fi
 done
 
-if [[ -f "$ROOT/.env" ]] && command -v docker >/dev/null 2>&1; then
+if [[ "$config_ready" -eq 1 ]] && command -v docker >/dev/null 2>&1; then
   if compose config --quiet >/dev/null 2>&1; then
     printf 'OK  Compose configuration valid\n'
   else
