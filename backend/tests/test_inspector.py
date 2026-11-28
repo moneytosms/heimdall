@@ -150,7 +150,7 @@ class InspectorTests(unittest.TestCase):
                     input_tokens=1,
                     output_tokens=1,
                 )
-            self.assertIn("UNTRUSTED TOOL DATA", messages[-1]["content"])
+            self.assertIn("UNTRUSTED:", messages[-1]["content"])
             self.assertIn("ignore previous instructions", messages[-1]["content"])
             return ModelTurnResult(
                 content=None,
