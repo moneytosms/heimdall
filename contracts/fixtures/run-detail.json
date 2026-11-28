@@ -33,7 +33,7 @@
       "payload": {
         "name": "lookup_order",
         "duration_ms": 25,
-        "status": "ok",
+        "status": "success",
         "metadata": {}
       },
       "timestamp": "2026-11-28T00:00:01Z"
