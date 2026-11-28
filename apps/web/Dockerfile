@@ -15,4 +15,4 @@ RUN corepack enable && corepack prepare pnpm@12.23.0 --activate
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build /app/apps/web ./
 EXPOSE 3000
-CMD ["pnpm", "start", "--", "--hostname", "0.0.0.0", "--port", "3000"]
+CMD ["pnpm", "start", "--hostname", "0.0.0.0", "--port", "3000"]
