@@ -10,6 +10,7 @@ class ToolCall:
     name: str
     arguments: Mapping[str, Any]
     call_id: str | None = None
+    provider_metadata: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)

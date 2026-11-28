@@ -65,6 +65,11 @@ class FakeTransport:
                 "assignment": {
                     "source": json_body["assignment_source"],
                     "release_id": release_id,
+                    "variant_key": json_body.get("variant_key"),
+                    "experiment_id": (
+                        EXPERIMENT_ID if json_body["assignment_source"] == "experiment" else None
+                    ),
+                    "flagsmith_experiment_id": json_body.get("flagsmith_experiment_id"),
                 },
                 **self.descriptor_overrides,
             }
@@ -217,6 +222,9 @@ def test_online_run_uses_same_identity_for_assignment_exposure_and_conversion():
         assert run.config.model.name == "configured-model"
         assert run.assignment.source == "experiment"
         assert run.assignment.flag_value == TREATMENT_ID
+        assert run.assignment.experiment_id == uuid.UUID(EXPERIMENT_ID)
+        assert run.assignment.flagsmith_experiment_id == NATIVE_EXPERIMENT_ID
+        assert type(run.assignment.flagsmith_experiment_id) is int
         run.finish(success=True, input_tokens=12, output_tokens=3)
 
     assert flagsmith.identities == ["synthetic-user-7"]
@@ -243,6 +251,7 @@ def test_online_run_uses_same_identity_for_assignment_exposure_and_conversion():
     run_post = next(call for call in transport.calls if call[1] == "/runtime/runs")
     assert run_post[3]["Idempotency-Key"] == str(run.client_run_id)
     assert run_post[2]["identity_hash"] == hashlib.sha256(b"synthetic-user-7").hexdigest()
+    assert run_post[2]["assignment"]["flagsmith_experiment_id"] == NATIVE_EXPERIMENT_ID
     assert "synthetic-user-7" not in json.dumps(run_post[2])
 
 

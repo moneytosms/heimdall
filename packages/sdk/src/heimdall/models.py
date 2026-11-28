@@ -171,7 +171,7 @@ class Assignment(StrictModel):
     variation_key: str | None = None
     metric_key: str | None = None
     experiment_id: UUID | None = None
-    flagsmith_experiment_id: str | None = None
+    flagsmith_experiment_id: int | None = Field(default=None, ge=1)
 
     @field_validator("release_id", "experiment_id", mode="before")
     @classmethod
@@ -184,10 +184,15 @@ class Assignment(StrictModel):
 class ServerAssignment(StrictModel):
     source: Literal["experiment", "regular", "fallback"]
     release_id: UUID
+    variant_key: str | None
+    experiment_id: UUID | None
+    flagsmith_experiment_id: int | None = Field(ge=1)
 
-    @field_validator("release_id", mode="before")
+    @field_validator("release_id", "experiment_id", mode="before")
     @classmethod
-    def parse_release_id(cls, value: Any) -> UUID:
+    def parse_uuids(cls, value: Any) -> UUID | None:
+        if value is None:
+            return None
         return value if isinstance(value, UUID) else UUID(str(value))
 
 

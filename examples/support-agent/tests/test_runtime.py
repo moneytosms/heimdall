@@ -104,6 +104,64 @@ def test_support_runtime_executes_only_fixture_tools_and_withholds_expected():
     assert result.http_requests == 2
 
 
+def test_provider_metadata_round_trips_in_memory_without_entering_telemetry():
+    thought_signature = {"thoughtSignature": "opaque/Ψ=="}
+    provider = FakeProvider(
+        [
+            Completion(
+                content=None,
+                tool_calls=(
+                    ToolCall(
+                        "lookup_order",
+                        {"order_id": "O-1"},
+                        "call-1",
+                        provider_metadata=thought_signature,
+                    ),
+                ),
+                input_tokens=10,
+                output_tokens=5,
+            ),
+            Completion(
+                content='{"decision":"eligible"}',
+                input_tokens=10,
+                output_tokens=5,
+            ),
+        ]
+    )
+    transport = FakeTransport()
+    runtime = SupportAgentRuntime(
+        Client(
+            base_url="http://heimdall.test/api/v1",
+            runtime_token="runtime-secret",
+            transport=transport,
+        ),
+        provider,
+    )
+    telemetry = []
+
+    with runtime.open_run(
+        "support-agent",
+        "staging",
+        "offline-user",
+        mode="offline",
+        release_id=CONTROL_ID,
+        telemetry_sink=telemetry.append,
+    ) as run:
+        result = runtime.execute_task(
+            run,
+            {"message": "Check order O-1"},
+            {"orders": {"O-1": {"amount_cents": 2500}}, "policies": {}},
+            max_tokens=100,
+        )
+        run.finish(success=True)
+
+    replayed_metadata = provider.requests[1]["messages"][-2]["tool_calls"][0]["provider_metadata"]
+    assert replayed_metadata is thought_signature
+    assert replayed_metadata == {"thoughtSignature": "opaque/Ψ=="}
+    assert "opaque/Ψ==" not in json.dumps(result.trace_events, ensure_ascii=False)
+    assert "opaque/Ψ==" not in json.dumps(telemetry, ensure_ascii=False)
+
+
 def test_task_input_with_expected_answer_is_rejected_before_provider_call():
     provider = FakeProvider([])
     runtime = _runtime(provider)
