@@ -50,6 +50,13 @@ class FakeAgentResult:
     trace_events: list[dict[str, Any]]
 
 
+class FakeProviderError(RuntimeError):
+    http_requests = 2
+    input_tokens = 20
+    output_tokens = None
+    preflight_input_tokens_estimate = 25
+
+
 class FakeRun(AbstractContextManager):
     def __init__(self, release: dict[str, Any], assignment: dict[str, Any], client_run_id: str, mode: str):
         self.release = release
@@ -118,14 +125,13 @@ class FakeRuntime:
         run.telemetry_sink = telemetry_sink
         self.opened.append((mode, release_id))
         self.runs.append(run)
-        telemetry_sink({"input_tokens": 20, "output_tokens": 10})
         return run
 
     def execute_task(self, run, task_input, tool_fixtures, max_tokens, max_calls):
         self.seen.append((copy.deepcopy(task_input), copy.deepcopy(tool_fixtures)))
         self.budgets.append((max_tokens, max_calls))
         if task_input["message"] == self.broken_message:
-            raise RuntimeError("provider unavailable")
+            raise FakeProviderError("provider unavailable")
         order_id = task_input["order_id"]
         policy_id = task_input["policy_id"]
         order = tool_fixtures["orders"].get(order_id)
@@ -146,7 +152,7 @@ class FakeRuntime:
             decision, reason, amount = "ineligible", "outside_window", 0
         else:
             decision, reason, amount = "eligible", "within_window", order["amount_cents"]
-        return FakeAgentResult(
+        result = FakeAgentResult(
             output={
                 "decision": decision,
                 "reason_code": reason,
@@ -166,6 +172,8 @@ class FakeRuntime:
                 {"type": "tool_completed", "tool_name": "lookup_policy", "status": "success"},
             ],
         )
+        run.telemetry_sink({"input_tokens": 20, "output_tokens": 10})
+        return result
 
 
 class FreeBoundRuntime(FakeRuntime):
@@ -303,6 +311,10 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(persisted[0]["status"], "failed")
         self.assertFalse(persisted[0]["success"])
         self.assertEqual(persisted[0]["assignment"]["native_events"]["conversion_attempts"], 0)
+        self.assertEqual(persisted[0]["provider_http_requests"], 2)
+        self.assertEqual(persisted[0]["tokens_in"], 20)
+        self.assertIsNone(persisted[0]["tokens_out"])
+        self.assertEqual(persisted[0]["preflight_input_tokens_estimate"], 25)
 
     def test_online_resolution_abort_has_no_invented_release_or_success(self):
         spec = make_spec(mode="online", limit=1)

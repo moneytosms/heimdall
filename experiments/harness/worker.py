@@ -372,6 +372,7 @@ def _execute_attempt(
                 telemetry["finish_error"] = True
     except Exception as exc:
         execution_error = execution_error or _error_code(exc)
+        telemetry.update(_exception_usage(exc))
         if run is not None and not finish_called:
             finish_called = True
             try:
@@ -517,6 +518,25 @@ def _result_token_count(value: Any, persisted_name: str, runtime_name: str) -> i
     if count is None:
         count = _result_value(value, runtime_name)
     return _optional_int(count)
+
+
+def _exception_usage(exc: Exception) -> dict[str, Any]:
+    usage = {}
+    integer_fields = {
+        "provider_calls": "provider_calls",
+        "http_requests": "provider_http_requests",
+        "input_tokens": "tokens_in",
+        "output_tokens": "tokens_out",
+        "preflight_input_tokens_estimate": "preflight_input_tokens_estimate",
+    }
+    for source, target in integer_fields.items():
+        value = _optional_int(_object_field(exc, source))
+        if value is not None:
+            usage[target] = value
+    cost = _optional_float(_object_field(exc, "cost_usd"))
+    if cost is not None:
+        usage["cost_usd"] = cost
+    return usage
 
 
 def _object_field(value: Any, key: str) -> Any:
