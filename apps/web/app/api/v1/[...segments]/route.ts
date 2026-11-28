@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { csrfIsValid, hasValidSession, isSameOrigin } from "@/lib/session";
+import { readBoundedBody } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,20 +50,18 @@ async function proxy(request: Request, context: RouteContext) {
 
   let body: ArrayBuffer | undefined;
   if (mutating) {
-    const declaredLength = Number(request.headers.get("content-length") ?? 0);
-    if (declaredLength > maxBodyBytes)
+    const bodyResult = await readBoundedBody(request, maxBodyBytes);
+    if (!bodyResult.ok)
       return errorResponse(
-        413,
-        "request_too_large",
-        "The API request exceeds the 1 MB limit.",
+        bodyResult.reason === "too_large" ? 413 : 400,
+        bodyResult.reason === "too_large"
+          ? "request_too_large"
+          : "invalid_request",
+        bodyResult.reason === "too_large"
+          ? "The API request exceeds the 1 MB limit."
+          : "The API request body could not be read.",
       );
-    body = await request.arrayBuffer();
-    if (body.byteLength > maxBodyBytes)
-      return errorResponse(
-        413,
-        "request_too_large",
-        "The API request exceeds the 1 MB limit.",
-      );
+    body = bodyResult.body;
   }
 
   const backendOrigin =

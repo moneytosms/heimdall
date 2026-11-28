@@ -85,4 +85,30 @@ describe("operator API proxy", () => {
       "http://api.test:8002/api/v1/agents",
     );
   });
+
+  it("stops an oversized streamed write before contacting the backend", async () => {
+    const upstream = vi.fn();
+    vi.stubGlobal("fetch", upstream);
+    const headers = new Headers(sessionRequest().headers);
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(600_000));
+        controller.enqueue(new Uint8Array(600_000));
+        controller.close();
+      },
+    });
+    const request = new Request("http://heimdall.test/api/v1/agents", {
+      method: "POST",
+      headers,
+      body,
+      duplex: "half",
+    } as RequestInit & { duplex: "half" });
+
+    const response = await POST(request, {
+      params: Promise.resolve({ segments: ["agents"] }),
+    });
+
+    expect(response.status).toBe(413);
+    expect(upstream).not.toHaveBeenCalled();
+  });
 });

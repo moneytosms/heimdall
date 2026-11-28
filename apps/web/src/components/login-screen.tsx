@@ -77,8 +77,8 @@ export function LoginScreen({
           <div className="login-alert" role="alert">
             <strong>Operator sign-in is not configured.</strong>
             <span>
-              Set strong operator and session secrets on the web server, then
-              reload this page.
+              Set the operator secret, session secret, and server-side API
+              bearer token, then reload this page.
             </span>
             <button
               className="button button-secondary button-small"

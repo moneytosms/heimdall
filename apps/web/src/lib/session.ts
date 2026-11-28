@@ -33,11 +33,13 @@ function sameSecret(left: string, right: string): boolean {
 export function authConfigurationReady(): boolean {
   const operatorSecret = process.env.HEIMDALL_OPERATOR_SECRET;
   const sessionSecret = process.env.HEIMDALL_SESSION_SECRET;
+  const operatorToken = process.env.HEIMDALL_OPERATOR_TOKEN;
   return Boolean(
     operatorSecret &&
     operatorSecret.length >= 32 &&
     sessionSecret &&
-    sessionSecret.length >= 32,
+    sessionSecret.length >= 32 &&
+    operatorToken,
   );
 }
 
