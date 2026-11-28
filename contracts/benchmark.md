@@ -7,10 +7,10 @@ W2 owns persisted jobs, migrations, leases, cancellation and run persistence. W5
 `POST /experiments/{id}/jobs` body is `fixtures/job-request.json`:
 
 ```json
-{"mode":"offline","limit":5,"concurrency":1,"max_total_tokens":20000,"max_provider_calls":40,"max_cost_usd":null,"seed":42}
+{"mode":"offline","limit":5,"concurrency":1,"max_total_tokens":20000,"max_provider_calls":40,"max_cost_usd":null,"seed":42,"confirm_live":true}
 ```
 
-`mode` is `offline|online`; `limit` is positive, concurrency is 1–8, `max_total_tokens` and `max_provider_calls` are positive hard job ceilings, `max_cost_usd` is nullable and only enforceable when pricing is known, and seed controls deterministic task order. `max_provider_calls` is required for new requests. W2 may derive a legacy queued job's missing call ceiling as planned attempts times the lower of both release `harness.max_steps`; fail closed if that bound is invalid. Divide the ceiling across planned attempts and clamp each attempt to its manifest step limit. This configured cap is not a measured call count.
+`mode` is `offline|online`; `limit` is positive, concurrency is 1–8, `max_total_tokens` and `max_provider_calls` are positive hard job ceilings, `max_cost_usd` is nullable and only enforceable when pricing is known, and seed controls deterministic task order. `confirm_live:true` is required for each new job, and the backend also requires `HEIMDALL_BENCHMARK_ENABLED=true`; otherwise creation fails closed. This acknowledges live provider use, including offline jobs. Jobs do not execute automatically on API startup. `max_provider_calls` is required for new requests. W2 may derive a legacy queued job's missing call ceiling as planned attempts times the lower of both release `harness.max_steps`; fail closed if that bound is invalid. Divide the ceiling across planned attempts and clamp each attempt to its manifest step limit. This configured cap is not a measured call count.
 
 The path supplies experiment ID. W2 snapshots immutable job inputs: job/experiment IDs, mode/limits, agent/environment, both releases with manifest and digest, and dataset checksum/generator provenance plus tasks `{id,task_id,category,input,expected,tool_fixtures,required_tools}`. Dataset `id` is the stable external string; `task_id` is the stored UUID FK. W5 pairs offline runs by external `id`, while persistence stores UUID `task_id`; reports may show the external ID as a sanitized pairing label. Expected data is available to the evaluator only; never pass it into model or tool inputs.
 
