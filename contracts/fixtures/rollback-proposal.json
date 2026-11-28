@@ -1,0 +1,5 @@
+{
+  "kind": "rollback",
+  "snapshot_operation_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  "reason": "Restore the verified snapshot"
+}
