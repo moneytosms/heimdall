@@ -1,0 +1,8 @@
+{
+  "mode": "offline",
+  "limit": 5,
+  "concurrency": 1,
+  "max_total_tokens": 20000,
+  "max_cost_usd": null,
+  "seed": 42
+}

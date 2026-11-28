@@ -1,0 +1,13 @@
+{
+  "operation_id": "22222222-2222-4222-8222-222222222222",
+  "state": "proposed",
+  "proposal_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "checks": [
+    {
+      "rule": "max_initial_rollout",
+      "passed": true,
+      "message": "10% <= 10%"
+    }
+  ],
+  "expected_revision": 4
+}

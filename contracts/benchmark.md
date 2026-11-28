@@ -1,0 +1,7 @@
+# Benchmark contract
+
+Backend owns persisted jobs, migrations, leases and cancellation. Experiment worker owns harness/evaluator under `experiments/`; agree a narrow invocation and result persistence interface with W2 before implementation. No worker writes backend migrations. Job fixture uses `mode` offline or online, positive `limit`, concurrency 1–8, hard token ceiling, optional known-pricing cost ceiling, seed. Online additionally requires experiment ID and native running state. Live calls require explicit budget authorization; no paid calls in tests.
+
+Offline executes both immutable releases on each held-out task in deterministic shuffled order, bypassing Flagsmith events. Online uses unique synthetic identities and Flagsmith assignment only, one scored task per identity; record exposure at execution, conversion only for deterministic success, and flush. Expected answers never enter model/tool inputs. Persist actual outcome, release/digest, provenance, timing, nullable token/cost fields and sanitized traces. Failed/timed-out runs remain in the declared denominator; report fallback separately and incomplete jobs with reason. Native results pending is not success evidence. Report observed data, configuration, sample sizes and limitations without invented metrics.
+
+Dataset fixture `fixtures/dataset-task.json` illustrates input/expected separation; actual held-out data and generator metadata are W5-owned. `fixtures/job-response.json` illustrates progress, not a completed result.

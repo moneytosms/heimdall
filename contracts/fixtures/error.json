@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "state_conflict",
+    "message": "State changed; submit a new proposal.",
+    "details": {}
+  }
+}

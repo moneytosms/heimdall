@@ -1,0 +1,23 @@
+{
+  "id": "case-001",
+  "category": "refund_window",
+  "input": {
+    "message": "Can I return order O-001?",
+    "order_id": "O-001",
+    "orders": {
+      "O-001": {
+        "days_since_delivery": 35,
+        "amount_cents": 2500
+      }
+    },
+    "policy": {
+      "return_window_days": 30
+    }
+  },
+  "expected": {
+    "decision": "ineligible",
+    "reason_code": "outside_window",
+    "order_id": "O-001",
+    "refund_amount_cents": 0
+  }
+}
