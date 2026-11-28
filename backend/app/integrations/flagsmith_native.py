@@ -1291,6 +1291,10 @@ class FlagsmithNative:
                 raise UnsupportedOperation(
                     "Flagsmith variations must have unique non-empty keys"
                 )
+            if key == "control":
+                raise UnsupportedOperation(
+                    "Flagsmith reserves the control variation key"
+                )
             value = self._option_value(raw)
             release_id = self._uuid_value(value, "variation release value")
             if release_id in releases:
