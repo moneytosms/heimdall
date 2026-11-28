@@ -146,6 +146,7 @@ class Experiment(Base):
     request_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     planned_sample_size: Mapped[int] = mapped_column(Integer)
     primary_metric: Mapped[str] = mapped_column(String(100))
+    expected_direction: Mapped[str] = mapped_column(String(20), default="increase")
     guardrails: Mapped[dict[str, Any]] = mapped_column(json_type, default=dict)
     flagsmith_experiment_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     flagsmith_metric_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -173,6 +174,7 @@ class Job(Base):
     idempotency_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
     request_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     parameters: Mapped[dict[str, Any]] = mapped_column(json_type)
+    input_snapshot: Mapped[dict[str, Any] | None] = mapped_column(json_type, nullable=True)
     progress: Mapped[dict[str, int]] = mapped_column(
         json_type, default=lambda: {"completed": 0, "total": 0}
     )
@@ -240,6 +242,9 @@ class Run(Base):
     success: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     input_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     output_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    provider_calls: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    provider_http_requests: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    preflight_input_tokens_estimate: Mapped[int | None] = mapped_column(Integer, nullable=True)
     cost: Mapped[Decimal | None] = mapped_column(Numeric(12, 6), nullable=True)
     latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     error_code: Mapped[str | None] = mapped_column(String(100), nullable=True)

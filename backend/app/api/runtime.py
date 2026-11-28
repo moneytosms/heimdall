@@ -16,7 +16,7 @@ router = APIRouter()
 runtime_scope = require_runtime_scope_dependency(get_session)
 
 
-def _verified_experiment(session: Session, scope: RuntimeScope) -> Experiment | None:
+def _verified_experiment(session: Session, scope: RuntimeScope, flagsmith) -> Experiment | None:
     experiments = list(
         session.scalars(
             select(Experiment)
@@ -32,6 +32,8 @@ def _verified_experiment(session: Session, scope: RuntimeScope) -> Experiment | 
     variations = experiment.flagsmith_variations
     if (
         experiment.flagsmith_experiment_id is None
+        or type(experiment.flagsmith_experiment_id) is not int
+        or experiment.flagsmith_experiment_id < 1
         or not experiment.flagsmith_metric_key
         or not variations
     ):
@@ -45,11 +47,48 @@ def _verified_experiment(session: Session, scope: RuntimeScope) -> Experiment | 
         for item in variations
     ):
         return None
+    if (
+        experiment.agent_id != scope.agent.id
+        or experiment.control_release_id != scope.environment.stable_release_id
+    ):
+        return None
+    binding = EnvironmentBinding(
+        id=scope.environment.id,
+        agent_slug=scope.agent.slug,
+        name=scope.environment.name,
+        flagsmith_project_id=scope.environment.flagsmith_project_id,
+        environment_key_ref=scope.environment.environment_key_ref,
+        flag_name=scope.environment.flag_name,
+        stable_release_id=scope.environment.stable_release_id,
+    )
+    try:
+        state = flagsmith.get_state(binding)
+    except Exception:
+        return None
+    if not isinstance(state, dict):
+        return None
+    observed_variations = state.get("variations")
+    if not isinstance(observed_variations, list) or not all(
+        isinstance(item, dict)
+        and isinstance(item.get("key"), str)
+        and isinstance(item.get("release_id"), str)
+        for item in observed_variations
+    ):
+        return None
+    normalized = sorted((item.get("key"), item.get("release_id")) for item in observed_variations)
+    stored = sorted((item["key"], item["release_id"]) for item in variations)
+    if (
+        state.get("active_experiment_id") != experiment.flagsmith_experiment_id
+        or state.get("experiment_status") != "running"
+        or state.get("stable_release_id") != str(experiment.control_release_id)
+        or normalized != stored
+    ):
+        return None
     return experiment
 
 
-def runtime_descriptor(session: Session, scope: RuntimeScope) -> dict:
-    experiment = _verified_experiment(session, scope)
+def runtime_descriptor(session: Session, scope: RuntimeScope, flagsmith) -> dict:
+    experiment = _verified_experiment(session, scope, flagsmith)
     experiment_data = None
     if experiment is not None:
         experiment_data = {
@@ -89,7 +128,8 @@ def _release_is_deployed(request: Request, scope: RuntimeScope, release_id: UUID
     allocations = state.get("allocations")
     if not isinstance(allocations, dict):
         return False
-    return int(allocations.get(str(release_id), 0)) > 0
+    percentage = allocations.get(str(release_id), 0)
+    return type(percentage) is int and 0 < percentage <= 100
 
 
 @router.post("/runtime/resolve")
@@ -101,7 +141,7 @@ def resolve_runtime(
 ):
     if body.agent_slug != scope.agent.slug or body.environment != scope.environment.name:
         raise ApiError(403, "runtime_scope_mismatch", "Runtime request is outside token scope")
-    descriptor = runtime_descriptor(session, scope)
+    descriptor = runtime_descriptor(session, scope, request.app.state.flagsmith)
     if body.evaluated_release_id is None:
         return descriptor
 
@@ -120,7 +160,7 @@ def resolve_runtime(
                 403, "fallback_release_invalid", "Fallback must use the configured stable release"
             )
     elif source == "experiment":
-        experiment = _verified_experiment(session, scope)
+        experiment = _verified_experiment(session, scope, request.app.state.flagsmith)
         selected_release = None
         if experiment is not None and body.variant_key == "control":
             selected_release = experiment.control_release_id

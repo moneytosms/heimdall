@@ -93,13 +93,25 @@ def register_agent(
     body: AgentCreate,
     session: Session = Depends(get_session),
     actor: str = Depends(require_operator),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ):
+    key = _idempotency_key(idempotency_key)
+    request_hash = canonical_hash(body.model_dump(mode="json"))
+    existing = session.scalar(select(Agent).where(Agent.idempotency_key == key))
+    if existing is not None:
+        if existing.request_hash != request_hash:
+            raise ApiError(
+                409, "idempotency_conflict", "Idempotency-Key was used with another agent"
+            )
+        return serialize_agent(existing)
     if session.scalar(select(Agent.id).where(Agent.slug == body.slug)) is not None:
         raise ApiError(409, "agent_slug_exists", "Agent slug already exists")
     agent = Agent(
         slug=body.slug,
         name=body.name,
         description=body.description,
+        idempotency_key=key,
+        request_hash=request_hash,
         supported_capabilities=body.supported_capabilities,
     )
     session.add(agent)
@@ -167,10 +179,24 @@ def create_environment(
     body: EnvironmentCreate,
     session: Session = Depends(get_session),
     actor: str = Depends(require_operator),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ):
+    key = _idempotency_key(idempotency_key)
     agent = session.get(Agent, agent_id)
     if agent is None:
         raise ApiError(404, "agent_not_found", "Agent not found")
+    request_hash = canonical_hash({"agent_id": str(agent_id), "body": body.model_dump(mode="json")})
+    existing = session.scalar(
+        select(Environment).where(
+            Environment.agent_id == agent_id, Environment.idempotency_key == key
+        )
+    )
+    if existing is not None:
+        if existing.request_hash != request_hash:
+            raise ApiError(
+                409, "idempotency_conflict", "Idempotency-Key was used with another environment"
+            )
+        return serialize_environment(existing)
     if (
         session.scalar(
             select(Environment.id).where(
@@ -193,6 +219,8 @@ def create_environment(
         environment_key_ref=body.environment_key_ref,
         flag_name=body.flag_name,
         stable_release_id=body.stable_release_id,
+        idempotency_key=key,
+        request_hash=request_hash,
         revision=1,
     )
     session.add(environment)
@@ -341,11 +369,17 @@ def revoke_runtime_token(
     token_id: UUID,
     session: Session = Depends(get_session),
     actor: str = Depends(require_operator),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ):
+    key = _idempotency_key(idempotency_key)
     token = session.get(RuntimeToken, token_id)
     if token is None:
         raise ApiError(404, "runtime_token_not_found", "Runtime token not found")
-    if token.revoked_at is None:
+    if token.revocation_idempotency_key is not None:
+        if token.revocation_idempotency_key != key:
+            raise ApiError(409, "idempotency_conflict", "Token already has a revoke request")
+    else:
+        token.revocation_idempotency_key = key
         token.revoked_at = datetime.now(UTC)
         _audit(
             session,

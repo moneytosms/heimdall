@@ -10,6 +10,13 @@ class Settings:
     flagsmith_management_token_ref: str | None
     allowed_model_profiles: frozenset[str]
     allowed_tools: frozenset[str]
+    benchmark_enabled: bool = False
+    gemini_api_key: str | None = None
+    gemini_model: str | None = None
+    benchmark_runtime_token: str | None = None
+    benchmark_flagsmith_staging_env_key: str | None = None
+    runtime_api_url: str = "http://api:8002/api/v1"
+    flagsmith_events_url: str = "http://flagsmith:8000/api/"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -21,6 +28,16 @@ class Settings:
             ),
             flagsmith_management_token_ref=os.environ.get(
                 "HEIMDALL_FLAGSMITH_MANAGEMENT_TOKEN_REF"
+            ),
+            benchmark_enabled=os.environ.get("HEIMDALL_BENCHMARK_ENABLED", "false").lower()
+            == "true",
+            gemini_api_key=os.environ.get("GEMINI_API_KEY"),
+            gemini_model=os.environ.get("GEMINI_MODEL"),
+            benchmark_runtime_token=os.environ.get("HEIMDALL_BENCHMARK_RUNTIME_TOKEN"),
+            benchmark_flagsmith_staging_env_key=os.environ.get("FLAGSMITH_STAGING_ENV_KEY"),
+            runtime_api_url=os.environ.get("HEIMDALL_RUNTIME_API_URL", "http://api:8002/api/v1"),
+            flagsmith_events_url=os.environ.get(
+                "HEIMDALL_FLAGSMITH_EVENTS_URL", "http://flagsmith:8000/api/"
             ),
             allowed_model_profiles=frozenset(
                 part.strip()
