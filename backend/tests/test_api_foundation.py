@@ -1,7 +1,8 @@
 import json
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
+from app.models import Dataset, Experiment
 from app.schemas import ReleaseManifest
 from app.services.common import canonical_hash
 
@@ -31,9 +32,14 @@ def test_release_is_immutable_and_diffable(client, operator_headers):
     agent = client.post(
         "/api/v1/agents",
         headers=operator_headers,
-        json={"slug": "support-agent", "name": "Support agent"},
+        json={
+            "slug": "support-agent",
+            "name": "Support agent",
+            "supported_capabilities": ["tool_calling"],
+        },
     )
     assert agent.status_code == 201
+    assert agent.json()["supported_capabilities"] == ["tool_calling"]
     agent_id = agent.json()["id"]
     fixture = Path(__file__).resolve().parents[2] / "contracts/fixtures/release-control.json"
     manifest = json.loads(fixture.read_text())
@@ -64,7 +70,11 @@ def test_runtime_token_scope_resolve_and_run_idempotency(client, operator_header
     agent = client.post(
         "/api/v1/agents",
         headers=operator_headers,
-        json={"slug": "support-agent", "name": "Support agent"},
+        json={
+            "slug": "support-agent",
+            "name": "Support agent",
+            "supported_capabilities": ["tool_calling"],
+        },
     ).json()
     fixture = Path(__file__).resolve().parents[2] / "contracts/fixtures/release-control.json"
     manifest = json.loads(fixture.read_text())
@@ -72,6 +82,16 @@ def test_runtime_token_scope_resolve_and_run_idempotency(client, operator_header
         f"/api/v1/agents/{agent['id']}/releases",
         headers={**operator_headers, "Idempotency-Key": "release-control"},
         json=manifest,
+    ).json()
+    treatment_manifest = json.loads(
+        (
+            Path(__file__).resolve().parents[2] / "contracts/fixtures/release-treatment.json"
+        ).read_text()
+    )
+    treatment = client.post(
+        f"/api/v1/agents/{agent['id']}/releases",
+        headers={**operator_headers, "Idempotency-Key": "release-treatment"},
+        json=treatment_manifest,
     ).json()
     environment_response = client.post(
         f"/api/v1/agents/{agent['id']}/environments",
@@ -98,6 +118,74 @@ def test_runtime_token_scope_resolve_and_run_idempotency(client, operator_header
     )
     assert descriptor.status_code == 200
     assert descriptor.json()["stable_release_id"] == release["id"]
+    with client.app.state.session_factory.begin() as session:
+        dataset = Dataset(
+            name="runtime-test",
+            schema_version=1,
+            checksum="b" * 64,
+            task_count=1,
+            source="test",
+            generator_metadata={},
+        )
+        session.add(dataset)
+        session.flush()
+        session.add(
+            Experiment(
+                agent_id=UUID(agent["id"]),
+                environment_id=UUID(environment["id"]),
+                control_release_id=UUID(release["id"]),
+                treatment_release_id=UUID(treatment["id"]),
+                dataset_id=dataset.id,
+                hypothesis="skill improves support success",
+                status="running",
+                planned_sample_size=1,
+                primary_metric="support_task_success",
+                guardrails={},
+                flagsmith_experiment_id=42,
+                flagsmith_metric_id=7,
+                flagsmith_metric_key="support_task_success",
+                flagsmith_variations=[{"key": "candidate", "release_id": treatment["id"]}],
+            )
+        )
+    active_descriptor = client.post(
+        "/api/v1/runtime/resolve",
+        headers=runtime_headers,
+        json={"agent_slug": "support-agent", "environment": "staging"},
+    )
+    assert active_descriptor.status_code == 200
+    assert active_descriptor.json()["experiment"]["variations"] == [
+        {"key": "control", "release_id": release["id"]},
+        {"key": "candidate", "release_id": treatment["id"]},
+    ]
+    control_assignment = client.post(
+        "/api/v1/runtime/resolve",
+        headers=runtime_headers,
+        json={
+            "agent_slug": "support-agent",
+            "environment": "staging",
+            "evaluated_release_id": release["id"],
+            "assignment_source": "experiment",
+            "variant_key": "control",
+            "flagsmith_experiment_id": 42,
+        },
+    )
+    assert control_assignment.status_code == 200
+    assert control_assignment.json()["assignment"]["release_id"] == release["id"]
+    assert control_assignment.json()["assignment"]["experiment_id"]
+    treatment_assignment = client.post(
+        "/api/v1/runtime/resolve",
+        headers=runtime_headers,
+        json={
+            "agent_slug": "support-agent",
+            "environment": "staging",
+            "evaluated_release_id": treatment["id"],
+            "assignment_source": "experiment",
+            "variant_key": "candidate",
+            "flagsmith_experiment_id": 42,
+        },
+    )
+    assert treatment_assignment.status_code == 200
+    assert treatment_assignment.json()["assignment"]["release_id"] == treatment["id"]
     run_id = str(uuid4())
     payload = {
         "client_run_id": run_id,

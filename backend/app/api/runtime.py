@@ -39,7 +39,9 @@ def _verified_experiment(session: Session, scope: RuntimeScope) -> Experiment | 
     if not all(
         isinstance(item, dict)
         and isinstance(item.get("key"), str)
+        and item.get("key") != "control"
         and isinstance(item.get("release_id"), str)
+        and item.get("release_id") == str(experiment.treatment_release_id)
         for item in variations
     ):
         return None
@@ -54,7 +56,10 @@ def runtime_descriptor(session: Session, scope: RuntimeScope) -> dict:
             "id": str(experiment.id),
             "flagsmith_experiment_id": str(experiment.flagsmith_experiment_id),
             "metric_key": experiment.flagsmith_metric_key,
-            "variations": experiment.flagsmith_variations,
+            "variations": [
+                {"key": "control", "release_id": str(experiment.control_release_id)},
+                *(experiment.flagsmith_variations or []),
+            ],
         }
     return {
         "agent_slug": scope.agent.slug,
@@ -116,14 +121,22 @@ def resolve_runtime(
             )
     elif source == "experiment":
         experiment = _verified_experiment(session, scope)
+        selected_release = None
+        if experiment is not None and body.variant_key == "control":
+            selected_release = experiment.control_release_id
+        elif experiment is not None:
+            selected_release = next(
+                (
+                    UUID(item["release_id"])
+                    for item in experiment.flagsmith_variations or []
+                    if item["key"] == body.variant_key
+                ),
+                None,
+            )
         if (
             experiment is None
             or body.flagsmith_experiment_id != experiment.flagsmith_experiment_id
-            or not any(
-                item["key"] == body.variant_key
-                and item["release_id"] == str(body.evaluated_release_id)
-                for item in experiment.flagsmith_variations or []
-            )
+            or selected_release != body.evaluated_release_id
         ):
             raise ApiError(
                 403, "experiment_assignment_invalid", "Experiment assignment is not verified"
@@ -145,6 +158,7 @@ def resolve_runtime(
             "release_id": str(release.id),
             "variant_key": body.variant_key,
             "experiment_id": local_experiment_id,
+            "flagsmith_experiment_id": body.flagsmith_experiment_id,
         },
     }
 
