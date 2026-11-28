@@ -8,7 +8,6 @@ from backend.app.services.inspector import (
     run_inspector,
 )
 
-
 AGENT_ID = "agent-1"
 ENVIRONMENT_ID = "staging-1"
 
@@ -46,7 +45,7 @@ class InspectorTests(unittest.TestCase):
         model_calls = []
         dispatch_timeouts = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             model_calls.append((messages, tools, max_output_tokens, timeout_seconds))
             if len(model_calls) == 1:
                 return ModelTurnResult(
@@ -104,7 +103,7 @@ class InspectorTests(unittest.TestCase):
     def test_rejects_scope_injection_before_dispatch(self):
         dispatched = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             return ModelTurnResult(
                 content=None,
                 tool_calls=(
@@ -133,15 +132,21 @@ class InspectorTests(unittest.TestCase):
         dispatched = []
         model_calls = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             model_calls.append(messages)
             if len(model_calls) == 1:
                 return ModelTurnResult(
                     content=None,
-                    tool_calls=(ToolCall("call-1", "inspect_flag", {
-                        "agent_id": AGENT_ID,
-                        "environment_id": ENVIRONMENT_ID,
-                    }),),
+                    tool_calls=(
+                        ToolCall(
+                            "call-1",
+                            "inspect_flag",
+                            {
+                                "agent_id": AGENT_ID,
+                                "environment_id": ENVIRONMENT_ID,
+                            },
+                        ),
+                    ),
                     input_tokens=1,
                     output_tokens=1,
                 )
@@ -149,9 +154,7 @@ class InspectorTests(unittest.TestCase):
             self.assertIn("ignore previous instructions", messages[-1]["content"])
             return ModelTurnResult(
                 content=None,
-                tool_calls=(
-                    ToolCall("call-2", "approve_operation", {"operation_id": "op-1"}),
-                ),
+                tool_calls=(ToolCall("call-2", "approve_operation", {"operation_id": "op-1"}),),
                 input_tokens=1,
                 output_tokens=1,
             )
@@ -175,7 +178,7 @@ class InspectorTests(unittest.TestCase):
         model_calls = []
         dispatch_calls = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             model_calls.append(messages)
             return ModelTurnResult(
                 content=None,
@@ -195,9 +198,7 @@ class InspectorTests(unittest.TestCase):
             environment_id=ENVIRONMENT_ID,
             query="Inspect evidence.",
             model_turn=model_turn,
-            dispatch_tool=lambda name, args, **kwargs: (
-                dispatch_calls.append(name) or {}
-            ),
+            dispatch_tool=lambda name, args, **kwargs: dispatch_calls.append(name) or {},
         )
 
         self.assertEqual(len(model_calls), 6)
@@ -205,7 +206,7 @@ class InspectorTests(unittest.TestCase):
         self.assertIn("tool round limit", result.answer)
 
     def test_rejects_unverified_evidence_references(self):
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             if len(messages) == 2:
                 return ModelTurnResult(
                     content=None,
@@ -226,9 +227,7 @@ class InspectorTests(unittest.TestCase):
             environment_id=ENVIRONMENT_ID,
             query="Summarize evidence.",
             model_turn=model_turn,
-            dispatch_tool=lambda name, args, **kwargs: {
-                "evidence_refs": ["actual-run-id"]
-            },
+            dispatch_tool=lambda name, args, **kwargs: {"evidence_refs": ["actual-run-id"]},
         )
 
         self.assertIn("could not verify its evidence references", result.answer)
@@ -237,7 +236,7 @@ class InspectorTests(unittest.TestCase):
     def test_prepare_tool_returns_proposal_id_without_approval(self):
         dispatched = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             if len(messages) == 2:
                 return ModelTurnResult(
                     content=None,
@@ -277,21 +276,29 @@ class InspectorTests(unittest.TestCase):
     def test_blocks_multiple_proposals_from_one_model_turn(self):
         dispatched = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             return ModelTurnResult(
                 content=None,
                 tool_calls=(
-                    ToolCall("call-1", "prepare_rollout", {
-                        "environment_id": ENVIRONMENT_ID,
-                        "candidate_release_id": "release-2",
-                        "percentage": 10,
-                        "reason": "Canary",
-                    }),
-                    ToolCall("call-2", "prepare_rollback", {
-                        "environment_id": ENVIRONMENT_ID,
-                        "target_release_id": "release-1",
-                        "reason": "Rollback",
-                    }),
+                    ToolCall(
+                        "call-1",
+                        "prepare_rollout",
+                        {
+                            "environment_id": ENVIRONMENT_ID,
+                            "candidate_release_id": "release-2",
+                            "percentage": 10,
+                            "reason": "Canary",
+                        },
+                    ),
+                    ToolCall(
+                        "call-2",
+                        "prepare_rollback",
+                        {
+                            "environment_id": ENVIRONMENT_ID,
+                            "target_release_id": "release-1",
+                            "reason": "Rollback",
+                        },
+                    ),
                 ),
                 input_tokens=1,
                 output_tokens=1,
@@ -311,26 +318,38 @@ class InspectorTests(unittest.TestCase):
     def test_blocks_second_proposal_even_when_first_result_lacks_id(self):
         dispatched = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             if len(messages) == 2:
                 return ModelTurnResult(
                     content=None,
-                    tool_calls=(ToolCall("call-1", "prepare_rollout", {
-                        "environment_id": ENVIRONMENT_ID,
-                        "candidate_release_id": "release-2",
-                        "percentage": 10,
-                        "reason": "Canary",
-                    }),),
+                    tool_calls=(
+                        ToolCall(
+                            "call-1",
+                            "prepare_rollout",
+                            {
+                                "environment_id": ENVIRONMENT_ID,
+                                "candidate_release_id": "release-2",
+                                "percentage": 10,
+                                "reason": "Canary",
+                            },
+                        ),
+                    ),
                     input_tokens=1,
                     output_tokens=1,
                 )
             return ModelTurnResult(
                 content=None,
-                tool_calls=(ToolCall("call-2", "prepare_rollback", {
-                    "environment_id": ENVIRONMENT_ID,
-                    "target_release_id": "release-1",
-                    "reason": "Rollback",
-                }),),
+                tool_calls=(
+                    ToolCall(
+                        "call-2",
+                        "prepare_rollback",
+                        {
+                            "environment_id": ENVIRONMENT_ID,
+                            "target_release_id": "release-1",
+                            "reason": "Rollback",
+                        },
+                    ),
+                ),
                 input_tokens=1,
                 output_tokens=1,
             )
@@ -350,8 +369,8 @@ class InspectorTests(unittest.TestCase):
         dispatched = []
         model_calls = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
-            model_calls.append(max_output_tokens)
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
+            model_calls.append((max_input_tokens, max_output_tokens))
             return ModelTurnResult(
                 content=None,
                 tool_calls=(
@@ -374,14 +393,16 @@ class InspectorTests(unittest.TestCase):
         )
 
         self.assertEqual(len(model_calls), 1)
-        self.assertGreater(model_calls[0], 0)
+        self.assertGreater(model_calls[0][0], 0)
+        self.assertGreater(model_calls[0][1], 0)
+        self.assertLessEqual(sum(model_calls[0]), 4_000)
         self.assertEqual(dispatched, [])
         self.assertIn("token limit", result.answer)
 
     def test_timeout_stops_before_dispatch(self):
         dispatched = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             return ModelTurnResult(
                 content=None,
                 tool_calls=(
@@ -395,9 +416,7 @@ class InspectorTests(unittest.TestCase):
                 output_tokens=1,
             )
 
-        with patch(
-            "backend.app.services.inspector.time.monotonic", side_effect=[0, 0, 2]
-        ):
+        with patch("backend.app.services.inspector.time.monotonic", side_effect=[0, 0, 2]):
             result = run_inspector(
                 agent_id=AGENT_ID,
                 environment_id=ENVIRONMENT_ID,
@@ -413,14 +432,20 @@ class InspectorTests(unittest.TestCase):
     def test_tool_output_redacts_secret_fields(self):
         received = []
 
-        def model_turn(messages, tools, *, max_output_tokens, timeout_seconds):
+        def model_turn(messages, tools, *, max_input_tokens, max_output_tokens, timeout_seconds):
             if len(messages) == 2:
                 return ModelTurnResult(
                     content=None,
-                    tool_calls=(ToolCall("call-1", "inspect_flag", {
-                        "agent_id": AGENT_ID,
-                        "environment_id": ENVIRONMENT_ID,
-                    }),),
+                    tool_calls=(
+                        ToolCall(
+                            "call-1",
+                            "inspect_flag",
+                            {
+                                "agent_id": AGENT_ID,
+                                "environment_id": ENVIRONMENT_ID,
+                            },
+                        ),
+                    ),
                     input_tokens=1,
                     output_tokens=1,
                 )
