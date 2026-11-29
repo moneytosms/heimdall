@@ -1,16 +1,24 @@
 # Next steps
 
-Last updated: 2026-11-29. This is a dated status snapshot, not proof of completion. See the [Flagsmith ledger](flagsmith-contract.md), [decisions](DECISIONS.md), [learnings](LEARNINGS.md) and [worker briefs](briefs/README.md).
+Last updated: 2026-11-29. Dated status snapshot, not proof of completion. Evidence details are in the [Flagsmith ledger](flagsmith-contract.md); see also [decisions](DECISIONS.md) and [learnings](LEARNINGS.md).
 
-## Handoff snapshot (2026-11-29)
+## Current snapshot (fresh clone, `heimdall-local`)
 
-- `origin/main` contains the full integrated tree plus the final Codex status, agent guides and research notes. The local branches still reported as unmerged (`feat/infra`, `docs/operator-guide`, `fix/native-experiment-create-disabled`, `docs/wire-contract`, `feat/api`) are patch-equivalent to commits already applied on `main`; merging their old tips would delete current files. Do not merge them.
-- The legacy root checkout at `/home/sms/Projects/heimdall` is still on the old `main` with local edits. `origin/main` and the `.worktrees/publish-main` checkout are authoritative; start new work from a fresh clone or that checkout.
-- The live sandbox (`heimdall-live`, web 3310, API 8310, Flagsmith 8311/8312) exists only on the current machine. A fresh clone has no flag, metric, experiment or operation state, so it must re-onboard Flagsmith and re-create the staging experiment before any Start.
-- Verified code gap at this tip: `_verify_experiment_readback` in `backend/app/integrations/flagsmith_native.py` accepts `metrics[].metric` only as an object, while the live API returns the metric id as an integer. That is why the created staging experiment reads back as `needs_reconciliation`. Fix the parser and reconcile with GET-only readback before any retry or Start.
-- `docs/submission.md`, `README.md` and the tracked docs still describe an earlier state and still name the hackathon. Treat them as stale until the submission pass updates them.
+- `origin/main` is authoritative. Do not merge the legacy branches `feat/infra`, `docs/operator-guide`, `fix/native-experiment-create-disabled`, `docs/wire-contract` or `feat/api`; they are patch-equivalent to `main` and their old tips would delete current files.
+- Fixes landed: integer metric ids in experiment readback (`5f2cada`); untargeted audience readback shape, Core `num_identity_overrides: null` and GET-only reconcile of unverified creates (`85094a0`); web sign-in behind a container bind address (`8dd9f1b`).
+- Verified on the local stack with exact-hash approvals: onboarding, flag bootstrap, experiment create (reconciled by GET-only readback, no replay), Start (`running`), 10% production canary (readback 90/10; 34 of 400 sample identities on treatment) and a separately approved rollback (readback 100/0; 400 of 400 on control). `make smoke` exits 0.
+- A demo recording of these live flows exists outside the repo; it states that no task outcomes were measured.
+- An unapproved demo canary proposal (`311ed8d4…`) is left in `proposed`; it made no upstream change and can be rejected.
 
-## Verified progress
+## Next actions
+
+1. Benchmark: blocked until the operator supplies provider configuration privately (`GEMINI_API_KEY`, `GEMINI_MODEL`, `HEIMDALL_BENCHMARK_ENABLED=true`, `HEIMDALL_BENCHMARK_RUNTIME_TOKEN`). Then propose the offline run (5 paired tasks, call/token caps, concurrency 1, no native events) for approval. An online event cohort needs its own exact approval.
+2. SDK event delivery: with the experiment running, verify exposure and conversion for the same synthetic identities, then read back native results or pending status. Requires approval of the cohort.
+3. Release Inspector: run one live, bounded session that prepares a proposal (needs a provider key).
+4. Standalone CLI skill: authenticated sandbox run, approved mutation and rollback, and real token measurements. No estimates.
+5. Implement `make seed` so onboarding and bootstrap are reproducible instead of manual.
+
+## Earlier sandbox history (`heimdall-live`, previous machine)
 
 - W1 verified an isolated Flagsmith-only scratch stack: migration exited 0, Flagsmith `2.295.2` returned HTTP 200 with experimentation enabled, then the stack was stopped without deleting its volume. This did not include the Heimdall app.
 - An earlier staging exercise was started after approval. Forty synthetic identities assigned 21 candidate and 19 control. A read-only aggregate found 39 synthetic conversions and zero exposures; the last native result read was empty. Buffer warnings show some eviction but do not prove an exposure was queued or dropped. No agent task outcomes were measured. This is separate from the later `heimdall-live` bootstrap below, which has no native experiments. See the [ledger](flagsmith-contract.md).
@@ -22,29 +30,9 @@ Last updated: 2026-11-29. This is a dated status snapshot, not proof of completi
 - W2's disabled-create/auth fixes (`5181834`, pushed as `fe7f058`) and Unicode v1 variation mapping (`97be1c6`) were deployed to `heimdall-live` at runtime tip `1a583ae`. Backend tests (75), Ruff and `make smoke` passed. Before create, a read-only SDK fetch normalized control 100%/candidate 0%; GET-only prepare reported create disabled with a planned 100% cohort and 50% treatment. Those checks sent no upstream experiment/event, model call or job.
 - Under the user's secure configuration-check authorization, scoped runtime access and Gemini configuration were prepared without recording values. Read-only metadata confirmed key/model correspondence. Account billing/free quota remains unverified because the `gcloud` OAuth check failed; no model request or inference was made. Hosted Actions were not started because the account billing/spending limit was not cleared; no account setting changed.
 
-## Current approval and execution
+### Earlier approvals (superseded)
 
 - I0 completed the user-approved production control-only baseline, hash `a522492ebac78f7e6edaccf05d7a63c18daa9a451c175347c804fc10ab0f2420`: one PATCH returned HTTP 200 and readback confirmed production state 2 enabled, control 100%, candidate 0%. No production canary rollout occurred.
 - The user-approved staging create, operation `864c3e40-59b1-48bb-b809-38b43a67d80a`, hash `6437ea423ac91776455e52e7d6efaf8d35cce7fdeb2c235013cd30d966c7d229`, was executed once. Flagsmith created native experiment ID 1 with rollout disabled; metric and variations were independently verified. Heimdall's operation is `needs_reconciliation`; local Experiment creation failed because the pinned metric response used an integer where the parser expected an object. Local receipt: `.worktrees/approval-plans/staging-create-execution-receipt.json`. No retry or Start was sent. W2 is fixing integer readback and GET-only reconciliation; wait for fresh readback before any retry or Start.
 - A separate 10% production canary proposal is `proposed`, not approved: operation `29a4046a-1af3-4d94-8da0-a00e65cea0cc`, hash `4b69483b108e4db57546a68ebfb62665b03df2695987d1f0014b21ffce901fc3`; all 9 checks passed. It has made no upstream rollout. A staging Start proposal is not yet available. Events, conversions and rollback still require separate exact approvals.
 - The user approved a $0/free-only Gemini offline run of five paired tasks within the existing budget. W5's read-only preflight found the benchmark worker flag disabled and no worker runtime configuration available; no jobs were queued and no provider/Flagsmith calls or events occurred. The run is not started and is blocked pending I0 resolution of the worker execution gate/configuration. Billing/free quota remains unverified; no paid usage is authorized.
-
-## Next actions
-
-1. W2 must fix metric integer readback and complete GET-only reconciliation of staging experiment ID 1. Do not retry or Start until fresh state is verified. The 10% production canary hash above awaits exact approval; a staging Start proposal is still pending. The earlier `make smoke` passed with SDK events and analytics disabled; it does not verify exposure delivery. `make doctor` remains unverified.
-2. Track 01: the recovery/event proposal is **not approved**. Do not send another event cohort until the exact proposal/hash receives approval and fresh state is checked. The separate $0/free-only offline Gemini run is approved but blocked before queueing; no online experiment benchmark is approved. Gemini preflight is input-only and the strict total-token cap is unresolved.
-3. Track 02: W2G's race and orphan-reconciliation fixes passed focused, contention and integrated tests. Production baseline is verified at control 100%/candidate 0%; the 10% canary proposal awaits exact approval, and rollback needs separate approval.
-4. Track 03: use the self-hosted stack to verify integrated SDK assignment and persisted exposure/conversion after approved onboarding; current staging still has zero recorded exposures.
-5. Track 04: no live CLI authentication, mutation/rollback, or token benchmark is approved or evidenced. Do not replace real token logs with fixture or estimated counts.
-6. Capture the short demo only after the shown flows have matching evidence. Keep every unresolved outcome and limitation visible.
-
-## Track evidence gaps
-
-| Track | Evidence on record | Missing acceptance evidence |
-|---|---|---|
-| 01 — Test Something Real | Earlier staging exercise and synthetic assignments; 39 synthetic conversions, zero exposures, empty native results. Staging native experiment ID 1 exists with rollout disabled; local operation needs reconciliation and no Start occurred. | Fresh reconciliation/readback, separate Start approval, persisted exposures/conversions tied to successful agent runs, actual task outcomes and native results. No winner can be claimed. |
-| 02 — AI Agents and Feature Flags | Inspector/operation workflows integrated; W2G race/orphan fixes passed focused and integrated tests plus PostgreSQL contention check. Production baseline readback verified control 100%/candidate 0%. A separate 10% canary proposal awaits approval. CPA tests use fakes. | Exact approval and execution/readback/audit for canary; separately approved rollback. |
-| 03 — Build on Open Source Flagsmith | W1 scratch, I0 process-config stack, Q1 clean-clone E2E and `heimdall-live` smoke verified. Bootstrap created feature 1, candidate option 1 and staging metric 1. Production baseline is enabled control 100%/candidate 0%. Staging native experiment ID 1 was created with rollout disabled; Heimdall operation needs reconciliation due metric parsing. No Start or SDK event delivery is evidenced. | GET-only reconciliation, separate Start approval, integrated SDK assignment and persisted exposure/conversion path, and task outcomes. Preserved QA volumes are not confirmed restart-ready because process-only secrets were discarded. |
-| 04 — Flagsmith Agent Skills | CLI skill security/evidence fixes integrated; deterministic suite passed per I0 receipt. No CLI authentication or live provider calls. | Authenticated CLI workflow in a disposable sandbox, approved mutation/rollback, and actual baseline/treatment token measurements. |
-
-The earlier staging experiment has synthetic assignments/conversions but no persisted exposures or task outcomes. In `heimdall-live`, production control is verified at 100%/0%, staging native experiment ID 1 exists with rollout disabled, and Heimdall reconciliation is pending after the metric parser failure. No Start or canary rollout occurred; 10% canary proposal awaits approval. The $0 Gemini offline run is approved but blocked before queueing; billing/free quota is unverified. No new recovery/native-event cohort has current approval, and no live skill benchmark has current authorization or evidence. Provider preflight calls are separate from an experiment and must not be reported as benchmark results.
