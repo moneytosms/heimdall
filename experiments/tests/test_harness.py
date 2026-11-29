@@ -300,6 +300,28 @@ class WorkerTests(unittest.TestCase):
         self.assertTrue(all(arm["provider_http_requests_total"] == arm["n"] * 2 for arm in report["arms"].values()))
         self.assertTrue(all(arm["preflight_input_tokens_estimate"]["total"] == arm["n"] * 25 for arm in report["arms"].values()))
 
+    def test_sdk_uuid_release_ids_match_the_string_job_snapshot(self):
+        class SDKRuntime(FakeRuntime):
+            def open_run(self, **kwargs):
+                run = super().open_run(**kwargs)
+                run.release["id"] = uuid.UUID(run.release["id"])
+                run.assignment["release_id"] = run.release["id"]
+                return run
+
+        for mode in ("offline", "online"):
+            with self.subTest(mode=mode):
+                spec = make_spec(mode=mode, limit=4)
+                for arm in ("control", "treatment"):
+                    spec[arm]["release_id"] = str(uuid.uuid5(uuid.NAMESPACE_DNS, arm))
+                persisted = []
+                make_run_job(SDKRuntime(spec))(
+                    "job-sdk-ids", spec, persisted.append, lambda *_: None, lambda: False,
+                )
+                self.assertTrue(all(row["success"] for row in persisted))
+                self.assertEqual(
+                    {row["assignment"]["arm"] for row in persisted}, {"control", "treatment"},
+                )
+
     def test_failed_attempt_is_persisted_without_conversion(self):
         spec = make_spec(mode="online", limit=1)
         spec["dataset"]["tasks"] = [spec["dataset"]["tasks"][0]]

@@ -491,8 +491,9 @@ def _manifest_call_limit(manifest: Any, default: int) -> int:
 
 def _release_snapshot(value: Any) -> dict[str, Any]:
     source = {key: _object_field(value, key) for key in ("id", "release_id", "sha256", "manifest")}
+    release_id = source.get("release_id") or source.get("id")
     return {
-        "release_id": source.get("release_id") or source.get("id"),
+        "release_id": str(release_id) if isinstance(release_id, uuid.UUID) else release_id,
         "sha256": source.get("sha256"),
         "manifest": source.get("manifest"),
     }
