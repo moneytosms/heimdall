@@ -12,4 +12,5 @@ export FLAGSMITH_DB_PASSWORD="${FLAGSMITH_DB_PASSWORD:-unused-for-down}"
 export FLAGSMITH_DJANGO_SECRET_KEY="${FLAGSMITH_DJANGO_SECRET_KEY:-unused-for-down}"
 export FLAGSMITH_WAREHOUSE_SECRET="${FLAGSMITH_WAREHOUSE_SECRET:-unused-for-down}"
 
-compose down
+# Include both service profiles; without -v, Compose preserves project volumes.
+compose --profile app --profile dev down
