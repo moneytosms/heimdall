@@ -1,5 +1,6 @@
 import hashlib
 import json
+import urllib.request
 import uuid
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import pytest
 from heimdall import Client, ReleaseEnvelope
 from heimdall.errors import ReleaseValidationError, RuntimeApiError, RuntimeResolutionError
 from heimdall.models import canonical_manifest_bytes
-from heimdall.transport import JsonHttpTransport
+from heimdall.transport import JsonHttpTransport, _SameOriginRedirectHandler
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 CONTROL_MANIFEST = json.loads((REPO_ROOT / "contracts/fixtures/release-control.json").read_text())
@@ -181,13 +182,18 @@ def test_http_transport_scopes_bearer_and_idempotency_headers(monkeypatch):
         def read(self):
             return b'{"status":"completed"}'
 
-    def fake_urlopen(request, *, timeout):
-        captured["request"] = request
-        captured["timeout"] = timeout
-        return Response()
+    class FakeOpener:
+        def open(self, request, *, timeout):
+            captured["request"] = request
+            captured["timeout"] = timeout
+            return Response()
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
-    transport = JsonHttpTransport("http://heimdall.test", "runtime-secret", timeout_seconds=2)
+    def fake_build_opener(handler):
+        captured["handler"] = handler
+        return FakeOpener()
+
+    monkeypatch.setattr("urllib.request.build_opener", fake_build_opener)
+    transport = JsonHttpTransport("https://heimdall.test", "runtime-secret", timeout_seconds=2)
 
     result = transport.request(
         "POST",
@@ -198,17 +204,135 @@ def test_http_transport_scopes_bearer_and_idempotency_headers(monkeypatch):
 
     assert result == {"status": "completed"}
     request = captured["request"]
-    assert request.full_url == "http://heimdall.test/api/v1/runtime/runs"
+    assert request.full_url == "https://heimdall.test/api/v1/runtime/runs"
     assert request.get_header("Authorization") == "Bearer runtime-secret"
     assert request.get_header("Idempotency-key") == "run-123"
     assert captured["timeout"] == 2
+    assert isinstance(captured["handler"], _SameOriginRedirectHandler)
+
+
+def test_http_transport_rejects_cross_origin_redirect_without_following(monkeypatch):
+    requests = []
+
+    class RedirectingOpener:
+        def __init__(self, handler):
+            self.handler = handler
+
+        def open(self, request, *, timeout):
+            requests.append(request.full_url)
+            return self.handler.redirect_request(
+                request,
+                None,
+                302,
+                "Found",
+                {},
+                "https://attacker.invalid/capture",
+            )
+
+    def fake_build_opener(handler):
+        return RedirectingOpener(handler)
+
+    monkeypatch.setattr("urllib.request.build_opener", fake_build_opener)
+    transport = JsonHttpTransport("https://heimdall.test", "runtime-token")
+
+    with pytest.raises(RuntimeApiError) as error:
+        transport.request("POST", "/runtime/runs", json_body={"client_run_id": "run-1"})
+
+    assert error.value.status_code == 302
+    assert requests == ["https://heimdall.test/api/v1/runtime/runs"]
+
+
+def test_http_transport_allows_same_origin_redirects():
+    handler = _SameOriginRedirectHandler()
+    request = urllib.request.Request(
+        "https://heimdall.test/api/v1/runtime/resolve",
+        headers={"Authorization": "Bearer test-token"},
+        method="GET",
+    )
+
+    redirected = handler.redirect_request(
+        request,
+        None,
+        302,
+        "Found",
+        {},
+        "https://heimdall.test/api/v1/runtime/other",
+    )
+
+    assert redirected.full_url == "https://heimdall.test/api/v1/runtime/other"
+    assert redirected.get_header("Authorization") == "Bearer test-token"
+
+
+def test_transport_opener_uses_only_the_same_origin_redirect_handler():
+    transport = JsonHttpTransport("https://heimdall.test", "runtime-token")
+    redirect_handlers = [
+        handler
+        for handler in transport._opener.handlers
+        if isinstance(handler, urllib.request.HTTPRedirectHandler)
+    ]
+
+    assert len(redirect_handlers) == 1
+    assert type(redirect_handlers[0]) is _SameOriginRedirectHandler
+
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        "http://heimdall.test/api/v1",
+        "http://api:8002/api/v1",
+        "ftp://heimdall.test/api/v1",
+    ],
+)
+def test_client_rejects_non_tls_non_loopback_runtime_urls(base_url):
+    with pytest.raises(ValueError):
+        Client(base_url=base_url, runtime_token="runtime-token", transport=FakeTransport())
+
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        "http://localhost:8002/api/v1",
+        "http://127.0.0.1:8002/api/v1",
+        "http://[::1]:8002/api/v1",
+        "https://heimdall.test/api/v1",
+    ],
+)
+def test_client_allows_loopback_http_and_remote_https(base_url):
+    Client(base_url=base_url, runtime_token="runtime-token", transport=FakeTransport())
+
+
+def test_client_allows_only_the_explicit_sandbox_http_origin():
+    transport = JsonHttpTransport(
+        "http://api:8002/api/v1",
+        "runtime-token",
+        sandbox_http_origin="http://api:8002",
+    )
+    assert transport.base_url == "http://api:8002/api/v1"
+
+    Client(
+        base_url="http://api:8002/api/v1",
+        runtime_token="runtime-token",
+        transport=FakeTransport(),
+        sandbox_http_origin="http://api:8002",
+    )
+
+    with pytest.raises(ValueError):
+        Client(
+            base_url="http://api-dev:8002/api/v1",
+            runtime_token="runtime-token",
+            transport=FakeTransport(),
+            sandbox_http_origin="http://api:8002",
+        )
+
+    with pytest.raises(ValueError):
+        JsonHttpTransport("http://heimdall.test", "runtime-token")
 
 
 def test_online_run_uses_same_identity_for_assignment_exposure_and_conversion():
     transport = FakeTransport()
     flagsmith = FakeFlagsmith(FakeFlag(value=TREATMENT_ID, variant="treatment"))
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         flagsmith_api_url="http://flagsmith.test/api/v1/",
         flagsmith_environment_key="environment-secret",
@@ -259,7 +383,7 @@ def test_offline_run_uses_explicit_release_without_flagsmith_events():
     transport = FakeTransport()
     flagsmith = FakeFlagsmith()
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,
@@ -284,7 +408,7 @@ def test_preview_has_no_native_events_or_run_ingest():
     transport = FakeTransport()
     flagsmith = FakeFlagsmith()
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,
@@ -304,7 +428,7 @@ def test_invalid_online_release_uses_only_explicit_stable_fallback_without_expos
     flagsmith = FakeFlagsmith(FakeFlag(value=TREATMENT_ID, variant="treatment"))
     fallback = {"id": CONTROL_ID, "manifest": CONTROL_MANIFEST, "sha256": CONTROL_HASH}
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,
@@ -330,7 +454,7 @@ def test_unknown_release_fails_closed_without_explicit_fallback():
     transport = FakeTransport()
     flagsmith = FakeFlagsmith(FakeFlag(value=TREATMENT_ID, variant="control"))
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,
@@ -350,7 +474,7 @@ def test_flagsmith_unavailable_uses_configured_stable_fallback_without_native_ev
     flagsmith = FakeFlagsmith(error=TimeoutError("offline"))
     fallback = {"id": CONTROL_ID, "manifest": CONTROL_MANIFEST, "sha256": CONTROL_HASH}
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,
@@ -370,7 +494,7 @@ def test_scored_failure_is_exposed_but_never_converted():
     transport = FakeTransport()
     flagsmith = FakeFlagsmith(FakeFlag(value=TREATMENT_ID, variant="treatment"))
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,
@@ -390,7 +514,7 @@ def test_scope_mismatch_does_not_use_local_fallback():
     flagsmith = FakeFlagsmith()
     fallback = {"id": CONTROL_ID, "manifest": CONTROL_MANIFEST, "sha256": CONTROL_HASH}
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,
@@ -412,7 +536,7 @@ def test_worker_sink_supplies_stable_id_and_skips_runtime_post():
     seen = []
     client_run_id = uuid.uuid5(uuid.NAMESPACE_URL, "job/task/control")
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,
@@ -448,7 +572,7 @@ def test_worker_sink_receives_native_attempts_after_flush_without_delivery_claim
     flagsmith = FakeFlagsmith(FakeFlag(value=TREATMENT_ID, variant="treatment"))
     seen = []
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,
@@ -484,7 +608,7 @@ def test_mismatched_native_experiment_or_variant_never_records_exposure(flag):
     flagsmith = FakeFlagsmith(flag)
     fallback = {"id": CONTROL_ID, "manifest": CONTROL_MANIFEST, "sha256": CONTROL_HASH}
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=transport,
         flagsmith_client=flagsmith,

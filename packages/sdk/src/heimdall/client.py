@@ -26,7 +26,7 @@ from heimdall.models import (
     RuntimeResolution,
     identity_hash,
 )
-from heimdall.transport import JsonHttpTransport, RuntimeTransport
+from heimdall.transport import JsonHttpTransport, RuntimeTransport, validate_runtime_base_url
 
 Mode = Literal["online", "offline", "preview"]
 TelemetrySink = Callable[[dict[str, Any]], None]
@@ -46,13 +46,18 @@ class Client:
         fallback_release: Mapping[str, Any] | ReleaseEnvelope | None = None,
         fail_on_telemetry_error: bool = False,
         request_timeout_seconds: float = 5,
+        sandbox_http_origin: str | None = None,
     ):
         if not base_url:
             raise ValueError("base_url is required")
         if not runtime_token:
             raise ValueError("runtime_token is required")
+        validate_runtime_base_url(base_url, sandbox_http_origin)
         self._transport = transport or JsonHttpTransport(
-            base_url, runtime_token, timeout_seconds=request_timeout_seconds
+            base_url,
+            runtime_token,
+            timeout_seconds=request_timeout_seconds,
+            sandbox_http_origin=sandbox_http_origin,
         )
         self._flagsmith_api_url = flagsmith_api_url
         self._flagsmith_environment_key = flagsmith_environment_key

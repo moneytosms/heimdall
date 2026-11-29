@@ -45,7 +45,7 @@ class FakeProvider:
 
 def _runtime(provider):
     client = Client(
-        base_url="http://heimdall.test/api/v1",
+        base_url="https://heimdall.test/api/v1",
         runtime_token="runtime-secret",
         transport=FakeTransport(),
     )
@@ -131,7 +131,7 @@ def test_provider_metadata_round_trips_in_memory_without_entering_telemetry():
     transport = FakeTransport()
     runtime = SupportAgentRuntime(
         Client(
-            base_url="http://heimdall.test/api/v1",
+            base_url="https://heimdall.test/api/v1",
             runtime_token="runtime-secret",
             transport=transport,
         ),
