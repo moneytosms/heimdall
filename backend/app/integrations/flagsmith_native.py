@@ -79,6 +79,7 @@ class FlagsmithNative:
         secret_resolver: ManagementSecretResolver,
         transport: HttpTransport | None = None,
         timeout: float = 10.0,
+        management_auth_scheme: str = "Api-Key",
     ) -> None:
         parsed = urllib.parse.urlsplit(api_url)
         if (
@@ -93,8 +94,11 @@ class FlagsmithNative:
             raise ValueError("Flagsmith API URL must end in /api/v1")
         if not management_token_ref:
             raise ValueError("Flagsmith management token reference is required")
+        if management_auth_scheme not in {"Api-Key", "Token"}:
+            raise ValueError("Unsupported Flagsmith management auth scheme")
         self.api_url = api_url.rstrip("/") + "/"
         self.management_token_ref = management_token_ref
+        self.management_auth_scheme = management_auth_scheme
         self.secret_resolver = secret_resolver
         self.transport = transport or UrllibTransport()
         self.timeout = timeout
@@ -1475,7 +1479,10 @@ class FlagsmithNative:
             raise FlagsmithUnavailable(
                 "Configured Flagsmith management credential is unavailable"
             )
-        return {"Accept": "application/json", "Authorization": f"Api-Key {token}"}
+        return {
+            "Accept": "application/json",
+            "Authorization": f"{self.management_auth_scheme} {token}",
+        }
 
     def _environment_key(self, binding: EnvironmentBinding) -> str:
         if not binding.environment_key_ref:

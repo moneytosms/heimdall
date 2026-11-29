@@ -5,12 +5,14 @@ from uuid import UUID
 
 import pytest
 
+from app.config import Settings
 from app.integrations.flagsmith import (
     EnvironmentBinding,
     FlagsmithUnavailable,
     UnsupportedOperation,
 )
 from app.integrations.flagsmith_native import FlagsmithNative
+from app.main import _flagsmith_for_settings
 
 CONTROL = "11111111-1111-4111-8111-111111111111"
 TREATMENT = "22222222-2222-4222-8222-222222222222"
@@ -58,13 +60,16 @@ def binding(name: str = "staging") -> EnvironmentBinding:
     )
 
 
-def native(responses: list[tuple[int, Any]]) -> tuple[FlagsmithNative, FakeTransport]:
+def native(
+    responses: list[tuple[int, Any]], management_auth_scheme: str = "Api-Key"
+) -> tuple[FlagsmithNative, FakeTransport]:
     transport = FakeTransport(responses)
     adapter = FlagsmithNative(
         "http://flagsmith.test/api/v1/",
         "management-token",
         Resolver(),
         transport=transport,
+        management_auth_scheme=management_auth_scheme,
     )
     return adapter, transport
 
@@ -250,6 +255,63 @@ def test_get_state_normalizes_release_allocations_and_revision() -> None:
         for request in transport.requests
     )
     assert "fake-environment-key" not in json.dumps(result)
+
+
+def test_management_auth_scheme_token_is_used_only_for_management_requests() -> None:
+    adapter, transport = native(
+        [
+            (200, feature_list()),
+            (200, feature_states()),
+            (200, empty_experiments()),
+        ],
+        management_auth_scheme="Token",
+    )
+
+    adapter.get_state(binding())
+
+    assert all(
+        request[2]["Authorization"] == "Token fake-management-token"
+        for request in transport.requests
+    )
+
+
+def test_management_auth_scheme_rejects_unapproved_values() -> None:
+    with pytest.raises(ValueError, match="Unsupported Flagsmith management auth scheme"):
+        native([], management_auth_scheme="Bearer")
+
+    with pytest.raises(ValueError, match="Unsupported Flagsmith management auth scheme"):
+        Settings(
+            database_url="sqlite://",
+            operator_token=None,
+            flagsmith_api_url="http://flagsmith.test/api/v1/",
+            flagsmith_management_token_ref=None,
+            allowed_model_profiles=frozenset(),
+            allowed_tools=frozenset(),
+            flagsmith_management_auth_scheme="Bearer",
+        )
+
+
+def test_settings_reads_management_auth_scheme(monkeypatch) -> None:
+    monkeypatch.setenv("HEIMDALL_FLAGSMITH_MANAGEMENT_AUTH_SCHEME", "Token")
+
+    assert Settings.from_env().flagsmith_management_auth_scheme == "Token"
+
+
+def test_main_passes_management_auth_scheme_to_adapter() -> None:
+    settings = Settings(
+        database_url="sqlite://",
+        operator_token=None,
+        flagsmith_api_url="http://flagsmith.test/api/v1/",
+        flagsmith_management_token_ref="test-management-ref",
+        allowed_model_profiles=frozenset(),
+        allowed_tools=frozenset(),
+        flagsmith_management_auth_scheme="Token",
+    )
+
+    adapter = _flagsmith_for_settings(settings)
+
+    assert isinstance(adapter, FlagsmithNative)
+    assert adapter.management_auth_scheme == "Token"
 
 
 def test_get_state_reports_active_experiment_and_treatment_mapping() -> None:

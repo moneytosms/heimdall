@@ -10,6 +10,7 @@ class Settings:
     flagsmith_management_token_ref: str | None
     allowed_model_profiles: frozenset[str]
     allowed_tools: frozenset[str]
+    flagsmith_management_auth_scheme: str = "Api-Key"
     benchmark_enabled: bool = False
     gemini_api_key: str | None = None
     gemini_model: str | None = None
@@ -21,6 +22,10 @@ class Settings:
     cpa_api_key: str | None = None
     cpa_model: str | None = None
 
+    def __post_init__(self) -> None:
+        if self.flagsmith_management_auth_scheme not in {"Api-Key", "Token"}:
+            raise ValueError("Unsupported Flagsmith management auth scheme")
+
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
@@ -31,6 +36,9 @@ class Settings:
             ),
             flagsmith_management_token_ref=os.environ.get(
                 "HEIMDALL_FLAGSMITH_MANAGEMENT_TOKEN_REF"
+            ),
+            flagsmith_management_auth_scheme=os.environ.get(
+                "HEIMDALL_FLAGSMITH_MANAGEMENT_AUTH_SCHEME", "Api-Key"
             ),
             benchmark_enabled=os.environ.get("HEIMDALL_BENCHMARK_ENABLED", "false").lower()
             == "true",

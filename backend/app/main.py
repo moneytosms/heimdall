@@ -79,6 +79,7 @@ def _flagsmith_for_settings(settings: Settings) -> FlagsmithOperations:
         settings.flagsmith_api_url,
         settings.flagsmith_management_token_ref,
         EnvironmentSecretResolver(),
+        management_auth_scheme=settings.flagsmith_management_auth_scheme,
     )
 
 
