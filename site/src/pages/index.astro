@@ -1,13 +1,9 @@
 ---
 import "@fontsource/cinzel/600.css";
 import "@fontsource/cinzel/700.css";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/700.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/500.css";
 import Landing from "../layouts/Landing.astro";
 import { REPO } from "../lib/source";
 
@@ -15,7 +11,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <Landing
-  title="Heimdall | Experiment. Govern. Release."
+  title="Heimdall | Govern AI Agent Releases"
   description="Self-hostable control plane for AI agent behavioural releases, native Flagsmith experiments, and hash-approved mutations."
 >
   <div class="observatory">
@@ -25,11 +21,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         <a class="brand" href={`${base}/`}>
           <svg class="brand__svg" viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
             <circle cx="18" cy="18" r="15" stroke="#E5B84B" stroke-width="1.5" stroke-dasharray="4 3" />
-            <circle cx="18" cy="18" r="10" stroke="#FB923C" stroke-width="1.5" />
-            <polygon points="18,6 28,18 18,30 8,18" stroke="#E5B84B" stroke-width="1.25" fill="#E5B84B" fill-opacity="0.1" />
-            <circle cx="18" cy="18" r="2.75" fill="#FB923C" />
+            <circle cx="18" cy="18" r="10" stroke="#EA580C" stroke-width="1.5" />
+            <polygon points="18,6 28,18 18,30 8,18" stroke="#FDE68A" stroke-width="1.25" fill="#E5B84B" fill-opacity="0.14" />
+            <circle cx="18" cy="18" r="2.75" fill="#FDE68A" />
           </svg>
-          <span class="brand__text">HEIMDALL</span>
+          <span class="brand__text">Heimdall</span>
         </a>
 
         <nav class="rail__links" aria-label="Section navigation">
@@ -44,7 +40,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           <a class="btn-rail-ghost" href={REPO} rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
-      <div class="bifrost-hairline" aria-hidden="true"></div>
     </header>
 
     <!-- Hero: Bifrost Observatory + Interactive Gatekeeper Astrolabe -->
@@ -54,83 +49,70 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
       <div class="container hero__grid">
         <div class="hero__copy">
-          <div class="eyebrow">
-            <span class="eyebrow__dot" aria-hidden="true"></span>
-            <span>HIMINBJORG OBSERVATORY // FLAGSMITH 2.295.2</span>
-          </div>
-
-          <h1>
-            Experiment.<br />
-            <span class="gold-text">Govern.</span> Release.
-          </h1>
+          <h1>Govern AI <span class="gold-text">Releases</span></h1>
 
           <p class="hero__lead">
-            The all-seeing control plane for AI agent behaviour. Every prompt,
-            model profile, toolset, and skill is sealed into a SHA-256 manifest.
-            Traffic crosses the Bifrost only through Flagsmith allocation and
-            exact-hash human approval.
+            Heimdall is a self-hostable control plane for AI agent behaviour
+            running on Flagsmith 2.295.2. It seals prompts, model profiles,
+            tools, and skills into SHA-256 manifests and gates live traffic
+            behind exact-hash human approval.
           </p>
 
           <div class="hero__cta">
-            <a class="btn-gold" href={`${base}/guide/`}>Enter the Guide -&gt;</a>
-            <a class="btn-outline" href="#demo">Watch Final Demo</a>
-            <a class="btn-outline" href={REPO} rel="noopener noreferrer">Source</a>
+            <a class="btn-gold" href={`${base}/guide/`}>Read the Guide -&gt;</a>
+            <a class="btn-surface" href="#demo">Watch Final Demo</a>
+            <a class="btn-surface" href={REPO} rel="noopener noreferrer">Source</a>
           </div>
 
           <dl class="hero__invariants">
             <div>
-              <dt>SOVEREIGN ALLOCATION</dt>
-              <dd>Flagsmith owns bucketing and experiment state</dd>
+              <dt>Sovereign Allocation</dt>
+              <dd>Flagsmith owns bucketing and experiment state.</dd>
             </div>
             <div>
-              <dt>HASH-LOCKED GATE</dt>
-              <dd>SHA-256 approval + live readback verification</dd>
+              <dt>Hash-Locked Gate</dt>
+              <dd>SHA-256 approval with live readback verification.</dd>
             </div>
             <div>
-              <dt>HONEST DRIFT</dt>
-              <dd>GET-only reconcile, zero silent replay</dd>
+              <dt>Honest Drift</dt>
+              <dd>GET-only reconcile with zero silent replay.</dd>
             </div>
           </dl>
         </div>
 
         <!-- Interactive Bifrost Gatekeeper Console -->
-        <div class="gate-console" role="region" aria-label="Interactive Bifrost Gatekeeper Simulator">
-          <span class="corner tl" aria-hidden="true"></span>
-          <span class="corner tr" aria-hidden="true"></span>
-          <span class="corner bl" aria-hidden="true"></span>
-          <span class="corner br" aria-hidden="true"></span>
-
+        <div class="gate-console reveal" role="region" aria-label="Interactive Bifrost Gatekeeper Simulator">
           <div class="gate-console__head">
             <div>
-              <span class="mono-label">BIFROST GATEKEEPER</span>
-              <h2>Hash-Approval &amp; Canary Aperture</h2>
+              <h2 class="console-title">Bifrost Gatekeeper</h2>
+              <p class="console-sub">Interactive approval &amp; canary aperture</p>
             </div>
             <span id="gate-status-pill" class="status-pill status-pill--ready">
-              sealed: awaiting_hash
+              Sealed: awaiting hash
             </span>
           </div>
 
           <!-- Astrolabe Readout Ring Bar -->
           <div class="aperture-bar">
             <div class="aperture-bar__meta">
-              <span>TARGET: <code>heimdall_support_agent_release</code></span>
-              <span id="aperture-split" class="mono-gold">100% control / 0% treatment</span>
+              <span>Flag: <code>heimdall_support_agent_release</code></span>
+              <span id="aperture-split" class="gold-label">100% control / 0% treatment</span>
             </div>
             <div class="beam-track" aria-hidden="true">
               <div id="beam-control" class="beam-control" style="width: 100%"></div>
               <div id="beam-treatment" class="beam-treatment" style="width: 0%"></div>
             </div>
             <div class="aperture-bar__counts">
-              <span id="sample-counts">400 sample identities: 400 control / 0 treatment</span>
-              <span id="reconcile-state">readback: verified</span>
+              <span id="sample-counts">400 sample identities: 400 control, 0 treatment</span>
+              <span id="reconcile-state">Readback verified</span>
             </div>
           </div>
 
           <!-- Immutable Manifest Diff -->
           <div class="manifest-box">
             <div class="manifest-box__head">
-              <span>MANIFEST DIFF // support_agent</span>
-              <span class="mono-cyan">sha256:9f4c...e2a1</span>
+              <span>Manifest diff for support_agent</span>
+              <code>sha256:9f4c...e2a1</code>
             </div>
             <pre class="manifest-code"><code>  agent: "support_agent"
 - release: "v1" (uuid: 4d1a...8c01)
@@ -143,25 +125,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           <!-- Interactive Controls -->
           <div class="gate-controls">
             <button type="button" class="gate-btn gate-btn--primary" data-gate-action="canary">
-              Open Bifrost (10% Canary)
+              Open 10% Canary
             </button>
             <button type="button" class="gate-btn gate-btn--amber" data-gate-action="drift">
               Simulate Drift
             </button>
             <button type="button" class="gate-btn gate-btn--ghost" data-gate-action="rollback">
-              Seal Gate (Rollback)
+              Approve Rollback
             </button>
           </div>
 
           <!-- Live Audit Feed -->
           <div class="audit-feed" aria-live="polite">
             <div class="audit-feed__head">
-              <span>AUDIT TIMELINE</span>
-              <span id="audit-seq">seq #041</span>
+              <span>Audit timeline</span>
+              <span id="audit-seq">Entry #041</span>
             </div>
             <div id="audit-entry" class="audit-feed__entry">
-              <span class="audit-op">proposal.created</span>
-              <span class="audit-detail">support_agent v1 -&gt; v2 (10% canary) hash 9f4c...e2a1</span>
+              <strong class="audit-op">proposal.created</strong>
+              <span class="audit-detail">support_agent v1 to v2 (10% canary) hash 9f4c...e2a1</span>
             </div>
           </div>
         </div>
@@ -170,42 +152,34 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
     <!-- Section 2: Four Pillars of the Control Plane -->
     <section class="section" id="pillars">
-      <div class="container">
-        <div class="section__head">
-          <span class="eyebrow-plain">ARCHITECTURE // FOUR PILLARS</span>
-          <h2>One Control Plane Across Every Boundary</h2>
+      <div class="container pillars-split">
+        <div class="section__head reveal">
+          <h2>Four Capabilities, One Control Plane</h2>
           <p>
-            No black-box routing. Flagsmith owns live allocation, PostgreSQL
-            records immutable manifests and audit logs, and human approval gates
-            every behavioural crossing.
+            Flagsmith owns live traffic allocation, PostgreSQL records immutable
+            manifests and audit logs, and operator approval gates every change.
           </p>
         </div>
 
-        <div class="pillars-grid">
-          <article class="monolith-card">
-            <span class="corner tl" aria-hidden="true"></span>
-            <span class="corner br" aria-hidden="true"></span>
-            <div class="monolith-card__top">
-              <span class="pillar-num">01</span>
-              <span class="pillar-path">experiments/ backend/</span>
+        <div class="pillars-list">
+          <article class="pillar-item reveal">
+            <div class="pillar-item__top">
+              <h3>Native Flagsmith Experiments</h3>
+              <code>experiments/ backend/</code>
             </div>
-            <h3>Native Flagsmith Experiments</h3>
             <p>
               Multivariate flag <code>heimdall_support_agent_release</code>
               pins release UUIDs. Staging experiments are created disabled and
-              started only via a separate approved operation using Flagsmith
+              started only through a separate approved operation using Flagsmith
               warehouses and identity evaluation.
             </p>
           </article>
 
-          <article class="monolith-card">
-            <span class="corner tl" aria-hidden="true"></span>
-            <span class="corner br" aria-hidden="true"></span>
-            <div class="monolith-card__top">
-              <span class="pillar-num">02</span>
-              <span class="pillar-path">backend/ apps/web/</span>
+          <article class="pillar-item reveal">
+            <div class="pillar-item__top">
+              <h3>Governed Hash-Approval</h3>
+              <code>backend/ apps/web/</code>
             </div>
-            <h3>Governed Hash-Approval</h3>
             <p>
               Every rollout, experiment start, or rollback is a proposal with
               deterministic policy checks and a SHA-256 hash over the exact
@@ -214,14 +188,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             </p>
           </article>
 
-          <article class="monolith-card">
-            <span class="corner tl" aria-hidden="true"></span>
-            <span class="corner br" aria-hidden="true"></span>
-            <div class="monolith-card__top">
-              <span class="pillar-num">03</span>
-              <span class="pillar-path">packages/sdk/ infrastructure/</span>
+          <article class="pillar-item reveal">
+            <div class="pillar-item__top">
+              <h3>Self-Hosted Platform &amp; SDK</h3>
+              <code>packages/sdk/ infrastructure/</code>
             </div>
-            <h3>Self-Hosted Platform &amp; SDK</h3>
             <p>
               Runs via Docker Compose with self-hosted Flagsmith 2.295.2,
               PostgreSQL, FastAPI, and Next.js. The Python SDK resolves runtime
@@ -230,14 +201,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             </p>
           </article>
 
-          <article class="monolith-card">
-            <span class="corner tl" aria-hidden="true"></span>
-            <span class="corner br" aria-hidden="true"></span>
-            <div class="monolith-card__top">
-              <span class="pillar-num">04</span>
-              <span class="pillar-path">skills/flagsmith-agent-release/</span>
+          <article class="pillar-item reveal">
+            <div class="pillar-item__top">
+              <h3>Standalone Flagsmith CLI Skill</h3>
+              <code>skills/flagsmith-agent-release/</code>
             </div>
-            <h3>Standalone Flagsmith CLI Skill</h3>
             <p>
               An independent Agent Skill for inspecting, planning,
               hash-approving, applying, and rolling back Flagsmith releases
@@ -251,9 +219,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <!-- Section 3: Verified Evidence Ledger -->
     <section class="section section--altar" id="evidence">
       <div class="container">
-        <div class="section__head">
-          <span class="eyebrow-plain">ALL-SEEING LEDGER // SNAPSHOT 2026-11-29</span>
-          <h2>Observed Evidence &amp; Open Gaps</h2>
+        <div class="section__head reveal">
+          <h2>Observed Evidence &amp; Open Gaps (2026-11-29)</h2>
           <p>
             Recorded against local stack <code>heimdall-local</code> with
             self-hosted Flagsmith <code>2.295.2</code>. Identity evaluations
@@ -261,11 +228,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           </p>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap reveal">
           <table class="ledger-table">
             <thead>
               <tr>
-                <th>Capability / Flow</th>
+                <th>Capability</th>
                 <th>Observed Evidence</th>
                 <th>Open Gaps</th>
                 <th>Status</th>
@@ -311,21 +278,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <!-- Section 4: Final Submission Demo -->
     <section class="section" id="demo">
       <div class="container">
-        <div class="section__head">
-          <span class="eyebrow-plain">FINAL SUBMISSION // WALKTHROUGH</span>
-          <h2>Watch the Control Plane in Action</h2>
+        <div class="section__head reveal">
+          <h2>Final Submission Demo</h2>
           <p>
             End-to-end walkthrough of immutable release manifests,
             hash-approved mutations, Flagsmith readback, and rollback.
           </p>
         </div>
 
-        <div class="video-viewport">
-          <span class="corner tl" aria-hidden="true"></span>
-          <span class="corner tr" aria-hidden="true"></span>
-          <span class="corner bl" aria-hidden="true"></span>
-          <span class="corner br" aria-hidden="true"></span>
-
+        <div class="video-viewport reveal">
           <div class="video-frame">
             <iframe
               src="https://www.youtube-nocookie.com/embed/tHo0_PdxZ8I"
@@ -336,9 +297,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             ></iframe>
           </div>
           <div class="video-bar">
-            <span>youtube-nocookie // 16:9</span>
+            <span>YouTube walkthrough (16:9)</span>
             <a href="https://youtu.be/tHo0_PdxZ8I" rel="noopener noreferrer">
-              Open directly on YouTube: youtu.be/tHo0_PdxZ8I -&gt;
+              Open directly: youtu.be/tHo0_PdxZ8I -&gt;
             </a>
           </div>
         </div>
@@ -348,18 +309,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <!-- Section 5: Run Locally -->
     <section class="section section--altar" id="quickstart">
       <div class="container">
-        <div class="section__head">
-          <span class="eyebrow-plain">LOCAL OBSERVATORY // DOCKER COMPOSE</span>
+        <div class="section__head reveal">
           <h2>Run the Stack Locally</h2>
           <p>
             Requires Docker Compose v2, <code>python3</code>, <code>uv</code>,
-            <code>pnpm</code>, Node.js 22.15+, and ~8 GB RAM for Docker.
+            <code>pnpm</code>, Node.js 22.15+, and about 8 GB RAM for Docker.
           </p>
         </div>
 
-        <div class="terminal-box">
+        <div class="terminal-box reveal">
           <div class="terminal-box__head">
-            <span>bash // loopback stack (web :3000, api :8002, flagsmith :8000)</span>
+            <span>Loopback stack (web :3000, api :8002, flagsmith :8000)</span>
             <button type="button" class="copy-btn" id="copy-quickstart">Copy commands</button>
           </div>
           <pre class="terminal-code" id="quickstart-code"><code># 1. Install dependencies and create private local config
@@ -380,10 +340,9 @@ http://localhost:3000</code></pre>
 
     <!-- Footer -->
     <footer class="footer">
-      <div class="bifrost-hairline" aria-hidden="true"></div>
       <div class="container footer__inner">
         <div class="footer__left">
-          <span class="brand__text">HEIMDALL</span>
+          <span class="brand__text">Heimdall</span>
           <span class="footer__meta">MIT License · Self-hosted Flagsmith 2.295.2 · 2026-11-29</span>
         </div>
         <div class="footer__links">
@@ -430,7 +389,6 @@ http://localhost:3000</code></pre>
         { passive: true }
       );
 
-      // Stars
       const stars = Array.from({ length: 70 }, (_, i) => ({
         x: ((i * 137.5) % 100) / 100,
         y: ((i * 293.3) % 100) / 100,
@@ -443,16 +401,15 @@ http://localhost:3000</code></pre>
         const h = canvas.clientHeight;
         ctx.clearRect(0, 0, w, h);
 
-        // Deep cosmos radial glow
         const cx = w * (w > 900 ? 0.68 : 0.5) + (mouseX - 0.5) * 24;
         const cy = h * 0.48 + (mouseY - 0.5) * 18;
 
         const glowColor =
           mode === "drift"
-            ? "rgba(245, 158, 11, 0.14)"
+            ? "rgba(245, 158, 11, 0.16)"
             : mode === "canary"
-              ? "rgba(251, 146, 60, 0.16)"
-              : "rgba(229, 184, 75, 0.12)";
+              ? "rgba(251, 146, 60, 0.18)"
+              : "rgba(229, 184, 75, 0.14)";
 
         const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.55);
         grad.addColorStop(0, glowColor);
@@ -460,15 +417,13 @@ http://localhost:3000</code></pre>
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        // Starfield
         for (const s of stars) {
-          ctx.fillStyle = `rgba(243, 244, 246, ${s.a})`;
+          ctx.fillStyle = `rgba(243, 239, 234, ${s.a})`;
           ctx.beginPath();
           ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Astrolabe concentric rings
         const baseR = Math.min(w, h) * (w > 900 ? 0.36 : 0.42);
         const ringColor = mode === "drift" ? "#F59E0B" : "#E5B84B";
         const speed = mode === "canary" ? 0.45 : mode === "drift" ? 0.12 : 0.22;
@@ -477,7 +432,6 @@ http://localhost:3000</code></pre>
         ctx.save();
         ctx.translate(cx, cy);
 
-        // Outer etched ring
         ctx.rotate(angle * 0.4);
         ctx.strokeStyle = "rgba(229, 184, 75, 0.22)";
         ctx.lineWidth = 1;
@@ -486,7 +440,6 @@ http://localhost:3000</code></pre>
         ctx.arc(0, 0, baseR * 1.18, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Tick marks
         ctx.setLineDash([]);
         for (let i = 0; i < 24; i++) {
           const a = (i / 24) * Math.PI * 2;
@@ -499,16 +452,14 @@ http://localhost:3000</code></pre>
           ctx.stroke();
         }
 
-        // Counter-rotating Bifrost ring
         ctx.rotate(-angle * 1.1);
-        ctx.strokeStyle = mode === "drift" ? "rgba(245, 158, 11, 0.55)" : "rgba(251, 146, 60, 0.4)";
+        ctx.strokeStyle = mode === "drift" ? "rgba(245, 158, 11, 0.55)" : "rgba(251, 146, 60, 0.45)";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([28, 12, 6, 12]);
         ctx.beginPath();
         ctx.arc(0, 0, baseR * 0.88, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Inner diamond / runic octagon
         ctx.rotate(angle * 0.7);
         ctx.setLineDash([]);
         ctx.strokeStyle = ringColor;
@@ -525,9 +476,8 @@ http://localhost:3000</code></pre>
         ctx.closePath();
         ctx.stroke();
 
-        // Bifrost split beam when canary is active
         if (mode === "canary") {
-          ctx.globalAlpha = 0.65;
+          ctx.globalAlpha = 0.7;
           ctx.strokeStyle = "#FB923C";
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -564,14 +514,35 @@ http://localhost:3000</code></pre>
       io.observe(canvas);
       draw();
 
-      // Expose mode setter for the Gatekeeper Simulator
       (window as any).__setBifrostMode = (next: "sealed" | "canary" | "drift") => {
         mode = next;
         if (reduced) draw();
       };
     })();
 
-    // 2. Interactive Gatekeeper Simulator
+    // 2. Scroll Reveal Motion (transform + opacity, reduced-motion safe)
+    (() => {
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const items = document.querySelectorAll(".reveal");
+      if (reduced || !("IntersectionObserver" in window)) {
+        items.forEach((el) => el.classList.add("is-visible"));
+        return;
+      }
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.12 }
+      );
+      items.forEach((el) => io.observe(el));
+    })();
+
+    // 3. Interactive Gatekeeper Simulator
     (() => {
       const pill = document.getElementById("gate-status-pill");
       const split = document.getElementById("aperture-split");
@@ -586,40 +557,40 @@ http://localhost:3000</code></pre>
       const states = {
         canary: {
           mode: "canary" as const,
-          pillText: "active: canary_10_percent",
+          pillText: "Active: 10% canary",
           pillClass: "status-pill status-pill--mint",
           splitText: "90% control / 10% treatment",
           ctrlW: "90%",
           treatW: "10%",
-          countsText: "400 sample identities: 366 control / 34 treatment (8.5%)",
-          reconcileText: "readback: 90/10 verified",
-          seq: "seq #042",
+          countsText: "400 sample identities: 366 control, 34 treatment (8.5%)",
+          reconcileText: "Readback 90/10 verified",
+          seq: "Entry #042",
           op: "operation.approved",
-          detail: "hash 9f4c...e2a1 approved -> Flagsmith readback 90/10 verified",
+          detail: "hash 9f4c...e2a1 approved, Flagsmith readback 90/10 verified",
         },
         drift: {
           mode: "drift" as const,
-          pillText: "blocked: needs_reconciliation",
+          pillText: "Blocked: needs reconciliation",
           pillClass: "status-pill status-pill--amber",
-          splitText: "upstream drift detected",
+          splitText: "Upstream drift detected",
           ctrlW: "100%",
           treatW: "0%",
           countsText: "400 sample identities: mutation blocked before apply",
           reconcileText: "GET-only reconcile: mutation_replayed=false",
-          seq: "seq #043",
+          seq: "Entry #043",
           op: "policy.drift_blocked",
           detail: "observed Flagsmith state diverged from snapshot; zero replay",
         },
         rollback: {
           mode: "sealed" as const,
-          pillText: "sealed: rollback_verified",
+          pillText: "Sealed: rollback verified",
           pillClass: "status-pill status-pill--ready",
           splitText: "100% control / 0% treatment",
           ctrlW: "100%",
           treatW: "0%",
-          countsText: "400 sample identities: 400 control / 0 treatment",
-          reconcileText: "readback: 100/0 snapshot restored",
-          seq: "seq #044",
+          countsText: "400 sample identities: 400 control, 0 treatment",
+          reconcileText: "Readback 100/0 snapshot restored",
+          seq: "Entry #044",
           op: "rollback.verified",
           detail: "pre-canary snapshot restored via separate approved op",
         },
@@ -638,14 +609,13 @@ http://localhost:3000</code></pre>
           counts.textContent = s.countsText;
           reconcile.textContent = s.reconcileText;
           auditSeq.textContent = s.seq;
-          auditEntry.innerHTML = `<span class="audit-op">${s.op}</span> <span class="audit-detail">${s.detail}</span>`;
+          auditEntry.innerHTML = `<strong class="audit-op">${s.op}</strong> <span class="audit-detail">${s.detail}</span>`;
           if (typeof (window as any).__setBifrostMode === "function") {
             (window as any).__setBifrostMode(s.mode);
           }
         });
       });
 
-      // Copy quickstart
       const copyBtn = document.getElementById("copy-quickstart");
       const codeEl = document.getElementById("quickstart-code");
       copyBtn?.addEventListener("click", async () => {
@@ -667,17 +637,15 @@ http://localhost:3000</code></pre>
 <style is:global>
   :root {
     --cosmos: #060508;
-    --altar: #0e0b10;
-    --elevated: #111827;
+    --altar: #100d14;
+    --elevated: #17121d;
     --gold: #e5b84b;
     --gold-bright: #fde68a;
-    --gold-dim: #9a7424;
     --ember: #fb923c;
     --mint: #4ade80;
     --amber: #f59e0b;
-    --text: #f7f2e7;
-    --muted: #a89f91;
-    --border: rgba(229, 184, 75, 0.22);
+    --text: #f3efea;
+    --muted: #b5aea4;
   }
 
   * { box-sizing: border-box; }
@@ -685,16 +653,19 @@ http://localhost:3000</code></pre>
     scroll-behavior: smooth;
     background: var(--cosmos);
     color: var(--text);
+    font-size: 17px;
   }
   body {
     margin: 0;
     padding: 0;
     font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 17px;
     line-height: 1.6;
     overflow-x: hidden;
   }
   code, pre {
-    font-family: "JetBrains Mono", monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
   }
   a:focus-visible, button:focus-visible {
     outline: 2px solid var(--ember);
@@ -708,32 +679,15 @@ http://localhost:3000</code></pre>
     padding: 0 1.25rem;
   }
 
-  /* Corner brackets */
-  .corner {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border-color: var(--gold);
-    border-style: solid;
-    pointer-events: none;
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 420ms ease, transform 420ms ease;
   }
-  .tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-  .tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
-  .bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
-  .br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-
-  /* Bifrost thin prismatic hairline */
-  .bifrost-hairline {
-    height: 1px;
-    width: 100%;
-    background: linear-gradient(
-      90deg,
-      rgba(229, 184, 75, 0.08) 0%,
-      rgba(229, 184, 75, 0.6) 28%,
-      rgba(251, 146, 60, 0.75) 52%,
-      rgba(74, 222, 128, 0.6) 74%,
-      rgba(229, 184, 75, 0.08) 100%
-    );
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   /* Top Command Rail */
@@ -741,31 +695,32 @@ http://localhost:3000</code></pre>
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(6, 5, 8, 0.92);
+    background: rgba(6, 5, 8, 0.94);
     backdrop-filter: blur(10px);
   }
   .rail__inner {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0.65rem 1.25rem;
+    padding: 0.65rem 1rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.5rem;
   }
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.5rem;
     text-decoration: none;
     color: var(--text);
     min-height: 44px;
+    min-width: 0;
   }
   .brand__text {
     font-family: "Cinzel", serif;
     font-weight: 700;
-    font-size: 1.05rem;
-    letter-spacing: 0.14em;
+    font-size: 18px;
+    letter-spacing: 0.05em;
     color: var(--gold);
   }
   .rail__links {
@@ -775,9 +730,8 @@ http://localhost:3000</code></pre>
   .rail__links a {
     color: var(--muted);
     text-decoration: none;
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 0.88rem;
-    letter-spacing: 0.04em;
+    font-size: 15px;
+    font-weight: 500;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -786,17 +740,18 @@ http://localhost:3000</code></pre>
   .rail__actions {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.45rem;
+    flex-shrink: 0;
   }
   .btn-rail-gold, .btn-rail-ghost {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 0.9rem;
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 0.86rem;
+    padding: 0 0.75rem;
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
   }
   .btn-rail-gold {
     background: var(--gold);
@@ -804,10 +759,10 @@ http://localhost:3000</code></pre>
   }
   .btn-rail-gold:hover { background: var(--gold-bright); }
   .btn-rail-ghost {
-    border: 1px solid var(--border);
+    background: var(--altar);
     color: var(--text);
   }
-  .btn-rail-ghost:hover { border-color: var(--ember); color: var(--ember); }
+  .btn-rail-ghost:hover { color: var(--ember); }
 
   @media (min-width: 860px) {
     .rail__links { display: flex; }
@@ -818,7 +773,6 @@ http://localhost:3000</code></pre>
     position: relative;
     overflow: hidden;
     padding: 3.5rem 0 4.5rem;
-    border-bottom: 1px solid var(--border);
   }
   .bifrost-canvas {
     position: absolute;
@@ -830,7 +784,7 @@ http://localhost:3000</code></pre>
   .hero__scrim {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 25% 50%, rgba(6, 5, 8, 0.35), rgba(6, 5, 8, 0.86) 80%);
+    background: radial-gradient(circle at 25% 50%, rgba(6, 5, 8, 0.35), rgba(6, 5, 8, 0.88) 80%);
     pointer-events: none;
   }
   .hero__grid {
@@ -841,6 +795,9 @@ http://localhost:3000</code></pre>
     gap: 2.5rem;
     align-items: center;
   }
+  .hero__grid > * {
+    min-width: 0;
+  }
   @media (min-width: 980px) {
     .hero { padding: 4.5rem 0 5.5rem; }
     .hero__grid {
@@ -849,40 +806,18 @@ http://localhost:3000</code></pre>
     }
   }
 
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.76rem;
-    letter-spacing: 0.08em;
-    color: var(--gold);
-    border: 1px solid var(--border);
-    background: rgba(14, 11, 16, 0.85);
-    padding: 0.35rem 0.7rem;
-    margin-bottom: 1.25rem;
-  }
-  .eyebrow__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--ember);
-    box-shadow: 0 0 8px var(--ember);
-  }
-
   h1 {
     font-family: "Cinzel", serif;
     font-weight: 700;
-    font-size: clamp(2.35rem, 5.2vw, 3.85rem);
-    line-height: 1.06;
-    letter-spacing: 0.03em;
-    margin: 0 0 1.15rem;
+    font-size: clamp(2.1rem, 3.8vw, 3.25rem);
+    line-height: 1.1;
+    margin: 0 0 1.25rem;
   }
   .gold-text { color: var(--gold); }
 
   .hero__lead {
-    font-size: 1.05rem;
-    color: #d1d5db;
+    font-size: 19px;
+    color: var(--text);
     max-width: 36rem;
     margin: 0 0 1.75rem;
   }
@@ -893,60 +828,50 @@ http://localhost:3000</code></pre>
     gap: 0.75rem;
     margin-bottom: 2.25rem;
   }
-  .btn-gold, .btn-outline {
+  .btn-gold, .btn-surface {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     padding: 0.65rem 1.25rem;
-    font-family: "Space Grotesk", sans-serif;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 16px;
     text-decoration: none;
-    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    transition: background 150ms ease, color 150ms ease;
   }
   .btn-gold {
     background: var(--gold);
     color: #060508;
   }
   .btn-gold:hover { background: var(--gold-bright); }
-  .btn-outline {
-    border: 1px solid var(--border);
-    background: rgba(14, 11, 16, 0.75);
+  .btn-surface {
+    background: var(--elevated);
     color: var(--text);
   }
-  .btn-outline:hover {
-    border-color: var(--ember);
-    color: var(--ember);
-  }
+  .btn-surface:hover { color: var(--ember); }
 
   .hero__invariants {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1.25rem;
     margin: 0;
     padding-top: 1.25rem;
-    border-top: 1px solid var(--border);
   }
   .hero__invariants dt {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.07em;
+    font-size: 14px;
+    font-weight: 600;
     color: var(--gold);
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
   }
   .hero__invariants dd {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: 15px;
     color: var(--muted);
   }
 
   /* Gatekeeper Simulator Console */
   .gate-console {
-    position: relative;
-    background: rgba(14, 11, 16, 0.92);
-    border: 1px solid var(--border);
-    padding: 1.25rem;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    background: var(--altar);
+    padding: 1.5rem;
   }
   .gate-console__head {
     display: flex;
@@ -954,64 +879,56 @@ http://localhost:3000</code></pre>
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-bottom: 1rem;
+    margin-bottom: 1.1rem;
   }
-  .mono-label {
-    display: block;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
+  .console-title {
+    font-family: "Cinzel", serif;
+    font-size: 21px;
+    margin: 0;
     color: var(--gold);
   }
-  .gate-console__head h2 {
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 1.05rem;
-    margin: 0.15rem 0 0;
+  .console-sub {
+    margin: 0.2rem 0 0;
+    font-size: 14px;
+    color: var(--muted);
   }
   .status-pill {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.74rem;
-    padding: 0.25rem 0.6rem;
-    border: 1px solid;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
   }
   .status-pill--ready {
     color: var(--gold);
-    border-color: rgba(229, 184, 75, 0.45);
-    background: rgba(229, 184, 75, 0.08);
+    background: rgba(229, 184, 75, 0.14);
   }
   .status-pill--mint {
     color: var(--mint);
-    border-color: rgba(74, 222, 128, 0.45);
-    background: rgba(74, 222, 128, 0.1);
+    background: rgba(74, 222, 128, 0.14);
   }
   .status-pill--amber {
     color: var(--amber);
-    border-color: rgba(245, 158, 11, 0.45);
-    background: rgba(245, 158, 11, 0.1);
+    background: rgba(245, 158, 11, 0.14);
   }
 
   .aperture-bar {
     background: var(--cosmos);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 0.8rem;
-    margin-bottom: 0.85rem;
+    padding: 0.9rem;
+    margin-bottom: 0.9rem;
   }
   .aperture-bar__meta, .aperture-bar__counts {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
+    font-size: 14px;
     color: var(--muted);
   }
-  .mono-gold { color: var(--gold); font-weight: 500; }
-  .mono-cyan { color: var(--ember); }
+  .gold-label { color: var(--gold); font-weight: 600; }
   .beam-track {
     display: flex;
-    height: 8px;
-    background: #161e2e;
-    margin: 0.55rem 0;
+    height: 10px;
+    background: #1c1622;
+    margin: 0.65rem 0;
     overflow: hidden;
   }
   .beam-control {
@@ -1025,26 +942,22 @@ http://localhost:3000</code></pre>
 
   .manifest-box {
     background: var(--cosmos);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    margin-bottom: 0.9rem;
+    margin-bottom: 1rem;
   }
   .manifest-box__head {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.5rem 0.8rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
+    padding: 0.6rem 0.9rem;
+    font-size: 14px;
     color: var(--muted);
   }
   .manifest-code {
     margin: 0;
-    padding: 0.75rem 0.8rem;
-    font-size: 0.76rem;
+    padding: 0.5rem 0.9rem 0.9rem;
     line-height: 1.5;
-    color: #e5e7eb;
+    color: var(--text);
     overflow-x: auto;
   }
 
@@ -1052,7 +965,7 @@ http://localhost:3000</code></pre>
     display: grid;
     grid-template-columns: 1fr;
     gap: 0.5rem;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.9rem;
   }
   @media (min-width: 560px) {
     .gate-controls { grid-template-columns: repeat(3, 1fr); }
@@ -1060,38 +973,33 @@ http://localhost:3000</code></pre>
   .gate-btn {
     min-height: 44px;
     padding: 0.5rem 0.75rem;
-    font-family: "Space Grotesk", sans-serif;
+    font-family: "IBM Plex Sans", sans-serif;
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: 14px;
     cursor: pointer;
-    border: 1px solid transparent;
-    transition: background 150ms ease, border-color 150ms ease;
+    border: none;
+    transition: background 150ms ease;
   }
   .gate-btn--primary {
-    background: rgba(251, 146, 60, 0.14);
-    border-color: rgba(251, 146, 60, 0.45);
+    background: rgba(251, 146, 60, 0.18);
     color: var(--ember);
   }
-  .gate-btn--primary:hover { background: rgba(251, 146, 60, 0.24); }
+  .gate-btn--primary:hover { background: rgba(251, 146, 60, 0.28); }
   .gate-btn--amber {
-    background: rgba(245, 158, 11, 0.12);
-    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.16);
     color: var(--amber);
   }
-  .gate-btn--amber:hover { background: rgba(245, 158, 11, 0.22); }
+  .gate-btn--amber:hover { background: rgba(245, 158, 11, 0.26); }
   .gate-btn--ghost {
-    background: rgba(229, 184, 75, 0.1);
-    border-color: rgba(229, 184, 75, 0.35);
+    background: rgba(229, 184, 75, 0.14);
     color: var(--gold);
   }
-  .gate-btn--ghost:hover { background: rgba(229, 184, 75, 0.2); }
+  .gate-btn--ghost:hover { background: rgba(229, 184, 75, 0.24); }
 
   .audit-feed {
     background: var(--cosmos);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 0.65rem 0.8rem;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.74rem;
+    padding: 0.75rem 0.9rem;
+    font-size: 14px;
   }
   .audit-feed__head {
     display: flex;
@@ -1100,141 +1008,146 @@ http://localhost:3000</code></pre>
     margin-bottom: 0.3rem;
   }
   .audit-op { color: var(--mint); margin-right: 0.4rem; }
-  .audit-detail { color: #d1d5db; }
+  .audit-detail { color: var(--text); }
 
   /* Sections */
   .section {
-    padding: 4.25rem 0;
+    padding: 4.5rem 0;
   }
   .section--altar {
     background: var(--altar);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
   }
   .section__head {
     max-width: 44rem;
     margin-bottom: 2.25rem;
   }
-  .eyebrow-plain {
-    display: block;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.76rem;
-    letter-spacing: 0.08em;
-    color: var(--gold);
-    margin-bottom: 0.5rem;
-  }
   .section__head h2 {
     font-family: "Cinzel", serif;
-    font-size: clamp(1.5rem, 3.2vw, 2.2rem);
-    margin: 0 0 0.65rem;
-    letter-spacing: 0.02em;
+    font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+    margin: 0 0 0.75rem;
+    color: var(--gold);
   }
   .section__head p {
     color: var(--muted);
     margin: 0;
+    font-size: 17px;
   }
 
-  /* Pillars 2x2 */
-  .pillars-grid {
+  /* Pillars Editorial Split (no card grid) */
+  .pillars-split {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.25rem;
+    gap: 2.5rem;
+    align-items: start;
   }
-  @media (min-width: 760px) {
-    .pillars-grid { grid-template-columns: 1fr 1fr; }
+  @media (min-width: 900px) {
+    .pillars-split {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 3.5rem;
+    }
+    .pillars-split .section__head {
+      position: sticky;
+      top: 5.5rem;
+      margin-bottom: 0;
+    }
   }
-  .monolith-card {
-    position: relative;
-    background: var(--altar);
-    border: 1px solid var(--border);
-    padding: 1.5rem;
-  }
-  .monolith-card__top {
+  .pillars-list {
     display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+  .pillar-item {
+    min-width: 0;
+  }
+  .pillar-item__top {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.75rem;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.76rem;
-    margin-bottom: 0.85rem;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
   }
-  .pillar-num { color: var(--gold); font-weight: 500; }
-  .pillar-path { color: var(--ember); }
-  .monolith-card h3 {
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 1.15rem;
-    margin: 0 0 0.55rem;
+  .pillar-item h3 {
+    font-family: "Cinzel", serif;
+    font-size: 20px;
+    margin: 0;
+    color: var(--text);
   }
-  .monolith-card p {
+  .pillar-item p {
     margin: 0;
     color: var(--muted);
-    font-size: 0.94rem;
+    font-size: 17px;
   }
-  .monolith-card code {
+  .pillar-item code {
     color: var(--gold-bright);
-    font-size: 0.84em;
   }
 
-  /* Table */
+  /* Table (real data table keeps clean horizontal rules) */
   .table-wrap {
     overflow-x: auto;
-    border: 1px solid var(--border);
     background: var(--cosmos);
   }
   .ledger-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 680px;
     text-align: left;
   }
   .ledger-table th {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 600;
     color: var(--gold);
-    padding: 0.9rem 1rem;
-    border-bottom: 1px solid var(--border);
-    background: rgba(229, 184, 75, 0.04);
+    padding: 0.95rem 1rem;
+    border-bottom: 1px solid rgba(229, 184, 75, 0.25);
+    background: rgba(229, 184, 75, 0.06);
   }
   .ledger-table td {
-    padding: 0.95rem 1rem;
+    padding: 1rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     vertical-align: top;
-    font-size: 0.9rem;
-    color: #d1d5db;
+    font-size: 16px;
+    color: var(--text);
   }
   .ledger-table tr:last-child td { border-bottom: none; }
   .cell-title {
-    font-family: "Space Grotesk", sans-serif;
     font-weight: 600;
-    color: var(--text);
-    white-space: nowrap;
+    color: var(--gold-bright);
   }
   .tag {
     display: inline-block;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
-    padding: 0.2rem 0.55rem;
-    border: 1px solid;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
     white-space: nowrap;
   }
   .tag--mint {
     color: var(--mint);
-    border-color: rgba(74, 222, 128, 0.45);
-    background: rgba(74, 222, 128, 0.1);
+    background: rgba(74, 222, 128, 0.14);
   }
   .tag--amber {
     color: var(--amber);
-    border-color: rgba(245, 158, 11, 0.45);
-    background: rgba(245, 158, 11, 0.1);
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  @media (max-width: 680px) {
+    .ledger-table thead { display: none; }
+    .ledger-table, .ledger-table tbody, .ledger-table tr, .ledger-table td {
+      display: block;
+      width: 100%;
+    }
+    .ledger-table tr {
+      padding: 0.85rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ledger-table td {
+      padding: 0.35rem 1rem;
+      border-bottom: none;
+    }
   }
 
   /* Video */
   .video-viewport {
-    position: relative;
-    border: 1px solid var(--border);
     background: var(--altar);
-    padding: 0.75rem;
+    padding: 0.85rem;
   }
   .video-frame {
     position: relative;
@@ -1256,8 +1169,7 @@ http://localhost:3000</code></pre>
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem 0.25rem 0.25rem;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.78rem;
+    font-size: 15px;
     color: var(--muted);
   }
   .video-bar a {
@@ -1271,7 +1183,6 @@ http://localhost:3000</code></pre>
 
   /* Quickstart */
   .terminal-box {
-    border: 1px solid var(--border);
     background: var(--cosmos);
   }
   .terminal-box__head {
@@ -1280,31 +1191,29 @@ http://localhost:3000</code></pre>
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.6rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.76rem;
+    padding: 0.75rem 1rem;
+    font-size: 15px;
     color: var(--muted);
   }
   .copy-btn {
     min-height: 44px;
-    padding: 0 0.85rem;
-    background: rgba(229, 184, 75, 0.1);
-    border: 1px solid var(--border);
+    padding: 0 1rem;
+    background: rgba(229, 184, 75, 0.14);
+    border: none;
     color: var(--gold);
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 0.8rem;
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
   }
-  .copy-btn:hover { background: rgba(229, 184, 75, 0.2); }
+  .copy-btn:hover { background: rgba(229, 184, 75, 0.24); }
   .terminal-code {
     margin: 0;
-    padding: 1.1rem 1rem;
-    font-size: 0.84rem;
+    padding: 0.5rem 1rem 1.25rem;
     line-height: 1.6;
-    color: #e5e7eb;
-    overflow-x: auto;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   /* Footer */
@@ -1317,8 +1226,8 @@ http://localhost:3000</code></pre>
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    padding-top: 1.5rem;
-    padding-bottom: 1.75rem;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
   }
   .footer__left {
     display: flex;
@@ -1327,8 +1236,7 @@ http://localhost:3000</code></pre>
     gap: 1rem;
   }
   .footer__meta {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.78rem;
+    font-size: 14px;
     color: var(--muted);
   }
   .footer__links {
@@ -1338,8 +1246,7 @@ http://localhost:3000</code></pre>
   .footer__links a {
     color: var(--muted);
     text-decoration: none;
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 0.88rem;
+    font-size: 15px;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -1348,6 +1255,7 @@ http://localhost:3000</code></pre>
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .beam-control, .beam-treatment { transition: none; }
+    .beam-control, .beam-treatment, .reveal { transition: none; }
+    .reveal { opacity: 1; transform: none; }
   }
 </style>
