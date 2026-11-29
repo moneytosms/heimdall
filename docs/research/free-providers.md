@@ -31,7 +31,7 @@ LiteLLM disclosed compromised PyPI versions `1.82.7` and `1.82.8` in March 2026 
 
 ## Unresolved
 
-Which already-available provider account and model have sufficient genuinely free quota and tool/schema support? Does the operator accept the provider's privacy terms and authorize a capped real run? Could local hardware complete the fixed-sample experiment before the deadline? These require account-specific evidence or operator input; none was tested here.
+Which already-available provider account and model have sufficient genuinely free quota and tool/schema support? Does the operator accept the provider's privacy terms and authorize a capped real run? Could local hardware complete the fixed-sample experiment within the evaluation window? These require account-specific evidence or operator input; none was tested here.
 
 
 ## Provisional recommendation, 2026-11-28

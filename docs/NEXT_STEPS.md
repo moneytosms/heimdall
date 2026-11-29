@@ -10,6 +10,13 @@ Last updated: 2026-11-29. Dated status snapshot, not proof of completion. Eviden
 - A demo recording of these live flows exists outside the repo; it states that no task outcomes were measured.
 - An unapproved demo canary proposal (`311ed8d4…`) is left in `proposed`; it made no upstream change and can be rejected.
 
+## Current-tip verification
+
+- At `c0bf5ca`, local `make test`, `make lint`, `make typecheck` and the web `pnpm build` passed. The GitHub Actions job reported failure with zero recorded steps. Local checks and hosted CI are separate evidence.
+- The recovered local recording shows the release diff, running staging experiment with an empty result snapshot, operator proposal and policy checks, verified canary and rollback records, and audit. A narrated edit and captions are ready for upload. Add the verified watch link to the README after the operator publishes it.
+- The separate running `heimdall-live` sandbox had healthy HTTP services. Read-only checks found native experiment 1 in `created` with rollout disabled, both base flags on control, both warehouses connected, and zero persisted SDK experimentation events. Its older API image rejects the untargeted audience readback. This check did not send events or verify outcomes.
+- The standalone CLI safety tests passed against a fake CLI. The evidence validator refused an empty evidence input. A real agent run with matched provider usage is still pending.
+
 ## Next actions
 
 1. Benchmark: blocked until the operator supplies provider configuration privately (`GEMINI_API_KEY`, `GEMINI_MODEL`, `HEIMDALL_BENCHMARK_ENABLED=true`, `HEIMDALL_BENCHMARK_RUNTIME_TOKEN`). Then propose the offline run (5 paired tasks, call/token caps, concurrency 1, no native events) for approval. An online event cohort needs its own exact approval.
