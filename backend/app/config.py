@@ -17,6 +17,9 @@ class Settings:
     benchmark_flagsmith_staging_env_key: str | None = None
     runtime_api_url: str = "http://api:8002/api/v1"
     flagsmith_events_url: str = "http://flagsmith:8000/api/"
+    cpa_base_url: str | None = None
+    cpa_api_key: str | None = None
+    cpa_model: str | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -39,6 +42,9 @@ class Settings:
             flagsmith_events_url=os.environ.get(
                 "HEIMDALL_FLAGSMITH_EVENTS_URL", "http://flagsmith:8000/api/"
             ),
+            cpa_base_url=os.environ.get("CPA_BASE_URL"),
+            cpa_api_key=os.environ.get("CPA_API_KEY"),
+            cpa_model=os.environ.get("CPA_MODEL"),
             allowed_model_profiles=frozenset(
                 part.strip()
                 for part in os.environ.get("HEIMDALL_ALLOWED_MODEL_PROFILES", "default").split(",")
