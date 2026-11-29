@@ -34,3 +34,8 @@ Record dated, reusable observations with evidence, scope and implications. Separ
 - Web tests need Node.js 22.15 or newer. `undici@8.13.1` (via jsdom) calls `zlib.createZstdDecompress` at import; on Node 22.13.1 three vitest workers fail to start while the remaining tests still report passed, so check the exit code, not the pass count. Verified: `make test` exits 0 on Node 24.14.1.
 - The Next.js server in the web container sees its bind address as the request URL, so a strict URL-origin comparison rejects same-origin sign-in. Compare the `Origin` header against the `Host` header as well (`8dd9f1b`).
 - Flagsmith `2.295.2` readback differs from create input: experiment `metrics[].metric` is an integer id, an untargeted audience is `{"match":"any","segments":[]}`, and on Core projects `num_identity_overrides` is `null` when zero. Details in the [ledger](flagsmith-contract.md).
+
+## Packaged benchmark worker, 2026-11-29
+
+- The worker imports the checkout's SDK source through PYTHONPATH. That alone does not install its Flagsmith dependency into the backend environment. Verify the import in the production image as well as deterministic SDK tests.
+- Online assignments contain UUID objects from SDK models, while the runs column stores JSON. Persist the validated JSON-mode assignment already used for request hashing. An isolated regression test reproduced the raw UUID failing at INSERT and verified that replay with the equivalent string UUID remains idempotent.
