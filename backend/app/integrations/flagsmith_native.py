@@ -79,6 +79,7 @@ class FlagsmithNative:
         secret_resolver: ManagementSecretResolver,
         transport: HttpTransport | None = None,
         timeout: float = 10.0,
+        management_auth_scheme: str = "Api-Key",
     ) -> None:
         parsed = urllib.parse.urlsplit(api_url)
         if (
@@ -93,8 +94,11 @@ class FlagsmithNative:
             raise ValueError("Flagsmith API URL must end in /api/v1")
         if not management_token_ref:
             raise ValueError("Flagsmith management token reference is required")
+        if management_auth_scheme not in {"Api-Key", "Token"}:
+            raise ValueError("Unsupported Flagsmith management auth scheme")
         self.api_url = api_url.rstrip("/") + "/"
         self.management_token_ref = management_token_ref
+        self.management_auth_scheme = management_auth_scheme
         self.secret_resolver = secret_resolver
         self.transport = transport or UrllibTransport()
         self.timeout = timeout
@@ -136,6 +140,7 @@ class FlagsmithNative:
         experiment = self._active_experiment(binding, environment_key, feature_id)
         active_id: int | None = None
         experiment_status: str | None = None
+        experiment_rollout_enabled: bool | None = None
         variations: list[dict[str, str]] = []
         experiment_revision: dict[str, Any] | None = None
         if experiment is not None:
@@ -145,9 +150,11 @@ class FlagsmithNative:
             if experiment_status not in {"created", "running", "paused"}:
                 raise UnsupportedOperation("Flagsmith experiment status is unsupported")
             variations, rollout = self._experiment_variations(detail, options)
+            experiment_rollout_enabled = rollout["enabled"]
             experiment_revision = {
                 "id": active_id,
                 "status": experiment_status,
+                "rollout_enabled": experiment_rollout_enabled,
                 "rollout": rollout,
             }
         normalized = {
@@ -155,6 +162,7 @@ class FlagsmithNative:
             "allocations": dict(sorted(allocations.items())),
             "active_experiment_id": active_id,
             "experiment_status": experiment_status,
+            "experiment_rollout_enabled": experiment_rollout_enabled,
             "variations": variations,
             "stable_release_id": base_value,
         }
@@ -643,7 +651,7 @@ class FlagsmithNative:
                     {"metric": metric_id, "expected_direction": expected_direction}
                 ],
                 "experiment_rollout": {
-                    "enabled": True,
+                    "enabled": False,
                     "rollout_percentage": 100,
                     "feature_state_value": {
                         "type": "string",
@@ -762,6 +770,7 @@ class FlagsmithNative:
             raise UnsupportedOperation(
                 "Only a created Flagsmith experiment can be started"
             )
+        self._experiment_summary(detail, "created")
         self._request_json(
             "POST",
             self._path(
@@ -787,6 +796,7 @@ class FlagsmithNative:
             raise UnsupportedOperation(
                 "Only a running Flagsmith experiment can be paused"
             )
+        self._experiment_summary(detail, "running")
         self._request_json(
             "POST",
             self._path(
@@ -900,11 +910,11 @@ class FlagsmithNative:
                 "Native experiment rollout has unsupported fields"
             )
         if (
-            rollout.get("enabled") is not True
+            rollout.get("enabled") is not False
             or self._percent(rollout.get("rollout_percentage")) != 100
         ):
             raise UnsupportedOperation(
-                "Native experiment must enroll 100% of the staging audience"
+                "Native experiment must remain disabled before approved start"
             )
         audience = rollout.get("audience")
         if audience not in (None, {"match": "any", "segment_ids": []}):
@@ -1058,11 +1068,18 @@ class FlagsmithNative:
         variation: dict[str, str],
         expected_status: str,
     ) -> dict[str, Any]:
+        rollout_enabled: bool | None = None
         try:
             detail = self._experiment_detail(binding, environment_key, experiment_id)
+            raw_rollout = detail.get("experiment_rollout")
+            if isinstance(raw_rollout, dict) and isinstance(
+                raw_rollout.get("enabled"), bool
+            ):
+                rollout_enabled = raw_rollout["enabled"]
             variations, rollout = self._experiment_variations(
                 detail, self._feature_options(feature)
             )
+            rollout_enabled = rollout["enabled"]
             metrics = detail.get("metrics")
             metric_ids = (
                 [
@@ -1090,6 +1107,7 @@ class FlagsmithNative:
                 "flagsmith_metric_id": metric["id"],
                 "metric_key": metric["definition"]["event"],
                 "variations": variations,
+                "rollout_enabled": rollout_enabled,
                 "verified": verified,
                 "reconciliation_required": not verified,
             }
@@ -1106,6 +1124,7 @@ class FlagsmithNative:
                 "flagsmith_metric_id": metric["id"],
                 "metric_key": metric["definition"]["event"],
                 "variations": [variation],
+                "rollout_enabled": rollout_enabled,
                 "verified": False,
                 "reconciliation_required": True,
             }
@@ -1114,7 +1133,14 @@ class FlagsmithNative:
         self, experiment: dict[str, Any], options: dict[int, dict[str, Any]]
     ) -> tuple[list[dict[str, str]], dict[str, Any]]:
         rollout = experiment.get("experiment_rollout")
-        if not isinstance(rollout, dict) or rollout.get("enabled") is not True:
+        status = experiment.get("status")
+        expected_enabled = status in {"running", "paused"}
+        if (
+            status not in {"created", "running", "paused"}
+            or not isinstance(rollout, dict)
+            or not isinstance(rollout.get("enabled"), bool)
+            or rollout["enabled"] is not expected_enabled
+        ):
             raise UnsupportedOperation("Flagsmith experiment rollout is unavailable")
         audience = rollout.get("audience")
         if audience not in (None, {"match": "any", "segment_ids": []}):
@@ -1157,13 +1183,21 @@ class FlagsmithNative:
     ) -> dict[str, Any]:
         experiment_id = self._positive_id(detail.get("id"), "experiment id")
         status = detail.get("status")
-        if status != expected_status:
+        rollout = detail.get("experiment_rollout")
+        expected_enabled = expected_status in {"running", "paused"}
+        if (
+            status != expected_status
+            or not isinstance(rollout, dict)
+            or not isinstance(rollout.get("enabled"), bool)
+            or rollout["enabled"] is not expected_enabled
+        ):
             raise FlagsmithUnavailable(
-                "Flagsmith experiment status readback did not match"
+                "Flagsmith experiment status or rollout readback did not match"
             )
         return {
             "flagsmith_experiment_id": experiment_id,
             "status": status,
+            "rollout_enabled": rollout["enabled"],
             "label": "Paused (keeps rollout override)"
             if status == "paused"
             else status,
@@ -1445,7 +1479,10 @@ class FlagsmithNative:
             raise FlagsmithUnavailable(
                 "Configured Flagsmith management credential is unavailable"
             )
-        return {"Accept": "application/json", "Authorization": f"Api-Key {token}"}
+        return {
+            "Accept": "application/json",
+            "Authorization": f"{self.management_auth_scheme} {token}",
+        }
 
     def _environment_key(self, binding: EnvironmentBinding) -> str:
         if not binding.environment_key_ref:

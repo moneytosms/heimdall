@@ -27,6 +27,7 @@ import urllib.error
 import urllib.request
 
 token = os.environ.get("FLAGSMITH_MANAGEMENT_TOKEN", "")
+auth_scheme = os.environ.get("HEIMDALL_FLAGSMITH_MANAGEMENT_AUTH_SCHEME", "Token")
 environment_keys = {
     "staging": os.environ.get("FLAGSMITH_STAGING_ENV_KEY", ""),
     "production": os.environ.get("FLAGSMITH_PRODUCTION_ENV_KEY", ""),
@@ -35,11 +36,14 @@ missing = [name for name, key in environment_keys.items() if not key]
 if not token or missing:
     print("ERR Flagsmith onboarding incomplete; use the local dashboard and connect both warehouses")
     sys.exit(1)
+if auth_scheme not in {"Api-Key", "Token"}:
+    print("ERR Flagsmith management auth scheme must be Token or Api-Key")
+    sys.exit(1)
 
 for name, environment_key in environment_keys.items():
     request = urllib.request.Request(
         f"http://flagsmith:8000/api/v1/environments/{environment_key}/warehouse-connections/",
-        headers={"Authorization": f"Token {token}"},
+        headers={"Authorization": f"{auth_scheme} {token}"},
     )
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
