@@ -1,0 +1,13 @@
+**
+!apps
+!apps/web
+!apps/web/**
+!contracts
+!contracts/fixtures
+!contracts/fixtures/**
+**/.env*
+**/flagsmith.env
+.git
+apps/web/node_modules
+apps/web/.next
+apps/web/coverage

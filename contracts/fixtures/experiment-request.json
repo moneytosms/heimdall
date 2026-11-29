@@ -1,0 +1,12 @@
+{
+  "agent_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "environment_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "control_release_id": "11111111-1111-4111-8111-111111111111",
+  "treatment_release_id": "22222222-2222-4222-8222-222222222222",
+  "dataset_id": "77777777-7777-4777-8777-777777777777",
+  "hypothesis": "The versioned refund workflow skill improves deterministic task success.",
+  "expected_direction": "increase",
+  "planned_sample_size": 40,
+  "primary_metric": "support_task_success",
+  "guardrails": {}
+}

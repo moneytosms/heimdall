@@ -1,0 +1,19 @@
+{
+  "environment_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "revision": 1,
+  "rules": {
+    "environment": "staging",
+    "require_approval": true,
+    "require_evaluation_for_promotion": true,
+    "min_evaluated_runs_per_arm": 20,
+    "min_candidate_success_rate": 0.85,
+    "max_success_drop_pp": 3,
+    "max_initial_rollout_percent": 10,
+    "max_rollout_step_percent": 40,
+    "allowed_model_profiles": ["default"],
+    "allowed_tools": ["lookup_order", "lookup_policy"],
+    "max_total_tokens_per_run": 4000,
+    "require_rollback_target": true
+  },
+  "created_at": "2026-11-28T00:00:00Z"
+}

@@ -1,0 +1,26 @@
+[project]
+name = "heimdall-support-agent"
+version = "0.1.0"
+description = "Deterministic support agent tools and provider seam"
+requires-python = ">=3.11"
+dependencies = ["heimdall-sdk"]
+
+[tool.uv.sources]
+heimdall-sdk = { path = "../../packages/sdk", editable = true }
+
+[dependency-groups]
+dev = ["pytest>=8,<9", "ruff>=0.8,<1"]
+
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/support_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,8 +1,26 @@
+# Local configuration and credentials
 .env
+.env.*
+!.env.example
+flagsmith.env
+*.pem
+*.key
+
+# Dependencies, build output, and caches
+node_modules/
+.next/
 venv/
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
 *.swp
 *.swo
-.env.*
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+coverage/
+htmlcov/
+dist/
+build/
+*.log
+.worktrees/

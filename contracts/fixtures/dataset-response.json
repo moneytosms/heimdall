@@ -1,0 +1,13 @@
+{
+  "id": "77777777-7777-4777-8777-777777777777",
+  "name": "refund-holdout",
+  "schema_version": 1,
+  "checksum": "7861940a1a469ec9c611bae8b5e3529c38db617867ef6d04b4c71d4ee7ee9e80",
+  "task_count": 1,
+  "source": "generated",
+  "generator_metadata": {
+    "version": "refund-holdout-v1",
+    "seed": 20261128
+  },
+  "created_at": "2026-11-28T00:00:00Z"
+}

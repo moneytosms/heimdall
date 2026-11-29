@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.12.5"
+          enable-cache: true
+          cache-dependency-glob: |
+            **/pyproject.toml
+            **/uv.lock
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: "12.23.0"
+          run_install: false
+
+      - name: Install backend dependencies
+        run: uv sync --locked --dev
+        working-directory: backend
+
+      - name: Install SDK dependencies
+        run: uv sync --locked --dev
+        working-directory: packages/sdk
+
+      - name: Install support-agent dependencies
+        run: uv sync --locked --dev
+        working-directory: examples/support-agent
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: apps/web
+
+      - name: Run deterministic tests
+        run: make test
+
+      - name: Run support-agent tests
+        run: uv run --locked pytest
+        working-directory: examples/support-agent
+
+      - name: Lint
+        run: make lint
+
+      - name: Type check
+        run: make typecheck
+
+      - name: Build frontend
+        run: pnpm build
+        working-directory: apps/web

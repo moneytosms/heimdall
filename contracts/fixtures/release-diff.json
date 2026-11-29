@@ -1,0 +1,16 @@
+{
+  "release_id": "22222222-2222-4222-8222-222222222222",
+  "against_release_id": "11111111-1111-4111-8111-111111111111",
+  "changes": [
+    {
+      "path": "skills",
+      "before": [],
+      "after": [
+        {
+          "name": "refund-workflow",
+          "content": "[redacted in the summary; available in the authorized release]"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "mode": "offline",
+  "limit": 5,
+  "concurrency": 1,
+  "max_total_tokens": 20000,
+  "max_provider_calls": 40,
+  "max_cost_usd": null,
+  "seed": 42,
+  "confirm_live": true
+}

@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "version": 1,
+      "agent_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "manifest": {
+        "schema_version": 1,
+        "agent_slug": "support-agent",
+        "model": {
+          "profile": "default",
+          "name": "configured-model",
+          "temperature": 0.2,
+          "max_output_tokens": 512
+        },
+        "system_prompt": "You are a support agent. Use tools when needed. Return the required JSON.",
+        "skills": [],
+        "tools": ["lookup_order", "lookup_policy"],
+        "harness": {
+          "max_steps": 4,
+          "timeout_seconds": 30,
+          "max_total_tokens": 4000
+        }
+      },
+      "sha256": "2c62857ea6e8657e1037feaa7f858d1ff1c99f3ae22b53373e2f9d9046939b99",
+      "created_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "next_cursor": null
+}

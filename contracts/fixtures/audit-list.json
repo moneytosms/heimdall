@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "99999999-9999-4999-8999-999999999999",
+      "operation_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "agent_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "actor": "operator",
+      "action": "operation_proposed",
+      "before": null,
+      "after": {"state": "proposed"},
+      "evidence": {},
+      "timestamp": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "next_cursor": null
+}

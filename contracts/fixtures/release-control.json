@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "agent_slug": "support-agent",
+  "model": {
+    "profile": "default",
+    "name": "configured-model",
+    "temperature": 0.2,
+    "max_output_tokens": 512
+  },
+  "system_prompt": "You are a support agent. Use tools when needed. Return the required JSON.",
+  "skills": [],
+  "tools": [
+    "lookup_order",
+    "lookup_policy"
+  ],
+  "harness": {
+    "max_steps": 4,
+    "timeout_seconds": 30,
+    "max_total_tokens": 4000
+  }
+}

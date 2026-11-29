@@ -1,0 +1,15 @@
+**
+!backend
+!backend/**
+!experiments
+!experiments/**
+!packages
+!packages/sdk
+!packages/sdk/**
+!examples
+!examples/support-agent
+!examples/support-agent/**
+**/.env*
+**/flagsmith.env
+**/.git
+**/.git/**
