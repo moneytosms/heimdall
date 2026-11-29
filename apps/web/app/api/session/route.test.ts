@@ -76,4 +76,35 @@ describe("operator session route", () => {
     expect(response.status).toBe(413);
     expect(bodyJson.error.code).toBe("request_too_large");
   });
+  it("accepts sign-in when the browser origin matches the forwarded Host behind a container bind address", async () => {
+    const response = await POST(
+      new Request("http://0.0.0.0:3000/api/session", {
+        method: "POST",
+        headers: {
+          origin: "http://localhost:3000",
+          host: "localhost:3000",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ secret: operatorSecret }),
+      }),
+    );
+
+    expect(response.status).not.toBe(403);
+  });
+
+  it("rejects sign-in from an origin that matches neither the URL nor the Host", async () => {
+    const response = await POST(
+      new Request("http://0.0.0.0:3000/api/session", {
+        method: "POST",
+        headers: {
+          origin: "http://evil.test",
+          host: "localhost:3000",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ secret: operatorSecret }),
+      }),
+    );
+
+    expect(response.status).toBe(403);
+  });
 });

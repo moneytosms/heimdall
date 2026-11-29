@@ -47,7 +47,13 @@ export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
   try {
-    return new URL(origin).origin === new URL(request.url).origin;
+    const source = new URL(origin);
+    const target = new URL(request.url);
+    const host = request.headers.get("host");
+    return (
+      source.origin === target.origin ||
+      (host !== null && source.host === host && source.protocol === target.protocol)
+    );
   } catch {
     return false;
   }
