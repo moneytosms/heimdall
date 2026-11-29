@@ -2,87 +2,87 @@
   <title>Heimdall: Experiment. Govern. Release.</title>
   <defs>
     <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14B8A6" />
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E5B84B" />
     </marker>
     <marker id="arrow-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399" />
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80" />
     </marker>
   </defs>
 
   <!-- Obsidian canvas -->
-  <rect x="0" y="0" width="1200" height="360" rx="12" fill="#0B0F14" stroke="#1F2937" stroke-width="1.5" />
+  <rect x="0" y="0" width="1200" height="360" rx="12" fill="#060508" stroke="#2E2418" stroke-width="1.5" />
 
   <!-- Subtle ledger horizontal hairlines -->
-  <line x1="48" y1="154" x2="1152" y2="154" stroke="#1F2937" stroke-width="1" />
-  <line x1="48" y1="318" x2="1152" y2="318" stroke="#1F2937" stroke-width="1" />
+  <line x1="48" y1="154" x2="1152" y2="154" stroke="#2E2418" stroke-width="1" />
+  <line x1="48" y1="318" x2="1152" y2="318" stroke="#2E2418" stroke-width="1" />
 
   <!-- Header -->
-  <rect x="48" y="30" width="196" height="24" rx="4" fill="#121821" stroke="#14B8A6" stroke-opacity="0.45" stroke-width="1" />
-  <text x="146" y="46" text-anchor="middle" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.8">RELEASE CONTROL PLANE</text>
+  <rect x="48" y="30" width="196" height="24" rx="4" fill="#0E0B10" stroke="#E5B84B" stroke-opacity="0.45" stroke-width="1" />
+  <text x="146" y="46" text-anchor="middle" fill="#E5B84B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.8">RELEASE CONTROL PLANE</text>
 
-  <text x="48" y="96" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.8">Heimdall</text>
-  <text x="48" y="128" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="500">Experiment. Govern. Release.</text>
+  <text x="48" y="96" fill="#F7F2E7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.8">Heimdall</text>
+  <text x="48" y="128" fill="#A89F91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="500">Experiment. Govern. Release.</text>
 
   <!-- Top-right verification pill -->
-  <rect x="880" y="32" width="272" height="28" rx="6" fill="#121821" stroke="#1F2937" stroke-width="1" />
-  <circle cx="898" cy="46" r="4" fill="#34D399" />
-  <text x="910" y="50" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">FLAGSMITH 2.295.2 · </text>
-  <text x="1062" y="50" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">VERIFIED</text>
+  <rect x="880" y="32" width="272" height="28" rx="6" fill="#0E0B10" stroke="#2E2418" stroke-width="1" />
+  <circle cx="898" cy="46" r="4" fill="#4ADE80" />
+  <text x="910" y="50" fill="#A89F91" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">FLAGSMITH 2.295.2 · </text>
+  <text x="1062" y="50" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">VERIFIED</text>
 
   <!-- Step 1: Immutable SHA-256 Release -->
-  <rect x="48" y="172" width="244" height="128" rx="8" fill="#121821" stroke="#1F2937" stroke-width="1.2" />
-  <rect x="48" y="172" width="244" height="3" rx="1.5" fill="#14B8A6" />
-  <text x="66" y="198" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">01 · IMMUTABLE RELEASE</text>
-  <text x="66" y="224" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600">SHA-256 Manifest</text>
-  <text x="66" y="248" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">uuid: release_uuid</text>
-  <text x="66" y="268" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Prompt, model, tools, skills, limits</text>
-  <rect x="66" y="278" width="84" height="16" rx="3" fill="#0B0F14" stroke="#14B8A6" stroke-opacity="0.4" stroke-width="1" />
-  <text x="108" y="289" text-anchor="middle" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PINNED RUN</text>
+  <rect x="48" y="172" width="244" height="128" rx="8" fill="#0E0B10" stroke="#2E2418" stroke-width="1.2" />
+  <rect x="48" y="172" width="244" height="3" rx="1.5" fill="#E5B84B" />
+  <text x="66" y="198" fill="#E5B84B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">01 · IMMUTABLE RELEASE</text>
+  <text x="66" y="224" fill="#F7F2E7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600">SHA-256 Manifest</text>
+  <text x="66" y="248" fill="#A89F91" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">uuid: release_uuid</text>
+  <text x="66" y="268" fill="#A89F91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Prompt, model, tools, skills, limits</text>
+  <rect x="66" y="278" width="84" height="16" rx="3" fill="#060508" stroke="#E5B84B" stroke-opacity="0.4" stroke-width="1" />
+  <text x="108" y="289" text-anchor="middle" fill="#E5B84B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PINNED RUN</text>
 
   <!-- Connector 1 -> 2 -->
-  <line x1="294" y1="236" x2="322" y2="236" stroke="#14B8A6" stroke-width="1.5" marker-end="url(#arrow-teal)" />
+  <line x1="294" y1="236" x2="322" y2="236" stroke="#E5B84B" stroke-width="1.5" marker-end="url(#arrow-teal)" />
 
   <!-- Step 2: Hash-Approval Gate -->
-  <rect x="328" y="172" width="248" height="128" rx="8" fill="#121821" stroke="#1F2937" stroke-width="1.2" />
+  <rect x="328" y="172" width="248" height="128" rx="8" fill="#0E0B10" stroke="#2E2418" stroke-width="1.2" />
   <rect x="328" y="172" width="248" height="3" rx="1.5" fill="#F59E0B" />
   <text x="346" y="198" fill="#F59E0B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">02 · APPROVAL GATE</text>
-  <text x="346" y="224" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600">Exact-Hash Approval</text>
-  <text x="346" y="248" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">sha256: proposal + state</text>
-  <text x="346" y="268" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Deterministic policy &amp; drift check</text>
-  <rect x="346" y="278" width="118" height="16" rx="3" fill="#0B0F14" stroke="#F59E0B" stroke-opacity="0.5" stroke-width="1" />
+  <text x="346" y="224" fill="#F7F2E7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600">Exact-Hash Approval</text>
+  <text x="346" y="248" fill="#A89F91" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">sha256: proposal + state</text>
+  <text x="346" y="268" fill="#A89F91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Deterministic policy &amp; drift check</text>
+  <rect x="346" y="278" width="118" height="16" rx="3" fill="#060508" stroke="#F59E0B" stroke-opacity="0.5" stroke-width="1" />
   <text x="405" y="289" text-anchor="middle" fill="#F59E0B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">OPERATOR APPROVED</text>
 
   <!-- Connector 2 -> 3 -->
-  <line x1="578" y1="236" x2="606" y2="236" stroke="#14B8A6" stroke-width="1.5" marker-end="url(#arrow-teal)" />
+  <line x1="578" y1="236" x2="606" y2="236" stroke="#E5B84B" stroke-width="1.5" marker-end="url(#arrow-teal)" />
 
   <!-- Step 3: Flagsmith 90/10 Canary Readback -->
-  <rect x="612" y="172" width="256" height="128" rx="8" fill="#121821" stroke="#1F2937" stroke-width="1.2" />
-  <rect x="612" y="172" width="256" height="3" rx="1.5" fill="#34D399" />
-  <text x="630" y="198" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">03 · FLAGSMITH READBACK</text>
-  <text x="630" y="224" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600">90 / 10 Canary Split</text>
+  <rect x="612" y="172" width="256" height="128" rx="8" fill="#0E0B10" stroke="#2E2418" stroke-width="1.2" />
+  <rect x="612" y="172" width="256" height="3" rx="1.5" fill="#4ADE80" />
+  <text x="630" y="198" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">03 · FLAGSMITH READBACK</text>
+  <text x="630" y="224" fill="#F7F2E7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600">90 / 10 Canary Split</text>
   <!-- Split bar -->
-  <rect x="630" y="240" width="220" height="10" rx="3" fill="#0B0F14" />
-  <rect x="630" y="240" width="198" height="10" rx="3" fill="#14B8A6" />
-  <rect x="828" y="240" width="22" height="10" rx="2" fill="#34D399" />
-  <text x="630" y="268" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">readback: 90% ctrl / 10% trt</text>
-  <text x="630" y="288" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">400 ids: 366 ctrl, 34 trt (8.5%)</text>
+  <rect x="630" y="240" width="220" height="10" rx="3" fill="#060508" />
+  <rect x="630" y="240" width="198" height="10" rx="3" fill="#E5B84B" />
+  <rect x="828" y="240" width="22" height="10" rx="2" fill="#4ADE80" />
+  <text x="630" y="268" fill="#A89F91" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">readback: 90% ctrl / 10% trt</text>
+  <text x="630" y="288" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">400 ids: 366 ctrl, 34 trt (8.5%)</text>
 
   <!-- Connector 3 -> 4 -->
-  <line x1="870" y1="236" x2="898" y2="236" stroke="#34D399" stroke-width="1.5" marker-end="url(#arrow-mint)" />
+  <line x1="870" y1="236" x2="898" y2="236" stroke="#4ADE80" stroke-width="1.5" marker-end="url(#arrow-mint)" />
 
   <!-- Step 4: Audit Timeline -->
-  <rect x="904" y="172" width="248" height="128" rx="8" fill="#121821" stroke="#1F2937" stroke-width="1.2" />
-  <rect x="904" y="172" width="248" height="3" rx="1.5" fill="#34D399" />
-  <text x="922" y="198" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">04 · AUDIT LEDGER</text>
-  <text x="922" y="224" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600">Audit Timeline</text>
-  <circle cx="928" cy="246" r="3.5" fill="#14B8A6" />
-  <text x="940" y="250" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">proposal -> hash approved</text>
-  <circle cx="928" cy="267" r="3.5" fill="#34D399" />
-  <text x="940" y="271" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">mutated -> readback verified</text>
+  <rect x="904" y="172" width="248" height="128" rx="8" fill="#0E0B10" stroke="#2E2418" stroke-width="1.2" />
+  <rect x="904" y="172" width="248" height="3" rx="1.5" fill="#4ADE80" />
+  <text x="922" y="198" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">04 · AUDIT LEDGER</text>
+  <text x="922" y="224" fill="#F7F2E7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600">Audit Timeline</text>
+  <circle cx="928" cy="246" r="3.5" fill="#E5B84B" />
+  <text x="940" y="250" fill="#A89F91" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">proposal -> hash approved</text>
+  <circle cx="928" cy="267" r="3.5" fill="#4ADE80" />
+  <text x="940" y="271" fill="#A89F91" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">mutated -> readback verified</text>
   <circle cx="928" cy="288" r="3.5" fill="#F59E0B" />
-  <text x="940" y="292" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">rollback -> 100/0 snapshot</text>
+  <text x="940" y="292" fill="#A89F91" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">rollback -> 100/0 snapshot</text>
 
   <!-- Footer -->
-  <text x="48" y="341" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Uncertain writes enter needs_reconciliation (GET-only, never replayed). Rollback is a separate approved operation.</text>
-  <text x="1152" y="341" text-anchor="end" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">MIT · SELF-HOSTED</text>
+  <text x="48" y="341" fill="#A89F91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Uncertain writes enter needs_reconciliation (GET-only, never replayed). Rollback is a separate approved operation.</text>
+  <text x="1152" y="341" text-anchor="end" fill="#A89F91" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">MIT · SELF-HOSTED</text>
 </svg>

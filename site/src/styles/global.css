@@ -6,29 +6,29 @@
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(#F8FAFC, #0B0F14);
-  --canvas-top: light-dark(#F8FAFC, #0B0F14);
-  --canvas-bottom: light-dark(#F1F5F9, #0E131A);
-  --foreground: light-dark(#0F172A, #F3F4F6);
-  --card: light-dark(#FFFFFF, #121821);
-  --primary: light-dark(#0D9488, #14B8A6);
-  --primary-hover: light-dark(#0F766E, #2DD4BF);
-  --primary-soft: light-dark(rgb(13 148 136 / 12%), rgb(20 184 166 / 16%));
-  --primary-foreground: light-dark(#FFFFFF, #0B0F14);
-  --muted: light-dark(#F1F5F9, #1A222D);
-  --muted-foreground: light-dark(#475569, #9CA3AF);
-  --border: light-dark(#E2E8F0, #1F2937);
-  --input: light-dark(#CBD5E1, #374151);
-  --ring: light-dark(#0D9488, #14B8A6);
+  --background: light-dark(#FAF6EE, #060508);
+  --canvas-top: light-dark(#FAF6EE, #060508);
+  --canvas-bottom: light-dark(#F3ECE0, #0E0B10);
+  --foreground: light-dark(#17130E, #F7F2E7);
+  --card: light-dark(#FFFFFF, #0E0B10);
+  --primary: light-dark(#B45309, #E5B84B);
+  --primary-hover: light-dark(#92400E, #FDE68A);
+  --primary-soft: light-dark(rgb(180 83 9 / 12%), rgb(229 184 75 / 16%));
+  --primary-foreground: light-dark(#FFFFFF, #060508);
+  --muted: light-dark(#F3ECE0, #16111A);
+  --muted-foreground: light-dark(#5E5446, #A89F91);
+  --border: light-dark(#DFD4C2, #2E2418);
+  --input: light-dark(#C9BA9E, #443522);
+  --ring: light-dark(#B45309, #E5B84B);
 
   /* Status colours: always pair with a text label or icon, never colour alone. */
-  --ok: light-dark(#0F766E, #2DD4BF);
-  --warn: light-dark(#B45309, #FBBF24);
-  --danger: light-dark(#BE123C, #FB7185);
+  --ok: light-dark(#15803D, #4ADE80);
+  --warn: light-dark(#B45309, #FB923C);
+  --danger: light-dark(#B91C1C, #F87171);
 
-  --glass-fill: light-dark(rgb(255 255 255 / 86%), rgb(18 24 33 / 88%));
-  --glass-border: light-dark(rgb(226 232 240 / 90%), rgb(31 41 55 / 90%));
-  --shadow-ink: light-dark(rgb(15 23 42 / 9%), rgb(0 0 0 / 48%));
+  --glass-fill: light-dark(rgb(250 246 238 / 86%), rgb(14 11 16 / 88%));
+  --glass-border: light-dark(rgb(223 212 194 / 90%), rgb(46 36 24 / 90%));
+  --shadow-ink: light-dark(rgb(23 19 14 / 9%), rgb(0 0 0 / 52%));
   --shadow-card: 0 20px 42px -25px var(--shadow-ink), 0 6px 16px -10px var(--shadow-ink);
 
   --radius: 0.875rem;
