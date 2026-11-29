@@ -1,0 +1,268 @@
+---
+import "@fontsource/space-grotesk/400.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/jetbrains-mono/700.css";
+import Landing from "../layouts/Landing.astro";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const repoUrl = "https://github.com/moneytosms/heimdall";
+---
+
+<Landing
+  title="404: Route Not In Manifest | Heimdall"
+  description="The requested route is not registered in the Heimdall control plane."
+>
+  <div class="not-found-shell">
+    <header class="command-rail">
+      <div class="container rail-inner">
+        <a href={`${base}/`} class="brand" aria-label="Heimdall home">
+          <svg
+            class="brand-mark"
+            width="28"
+            height="28"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="32" height="32" rx="6" fill="#121821" />
+            <rect
+              x="1"
+              y="1"
+              width="30"
+              height="30"
+              rx="5"
+              stroke="#1F2937"
+              stroke-width="1.5"
+            />
+            <path
+              d="M7 9h18M9 9v14M23 9v14M13 15h6M16 12v11"
+              stroke="#14B8A6"
+              stroke-width="2.2"
+              stroke-linecap="square"
+            />
+          </svg>
+          <span class="brand-wordmark">HEIMDALL</span>
+        </a>
+
+        <div class="rail-actions">
+          <a href={`${base}/guide/`} class="rail-guide">Guide -&gt;</a>
+          <a
+            href={repoUrl}
+            class="rail-github"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="container not-found-body">
+      <div class="not-found-card">
+        <span class="status-coral">blocked: route_not_found</span>
+        <h1>404: Route Not In Manifest</h1>
+        <p class="not-found-text">
+          The requested path does not resolve to a registered page or release
+          document. No fallback route was guessed.
+        </p>
+        <div class="cta-row">
+          <a href={`${base}/`} class="btn btn-primary">
+            Return to Control Plane
+          </a>
+          <a href={`${base}/guide/`} class="btn btn-secondary">
+            Read the Guide -&gt;
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Landing>
+
+<style is:global>
+  :root {
+    --bg-obsidian: #0b0f14;
+    --bg-surface: #121821;
+    --bg-elevated: #18202c;
+    --hairline: #1f2937;
+    --text-primary: #f3f4f6;
+    --text-muted: #9ca3af;
+    --signal-teal: #14b8a6;
+    --alert-coral: #f87171;
+    --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--signal-teal);
+    outline-offset: 2px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding: 0 2rem;
+    }
+  }
+
+  .command-rail {
+    background: var(--bg-obsidian);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .rail-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 64px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    text-decoration: none;
+    color: inherit;
+    min-height: 44px;
+  }
+
+  .brand-wordmark {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+  }
+
+  .rail-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .rail-guide,
+  .rail-github {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 4px;
+  }
+
+  .rail-guide {
+    background: var(--signal-teal);
+    color: var(--bg-obsidian);
+  }
+
+  .rail-github {
+    border: 1px solid var(--hairline);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .not-found-body {
+    padding: 4rem 1rem;
+  }
+
+  .not-found-card {
+    max-width: 620px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: 2rem;
+  }
+
+  .status-coral {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--alert-coral);
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    padding: 0.25rem 0.625rem;
+    border-radius: 3px;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    margin: 0 0 0.875rem;
+    line-height: 1.15;
+  }
+
+  .not-found-text {
+    color: var(--text-muted);
+    margin: 0 0 1.75rem;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+
+  .btn-primary {
+    background: var(--signal-teal);
+    color: var(--bg-obsidian);
+  }
+
+  .btn-secondary {
+    background: var(--bg-elevated);
+    border-color: var(--hairline);
+    color: var(--text-primary);
+  }
+</style>

@@ -1,0 +1,1549 @@
+---
+import "@fontsource/space-grotesk/400.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/jetbrains-mono/700.css";
+import Landing from "../layouts/Landing.astro";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const repoUrl = "https://github.com/moneytosms/heimdall";
+const title = "Heimdall | Experiment. Govern. Release.";
+const description =
+  "Self-hostable control plane for AI agent behavioural releases, native Flagsmith experiments, and hash-approved traffic changes.";
+---
+
+<Landing title={title} description={description}>
+  <div class="ledger-shell">
+    <header class="command-rail">
+      <div class="container rail-inner">
+        <a href={`${base}/`} class="brand" aria-label="Heimdall home">
+          <svg
+            class="brand-mark"
+            width="28"
+            height="28"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="32" height="32" rx="6" fill="#121821" />
+            <rect
+              x="1"
+              y="1"
+              width="30"
+              height="30"
+              rx="5"
+              stroke="#1F2937"
+              stroke-width="1.5"
+            />
+            <path
+              d="M7 9h18M9 9v14M23 9v14M13 15h6M16 12v11"
+              stroke="#14B8A6"
+              stroke-width="2.2"
+              stroke-linecap="square"
+            />
+          </svg>
+          <span class="brand-wordmark">HEIMDALL</span>
+        </a>
+
+        <nav class="rail-nav" aria-label="Primary sections">
+          <a href="#manifest" class="rail-link">Manifest</a>
+          <a href="#capabilities" class="rail-link">Gatekeeper</a>
+          <a href="#evidence" class="rail-link">Evidence</a>
+          <a href="#demo" class="rail-link">Demo</a>
+        </nav>
+
+        <div class="rail-actions">
+          <a href={`${base}/guide/`} class="rail-guide">Guide -&gt;</a>
+          <a
+            href={repoUrl}
+            class="rail-github"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <section id="manifest" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-row">
+            <span class="mono-tag">CONTROL PLANE // FLAGSMITH 2.295.2</span>
+            <span class="mono-tag mono-tag--mint">MIT LICENSE</span>
+          </div>
+          <h1>Experiment. Govern. Release.</h1>
+          <p class="hero-lead">
+            Heimdall is a self-hostable control plane for AI agent behaviour. It
+            pins every prompt, model profile, toolset, and skill set into an
+            immutable SHA-256 manifest, runs native Flagsmith experiments between
+            releases, and changes live traffic only after a human approves the
+            exact operation hash.
+          </p>
+
+          <div class="cta-row">
+            <a href={`${base}/guide/`} class="btn btn-primary">
+              Read the Guide -&gt;
+            </a>
+            <a href="#demo" class="btn btn-secondary">Watch Demo</a>
+            <a
+              href={repoUrl}
+              class="btn btn-ghost"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+          </div>
+
+          <dl class="hero-specs">
+            <div class="spec-item">
+              <dt>Flag Allocation</dt>
+              <dd>Flagsmith owns state and bucketing</dd>
+            </div>
+            <div class="spec-item">
+              <dt>Mutation Gate</dt>
+              <dd>SHA-256 hash approval + readback</dd>
+            </div>
+            <div class="spec-item">
+              <dt>Drift Recovery</dt>
+              <dd>GET-only reconcile, never replayed</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div
+          class="simulator-panel"
+          id="gatekeeper-sim"
+          aria-labelledby="sim-heading"
+        >
+          <div class="sim-header">
+            <div class="sim-title-group">
+              <span class="sim-kicker">GATEKEEPER LEDGER</span>
+              <h2 id="sim-heading" class="sim-title">
+                Hash-Approval &amp; Canary Simulator
+              </h2>
+            </div>
+            <span
+              class="status-pill status-pill--ready"
+              id="sim-status-pill"
+              aria-live="polite"
+            >
+              ready: awaiting_approval
+            </span>
+          </div>
+
+          <div class="sim-block">
+            <div class="sim-block-bar">
+              <span class="sim-label">MANIFEST DIFF // support_agent</span>
+              <span class="sim-hash" title="Proposal SHA-256">
+                sha256:9f4c...e2a1
+              </span>
+            </div>
+            <pre class="diff-code"><code><span class="diff-ctx">  agent: "support_agent"</span>
+<span class="diff-del">- release: "v1" (uuid: 4d1a...8c01)</span>
+<span class="diff-add">+ release: "v2" (uuid: 7b9e...3f12)</span>
+<span class="diff-ctx">  skills:</span>
+<span class="diff-ctx">    - "ticket_triage"</span>
+<span class="diff-add">+   - "refund_eligibility"</span></code></pre>
+          </div>
+
+          <div class="sim-block">
+            <div class="sim-block-bar">
+              <span class="sim-label">
+                FLAGSMITH READBACK // heimdall_support_agent_release
+              </span>
+              <span class="sim-split" id="sim-split-text">
+                100% control / 0% treatment
+              </span>
+            </div>
+            <div
+              class="split-bar"
+              role="img"
+              aria-label="Traffic split indicator"
+            >
+              <div
+                class="split-control"
+                id="sim-bar-control"
+                style="width: 100%"
+              ></div>
+              <div
+                class="split-treatment"
+                id="sim-bar-treatment"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="sim-metrics" id="sim-metrics">
+              <div class="metric-cell">
+                <span class="metric-label">Sample Identities (400)</span>
+                <span class="metric-value" id="sim-identities">
+                  400 control / 0 treatment
+                </span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Reconcile State</span>
+                <span class="metric-value" id="sim-reconcile">
+                  verified (clean)
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="sim-controls"
+            role="group"
+            aria-label="Gatekeeper simulation controls"
+          >
+            <button
+              type="button"
+              class="sim-btn sim-btn--primary"
+              data-sim-action="canary"
+            >
+              Approve 10% Canary
+            </button>
+            <button
+              type="button"
+              class="sim-btn sim-btn--amber"
+              data-sim-action="drift"
+            >
+              Simulate Drift
+            </button>
+            <button
+              type="button"
+              class="sim-btn sim-btn--neutral"
+              data-sim-action="rollback"
+            >
+              Approve Rollback
+            </button>
+          </div>
+
+          <div class="sim-block sim-block--audit">
+            <div class="sim-block-bar">
+              <span class="sim-label">AUDIT LOG</span>
+              <span class="sim-label" id="sim-audit-seq">seq #041</span>
+            </div>
+            <ul class="audit-list" id="sim-audit-log" aria-live="polite">
+              <li class="audit-entry">
+                <span class="audit-tag">proposal.created</span>
+                <span class="audit-msg">
+                  support_agent v1 -&gt; v2 (10% canary) hash 9f4c...e2a1
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">ARCHITECTURE</span>
+          <h2>Four Capabilities, One Control Plane</h2>
+          <p class="section-sub">
+            Every boundary is explicit: Flagsmith owns allocation, PostgreSQL
+            records immutable manifests and audit logs, and operator approval
+            gates every mutation.
+          </p>
+        </div>
+
+        <div class="cap-grid">
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="cap-index">01</span>
+              <span class="cap-paths">experiments/ backend/</span>
+            </div>
+            <h3>Native Flagsmith Experiments</h3>
+            <p>
+              Multivariate flag <code>heimdall_support_agent_release</code>
+              pins release UUIDs. Staging experiments are created disabled and
+              started only via a separate approved operation, using Flagsmith
+              warehouses and identity evaluation.
+            </p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="cap-index">02</span>
+              <span class="cap-paths">backend/ apps/web/</span>
+            </div>
+            <h3>Governed Hash-Approval</h3>
+            <p>
+              Every rollout, experiment start, or rollback is a proposal with
+              deterministic policy checks and a SHA-256 hash over the exact
+              change and observed upstream state. Approval re-reads state,
+              blocks on drift, and verifies by readback.
+            </p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="cap-index">03</span>
+              <span class="cap-paths">packages/sdk/ infrastructure/</span>
+            </div>
+            <h3>Self-Hosted Platform &amp; Python SDK</h3>
+            <p>
+              Runs via Docker Compose with self-hosted Flagsmith 2.295.2,
+              PostgreSQL, FastAPI, and Next.js. The Python SDK resolves runtime
+              releases per identity without local bucketing and labels fallbacks
+              explicitly.
+            </p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="cap-index">04</span>
+              <span class="cap-paths">skills/flagsmith-agent-release/</span>
+            </div>
+            <h3>Standalone Flagsmith CLI Skill</h3>
+            <p>
+              An independent Agent Skill for inspecting, planning,
+              hash-approving, applying, and rolling back Flagsmith releases
+              directly through the CLI without requiring the Heimdall server.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="evidence" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">VERIFICATION LEDGER</span>
+          <h2>Verified Evidence Ledger (2026-11-29)</h2>
+          <p class="section-sub">
+            Recorded against local stack <code>heimdall-local</code> with
+            self-hosted Flagsmith 2.295.2. Identity evaluation counts verify
+            allocation only, never task outcomes.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="evidence-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability / Flow</th>
+                <th scope="col">Observed Evidence</th>
+                <th scope="col">Open Gaps</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-flow">Stack Health</td>
+                <td>
+                  <code>make smoke</code> exit 0: migrations, API, web,
+                  Flagsmith experimentation, read-only warehouses, and SDK flag
+                  fetch with events disabled.
+                </td>
+                <td>
+                  <code>make seed</code> not yet implemented; Flagsmith objects
+                  onboarded via dashboard or API.
+                </td>
+                <td>
+                  <span class="badge badge--mint">Verified</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-flow">Native Experiment</td>
+                <td>
+                  Experiment 1 created disabled, verified via GET-only reconcile
+                  (<code>mutation_replayed: false</code>), and started by
+                  separate approved operation; readback <code>running</code>.
+                  400 staging identities: 204 control, 196 treatment.
+                </td>
+                <td>
+                  LLM task outcomes, live SDK exposure and conversion events,
+                  and native experiment results not yet measured.
+                </td>
+                <td>
+                  <span class="badge badge--amber">Wiring Verified</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-flow">10% Production Canary</td>
+                <td>
+                  Approved by exact SHA-256 hash; readback 90/10. 400 sample
+                  identities: 366 control, 34 treatment (8.5%).
+                </td>
+                <td>
+                  Live Release Inspector session preparing a proposal not yet
+                  recorded.
+                </td>
+                <td>
+                  <span class="badge badge--mint">Verified</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-flow">Rollback &amp; Audit</td>
+                <td>
+                  Separate approved operation restoring pre-canary snapshot;
+                  readback 100/0, 400 of 400 identities on control. Full audit
+                  timeline logged.
+                </td>
+                <td>None for operator-driven proposals.</td>
+                <td>
+                  <span class="badge badge--mint">Verified</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-flow">Standalone CLI Skill</td>
+                <td>
+                  Deterministic tests pass for inspect, plan, approve-by-hash,
+                  apply, and rollback proposal.
+                </td>
+                <td>
+                  Authenticated sandbox CLI run and live token benchmark not yet
+                  measured.
+                </td>
+                <td>
+                  <span class="badge badge--amber">Tests Only</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">WALKTHROUGH</span>
+          <h2>Final Submission Demo</h2>
+          <p class="section-sub">
+            End-to-end walkthrough of release manifests, hash-approved mutations,
+            Flagsmith readback, and rollback.
+          </p>
+        </div>
+
+        <div class="video-frame">
+          <div class="video-ratio">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/tHo0_PdxZ8I"
+              title="Heimdall Final Submission Demo"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <div class="video-bar">
+            <span class="mono-meta">youtube-nocookie // 16:9</span>
+            <a
+              href="https://youtu.be/tHo0_PdxZ8I"
+              class="video-fallback"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open direct link: youtu.be/tHo0_PdxZ8I -&gt;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="run" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">LOCAL STACK</span>
+          <h2>Run Locally</h2>
+          <p class="section-sub">
+            Requires Docker Compose v2, <code>python3</code>, <code>uv</code>,
+            <code>pnpm</code>, Node.js 22.15 or newer, and about 8 GB RAM for
+            Docker.
+          </p>
+        </div>
+
+        <div class="terminal-card">
+          <div class="terminal-bar">
+            <span class="terminal-title">bash // loopback stack</span>
+            <button
+              type="button"
+              class="copy-btn"
+              id="copy-commands-btn"
+              aria-label="Copy local run commands"
+            >
+              Copy commands
+            </button>
+          </div>
+          <pre class="terminal-pre" id="local-commands"><code><span class="term-step"># 1. Install dependencies and generate local config</span>
+make setup
+
+<span class="term-step"># 2. Start the self-hosted stack in process mode</span>
+HEIMDALL_CONFIG_MODE=process make up
+
+<span class="term-step"># 3. Verify health, ports, and Flagsmith connectivity</span>
+make doctor &amp;&amp; make smoke
+
+<span class="term-step"># 4. Open the operator console</span>
+http://localhost:3000</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <footer class="ledger-footer">
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <span class="footer-brand">HEIMDALL</span>
+          <span class="footer-meta">MIT License</span>
+          <span class="footer-meta">Self-hosted Flagsmith 2.295.2</span>
+        </div>
+        <div class="footer-links">
+          <a href={`${base}/guide/`} class="footer-link">Guide</a>
+          <a
+            href={repoUrl}
+            class="footer-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var pill = document.getElementById("sim-status-pill");
+      var splitText = document.getElementById("sim-split-text");
+      var barControl = document.getElementById("sim-bar-control");
+      var barTreatment = document.getElementById("sim-bar-treatment");
+      var identitiesEl = document.getElementById("sim-identities");
+      var reconcileEl = document.getElementById("sim-reconcile");
+      var auditLog = document.getElementById("sim-audit-log");
+      var auditSeq = document.getElementById("sim-audit-seq");
+      var buttons = document.querySelectorAll("[data-sim-action]");
+
+      var seq = 41;
+      var states = {
+        canary: {
+          pillText: "verified: canary_10_active",
+          pillClass: "status-pill status-pill--mint",
+          split: "90% control / 10% treatment",
+          controlPct: "90%",
+          treatmentPct: "10%",
+          identities: "366 control / 34 treatment (8.5%)",
+          reconcile: "readback matched",
+          auditTag: "operation.approved",
+          auditMsg: "hash 9f4c...e2a1 approved -> 90/10 readback verified"
+        },
+        drift: {
+          pillText: "blocked: drift_detected",
+          pillClass: "status-pill status-pill--coral",
+          split: "upstream mismatch (needs_reconciliation)",
+          controlPct: "100%",
+          treatmentPct: "0%",
+          identities: "re-read blocked before mutation",
+          reconcile: "needs_reconciliation (GET-only, mutation_replayed: false)",
+          auditTag: "reconcile.blocked",
+          auditMsg: "drift_detected on re-read; GET-only reconcile, mutation_replayed: false"
+        },
+        rollback: {
+          pillText: "verified: rollback_100_control",
+          pillClass: "status-pill status-pill--teal",
+          split: "100% control / 0% treatment",
+          controlPct: "100%",
+          treatmentPct: "0%",
+          identities: "400 control / 0 treatment",
+          reconcile: "snapshot restored",
+          auditTag: "rollback.verified",
+          auditMsg: "rollback hash a18d...40c9 approved -> 400 / 400 control"
+        }
+      };
+
+      function applyState(key) {
+        var s = states[key];
+        if (!s || !pill) return;
+        seq += 1;
+        pill.textContent = s.pillText;
+        pill.className = s.pillClass;
+        splitText.textContent = s.split;
+        barControl.style.width = s.controlPct;
+        barTreatment.style.width = s.treatmentPct;
+        identitiesEl.textContent = s.identities;
+        reconcileEl.textContent = s.reconcile;
+        auditSeq.textContent = "seq #0" + seq;
+
+        var li = document.createElement("li");
+        li.className = "audit-entry";
+        var tag = document.createElement("span");
+        tag.className = "audit-tag";
+        tag.textContent = s.auditTag;
+        var msg = document.createElement("span");
+        msg.className = "audit-msg";
+        msg.textContent = s.auditMsg;
+        li.appendChild(tag);
+        li.appendChild(msg);
+        auditLog.prepend(li);
+        while (auditLog.children.length > 3) {
+          auditLog.removeChild(auditLog.lastChild);
+        }
+
+        buttons.forEach(function (btn) {
+          btn.setAttribute(
+            "aria-pressed",
+            btn.getAttribute("data-sim-action") === key ? "true" : "false"
+          );
+        });
+      }
+
+      buttons.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", "false");
+        btn.addEventListener("click", function () {
+          applyState(btn.getAttribute("data-sim-action"));
+        });
+      });
+
+      var copyBtn = document.getElementById("copy-commands-btn");
+      if (copyBtn && navigator.clipboard) {
+        copyBtn.addEventListener("click", function () {
+          var text = [
+            "make setup",
+            "HEIMDALL_CONFIG_MODE=process make up",
+            "make doctor && make smoke",
+            "http://localhost:3000"
+          ].join("\n");
+          navigator.clipboard.writeText(text).then(function () {
+            copyBtn.textContent = "Copied";
+            setTimeout(function () {
+              copyBtn.textContent = "Copy commands";
+            }, 1800);
+          });
+        });
+      }
+    })();
+  </script>
+</Landing>
+
+<style is:global>
+  :root {
+    --bg-obsidian: #0b0f14;
+    --bg-surface: #121821;
+    --bg-elevated: #18202c;
+    --hairline: #1f2937;
+    --text-primary: #f3f4f6;
+    --text-muted: #9ca3af;
+    --signal-teal: #14b8a6;
+    --verified-mint: #34d399;
+    --drift-amber: #f59e0b;
+    --alert-coral: #f87171;
+    --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--signal-teal);
+    outline-offset: 2px;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    padding: 0.125rem 0.375rem;
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding: 0 2rem;
+    }
+  }
+
+  /* Command Rail */
+  .command-rail {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 15, 20, 0.94);
+    border-bottom: 1px solid var(--hairline);
+    backdrop-filter: blur(8px);
+  }
+
+  .rail-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 64px;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    text-decoration: none;
+    min-height: 44px;
+  }
+
+  .brand-wordmark {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+  }
+
+  .rail-nav {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .rail-nav {
+      display: flex;
+    }
+  }
+
+  .rail-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .rail-link:hover {
+    color: var(--text-primary);
+    background: var(--bg-surface);
+  }
+
+  .rail-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .rail-guide,
+  .rail-github {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 4px;
+  }
+
+  .rail-guide {
+    background: var(--signal-teal);
+    color: var(--bg-obsidian);
+  }
+
+  .rail-guide:hover {
+    background: #2dd4bf;
+  }
+
+  .rail-github {
+    border: 1px solid var(--hairline);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .rail-github:hover {
+    background: var(--bg-elevated);
+  }
+
+  /* Hero */
+  .hero-section {
+    padding: 2.5rem 0 3.5rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  @media (min-width: 1024px) {
+    .hero-section {
+      padding: 4rem 0 4.5rem;
+    }
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 2.5rem;
+    }
+  }
+
+  .eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .mono-tag {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    padding: 0.25rem 0.625rem;
+    border-radius: 3px;
+  }
+
+  .mono-tag--mint {
+    color: var(--verified-mint);
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 4.5vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.25rem;
+    color: var(--text-primary);
+  }
+
+  .hero-lead {
+    font-size: 1.0625rem;
+    color: var(--text-muted);
+    margin: 0 0 1.75rem;
+    max-width: 58ch;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-primary {
+    background: var(--signal-teal);
+    color: var(--bg-obsidian);
+  }
+
+  .btn-primary:hover {
+    background: #2dd4bf;
+  }
+
+  .btn-secondary {
+    background: var(--bg-surface);
+    border-color: var(--hairline);
+    color: var(--text-primary);
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg-elevated);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--hairline);
+    color: var(--text-muted);
+  }
+
+  .btn-ghost:hover {
+    color: var(--text-primary);
+    background: var(--bg-surface);
+  }
+
+  .hero-specs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  @media (min-width: 640px) {
+    .hero-specs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .spec-item dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--signal-teal);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+  }
+
+  .spec-item dd {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  /* Simulator Panel */
+  .simulator-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .sim-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sim-kicker {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--signal-teal);
+    margin-bottom: 0.125rem;
+  }
+
+  .sim-title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.625rem;
+    border-radius: 3px;
+    border: 1px solid var(--hairline);
+    background: var(--bg-elevated);
+  }
+
+  .status-pill--ready {
+    color: var(--drift-amber);
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+
+  .status-pill--mint {
+    color: var(--verified-mint);
+    border-color: rgba(52, 211, 153, 0.4);
+  }
+
+  .status-pill--coral {
+    color: var(--alert-coral);
+    border-color: rgba(248, 113, 113, 0.45);
+  }
+
+  .status-pill--teal {
+    color: var(--signal-teal);
+    border-color: rgba(20, 184, 166, 0.45);
+  }
+
+  .sim-block {
+    background: var(--bg-obsidian);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    padding: 0.75rem;
+  }
+
+  .sim-block-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .sim-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .sim-hash,
+  .sim-split {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--signal-teal);
+  }
+
+  .diff-code {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+
+  .diff-code code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .diff-ctx {
+    color: var(--text-muted);
+  }
+
+  .diff-del {
+    color: var(--alert-coral);
+  }
+
+  .diff-add {
+    color: var(--verified-mint);
+  }
+
+  .split-bar {
+    display: flex;
+    height: 10px;
+    width: 100%;
+    background: var(--bg-elevated);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 0.625rem;
+  }
+
+  .split-control {
+    background: #374151;
+    transition: width 0.2s ease;
+  }
+
+  .split-treatment {
+    background: var(--signal-teal);
+    transition: width 0.2s ease;
+  }
+
+  .sim-metrics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 520px) {
+    .sim-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .metric-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .metric-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+  }
+
+  .metric-value {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-primary);
+  }
+
+  .sim-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 540px) {
+    .sim-controls {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .sim-btn {
+    min-height: 44px;
+    padding: 0.5rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 1px solid var(--hairline);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .sim-btn--primary {
+    background: rgba(20, 184, 166, 0.15);
+    border-color: rgba(20, 184, 166, 0.5);
+    color: var(--signal-teal);
+  }
+
+  .sim-btn--primary:hover,
+  .sim-btn--primary[aria-pressed="true"] {
+    background: var(--signal-teal);
+    color: var(--bg-obsidian);
+  }
+
+  .sim-btn--amber {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: var(--drift-amber);
+  }
+
+  .sim-btn--amber:hover,
+  .sim-btn--amber[aria-pressed="true"] {
+    background: var(--drift-amber);
+    color: var(--bg-obsidian);
+  }
+
+  .sim-btn--neutral {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  .sim-btn--neutral:hover,
+  .sim-btn--neutral[aria-pressed="true"] {
+    background: #283344;
+    border-color: var(--text-muted);
+  }
+
+  .audit-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .audit-entry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .audit-tag {
+    color: var(--verified-mint);
+    flex-shrink: 0;
+  }
+
+  .audit-msg {
+    color: var(--text-muted);
+  }
+
+  /* Sections */
+  .section-block {
+    padding: 3.5rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .section-head {
+    margin-bottom: 2rem;
+    max-width: 66ch;
+  }
+
+  .section-kicker {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--signal-teal);
+    margin-bottom: 0.375rem;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    margin: 0 0 0.625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .section-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.96875rem;
+  }
+
+  /* Capabilities Grid */
+  .cap-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--hairline);
+    gap: 1px;
+  }
+
+  @media (min-width: 768px) {
+    .cap-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .cap-card {
+    background: var(--bg-surface);
+    padding: 1.5rem;
+  }
+
+  .cap-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .cap-index {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--signal-teal);
+    font-weight: 600;
+  }
+
+  .cap-paths {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .cap-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+  }
+
+  .cap-card p {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+  }
+
+  /* Evidence Ledger Table */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    background: var(--bg-surface);
+  }
+
+  .evidence-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+  }
+
+  .evidence-table th {
+    background: var(--bg-elevated);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .evidence-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: top;
+    color: var(--text-muted);
+  }
+
+  .evidence-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .col-flow {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--text-primary) !important;
+    white-space: nowrap;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .badge--mint {
+    color: var(--verified-mint);
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+
+  .badge--amber {
+    color: var(--drift-amber);
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  /* Demo Video */
+  .video-frame {
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg-surface);
+  }
+
+  .video-ratio {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    background: #000;
+  }
+
+  .video-ratio iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .video-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .mono-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .video-fallback {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--signal-teal);
+    text-decoration: none;
+  }
+
+  .video-fallback:hover {
+    text-decoration: underline;
+  }
+
+  /* Terminal */
+  .terminal-card {
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .terminal-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .copy-btn {
+    min-height: 44px;
+    padding: 0 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--signal-teal);
+    color: var(--signal-teal);
+  }
+
+  .terminal-pre {
+    margin: 0;
+    padding: 1.25rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    background: var(--bg-obsidian);
+  }
+
+  .terminal-pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .term-step {
+    color: var(--text-muted);
+  }
+
+  /* Footer */
+  .ledger-footer {
+    padding: 2rem 0;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .footer-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .footer-brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 0.875rem;
+  }
+
+  .footer-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--signal-teal);
+    text-decoration: none;
+  }
+
+  .footer-link:hover {
+    text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    .split-control,
+    .split-treatment,
+    .rail-link,
+    .btn,
+    .sim-btn {
+      transition: none;
+    }
+  }
+</style>

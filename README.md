@@ -1,6 +1,10 @@
 # Heimdall
 
+![Heimdall release control plane: immutable SHA-256 release, exact-hash approval gate, Flagsmith 90/10 canary readback, and audit timeline](assets/readme/hero.svg)
+
 **Experiment. Govern. Release.** Heimdall is a self-hostable control plane for AI agent behaviour. It treats each agent configuration (prompt, model profile, tools, skills, limits) as an immutable release, runs native Flagsmith experiments between releases, and changes live traffic only through operations that a human approves by exact hash and Heimdall verifies by readback.
+
+[Live Showcase](https://moneytosms.github.io/heimdall/) | [Usage Guide](https://moneytosms.github.io/heimdall/guide/) | [Demo Video (YouTube)](https://youtu.be/tHo0_PdxZ8I) | [License: MIT](LICENSE)
 
 ## Why
 
@@ -26,18 +30,7 @@ Tested calls, payload shapes and upstream quirks are recorded in the [Flagsmith 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  UI[Web console] --> API[Heimdall API]
-  API --> DB[(Heimdall PostgreSQL)]
-  API --> FS[Self-hosted Flagsmith]
-  API --> W[Bounded benchmark worker]
-  W --> SDK[Python SDK]
-  SDK --> API
-  SDK --> FS
-  W --> LLM[OpenAI-compatible model endpoint]
-  SKILL[Standalone CLI skill] --> FS
-```
+![Heimdall system architecture showing Web Console, Heimdall API, PostgreSQL, self-hosted Flagsmith 2.295.2, Bounded Worker, Python SDK, and Standalone CLI Skill](assets/readme/architecture.svg)
 
 | Path | Contents |
 |---|---|
@@ -122,6 +115,8 @@ make test-e2e    # only against an opted-in disposable stack
 
 ## Documentation
 
+- [Live Showcase](https://moneytosms.github.io/heimdall/) and [Usage Guide](https://moneytosms.github.io/heimdall/guide/)
+- [Final Demo Video (YouTube)](https://youtu.be/tHo0_PdxZ8I)
 - [Architecture and requirements](SPEC.md)
 - [API and manifest contracts](contracts/README.md)
 - [Flagsmith verification ledger](docs/flagsmith-contract.md)

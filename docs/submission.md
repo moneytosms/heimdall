@@ -31,3 +31,7 @@ Identity evaluation counts verify allocation, not task outcomes. Do not present 
 | Flagsmith versions, calls, IDs and limitations | [Flagsmith ledger](flagsmith-contract.md) | Current |
 | Experiment methodology and run evidence | `experiments/reports/` | No measured runs yet |
 | Skill token logs | `benchmarks/skill/results/` | No measured runs yet |
+
+## Demo video
+
+- [Heimdall demo walkthrough (unlisted)](https://youtu.be/tHo0_PdxZ8I)

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" role="img">
+  <title>Heimdall System Architecture</title>
+  <defs>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14B8A6" />
+    </marker>
+    <marker id="arr-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+    </marker>
+  </defs>
+
+  <!-- Obsidian canvas -->
+  <rect x="0" y="0" width="1200" height="320" rx="12" fill="#0B0F14" stroke="#1F2937" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="36" y="34" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.8">SYSTEM ARCHITECTURE</text>
+  <text x="200" y="34" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5">Control plane, runtime SDK, bounded worker, and standalone Flagsmith CLI skill</text>
+  <line x1="36" y1="48" x2="1164" y2="48" stroke="#1F2937" stroke-width="1" />
+
+  <!-- 1. Web Console -->
+  <rect x="36" y="106" width="176" height="120" rx="8" fill="#121821" stroke="#1F2937" stroke-width="1.2" />
+  <rect x="36" y="106" width="176" height="3" rx="1.5" fill="#14B8A6" />
+  <text x="52" y="130" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">apps/web/</text>
+  <text x="52" y="156" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600">Web Console</text>
+  <text x="52" y="178" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Next.js operator UI</text>
+  <text x="52" y="196" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Hash approvals &amp; diffs</text>
+  <text x="52" y="214" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">:3000</text>
+
+  <!-- Web -> API -->
+  <line x1="212" y1="166" x2="250" y2="166" stroke="#14B8A6" stroke-width="1.5" marker-end="url(#arr-teal)" />
+
+  <!-- 2. Heimdall API -->
+  <rect x="256" y="88" width="224" height="156" rx="8" fill="#121821" stroke="#14B8A6" stroke-opacity="0.45" stroke-width="1.2" />
+  <rect x="256" y="88" width="224" height="3" rx="1.5" fill="#14B8A6" />
+  <text x="274" y="114" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">backend/</text>
+  <text x="274" y="140" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600">Heimdall API</text>
+  <text x="274" y="164" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">FastAPI · SQLAlchemy · Alembic</text>
+  <text x="274" y="184" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Releases, policies, operations</text>
+  <text x="274" y="204" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Audit &amp; Release Inspector</text>
+  <text x="274" y="228" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">:8002</text>
+
+  <!-- API fan-out bus -->
+  <line x1="480" y1="166" x2="516" y2="166" stroke="#1F2937" stroke-width="1.5" />
+  <line x1="516" y1="96" x2="516" y2="262" stroke="#1F2937" stroke-width="1.5" />
+  <line x1="516" y1="96" x2="550" y2="96" stroke="#14B8A6" stroke-width="1.5" marker-end="url(#arr-teal)" />
+  <line x1="516" y1="166" x2="550" y2="166" stroke="#34D399" stroke-width="1.5" marker-end="url(#arr-mint)" />
+  <line x1="516" y1="262" x2="550" y2="262" stroke="#14B8A6" stroke-width="1.5" marker-end="url(#arr-teal)" />
+
+  <!-- 3a. PostgreSQL -->
+  <rect x="556" y="64" width="244" height="64" rx="8" fill="#121821" stroke="#1F2937" stroke-width="1.2" />
+  <text x="572" y="88" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600">Heimdall PostgreSQL</text>
+  <text x="572" y="109" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Releases, operations, audit ledger</text>
+
+  <!-- 3b. Self-hosted Flagsmith 2.295.2 -->
+  <rect x="556" y="140" width="244" height="76" rx="8" fill="#121821" stroke="#34D399" stroke-opacity="0.55" stroke-width="1.2" />
+  <rect x="556" y="140" width="244" height="3" rx="1.5" fill="#34D399" />
+  <text x="572" y="164" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">FLAGSMITH 2.295.2</text>
+  <text x="572" y="186" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600">Self-hosted Flagsmith</text>
+  <text x="572" y="205" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">flags · experiments · :8000/:8001</text>
+
+  <!-- 3c. Bounded Worker -->
+  <rect x="556" y="228" width="244" height="68" rx="8" fill="#121821" stroke="#1F2937" stroke-width="1.2" />
+  <text x="572" y="250" fill="#F59E0B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">experiments/</text>
+  <text x="572" y="270" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600">Bounded Worker</text>
+  <text x="572" y="287" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5">Paired eval &amp; OpenAI-compat LLM</text>
+
+  <!-- Right-side connectors -->
+  <!-- Flagsmith -> Python SDK -->
+  <path d="M 800 166 L 832 166 L 832 118 L 860 118" fill="none" stroke="#34D399" stroke-width="1.5" marker-end="url(#arr-mint)" />
+  <!-- Worker -> Python SDK -->
+  <path d="M 800 262 L 844 262 L 844 134 L 860 134" fill="none" stroke="#14B8A6" stroke-width="1.5" marker-end="url(#arr-teal)" />
+  <!-- Standalone Skill -> Flagsmith -->
+  <path d="M 866 244 L 820 244 L 820 190 L 806 190" fill="none" stroke="#F59E0B" stroke-width="1.5" marker-end="url(#arr-amber)" />
+
+  <!-- 4a. Python SDK -->
+  <rect x="866" y="70" width="298" height="100" rx="8" fill="#121821" stroke="#1F2937" stroke-width="1.2" />
+  <rect x="866" y="70" width="298" height="3" rx="1.5" fill="#14B8A6" />
+  <text x="884" y="94" fill="#14B8A6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">packages/sdk/</text>
+  <text x="884" y="118" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600">Python SDK</text>
+  <text x="884" y="139" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Runtime release resolution</text>
+  <text x="884" y="157" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Identity evaluation &amp; run reporting</text>
+
+  <!-- 4b. Standalone CLI Skill -->
+  <rect x="866" y="192" width="298" height="100" rx="8" fill="#121821" stroke="#1F2937" stroke-width="1.2" />
+  <rect x="866" y="192" width="298" height="3" rx="1.5" fill="#F59E0B" />
+  <text x="884" y="216" fill="#F59E0B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">skills/flagsmith-agent-release/</text>
+  <text x="884" y="240" fill="#F3F4F6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600">Standalone CLI Skill</text>
+  <text x="884" y="261" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Inspect, plan, approve-by-hash</text>
+  <text x="884" y="279" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Operates directly against Flagsmith</text>
+</svg>
