@@ -45,7 +45,7 @@ Status values: `todo`, `doing`, `blocked`, `done`, `cut`.
 | A6 | Page: both variants, severity badges for `ranked` | A5 | templates/, static/ | Both variants render | Nidhi (assistant) | done | Browser check of /?preview=ranked: badges, critical rows first |
 | A7 | Click tracking: JS posts to POST /event with alert id and severity | A6 | static/app.js, app.py | Click logged on server | Nidhi (assistant) | done | curl POST /api/event with vid cookie returned 200 ok; preview mode sends no events |
 | A8 | Exposure via `get_experiment_flag`, events via `track_event("alert_click")` and `track_event("critical_open")` | A0, A2, A7 | app.py | Dashboard receives events per variant | | todo | |
-| A9 | `simulate.py`: seeded analyst personas, flushes events | A8 | simulate.py, results/ | Run logs seed, each arm gets 50+ identities and 5+ conversions | Nidhi (assistant) | doing | |
+| A9 | `simulate.py`: seeded analyst personas, flushes events | A8 | simulate.py, results/ | Run logs seed, each arm gets 50+ identities and 5+ conversions | Nidhi (assistant) | done | Local run seed=42 n=300 (scratch, not committed): control 153 / 22 critical opens, ranked 147 / 125. Live run waits for A0 |
 | A10 | Full run, read results in Flagsmith, ship winner by flipping flag | A8, A9 | none | Winner (or null result) recorded | | todo | |
 | A12 | War-room panel: results API (chance to beat control, lift, interval) and "ship winner" button with human confirm | A10 | app.py, templates/, static/ | Panel shows live results, flag flips only after confirm | | todo | |
 | A11 | README: setup, run, how Flagsmith is used, results, simulated-traffic note | A10 | README.md | A stranger can run it | | todo | |
