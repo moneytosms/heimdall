@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
@@ -177,13 +178,31 @@ class TraceEventInput(StrictModel):
 
     @model_validator(mode="after")
     def payload_bounded(self) -> TraceEventInput:
-        import json
-
         if (
             len(json.dumps(self.payload, ensure_ascii=False, allow_nan=False).encode("utf-8"))
             > 16_384
         ):
             raise ValueError("trace payload exceeds 16 KiB")
+        if _contains_key(
+            self.payload,
+            {
+                "answer",
+                "arguments",
+                "completion",
+                "expected",
+                "identity",
+                "input",
+                "model_output",
+                "output",
+                "prompt",
+                "raw_identity",
+                "raw_output",
+                "system_prompt",
+                "tool_input",
+                "tool_result",
+            },
+        ):
+            raise ValueError("trace payload contains raw run content")
         return self
 
 
@@ -205,6 +224,11 @@ class RuntimeRunInput(StrictModel):
     error_code: str | None = Field(default=None, max_length=100)
     evaluation: dict[str, Any] | None = None
     trace_events: list[TraceEventInput] = Field(default_factory=list, max_length=100)
+
+    @field_validator("evaluation")
+    @classmethod
+    def sanitized_evaluation(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
+        return _validate_evaluation(value)
 
     @model_validator(mode="after")
     def check_success(self) -> RuntimeRunInput:
@@ -235,11 +259,19 @@ class WorkerRunInput(StrictModel):
     success: bool | None = None
     tokens_in: int | None = Field(default=None, ge=0)
     tokens_out: int | None = Field(default=None, ge=0)
+    provider_calls: int | None = Field(default=None, ge=0)
+    provider_http_requests: int | None = Field(default=None, ge=0)
+    preflight_input_tokens_estimate: int | None = Field(default=None, ge=0)
     cost: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=6)
     latency_ms: int | None = Field(default=None, ge=0)
     error_code: str | None = Field(default=None, max_length=100)
     evaluation: dict[str, Any] | None = None
     trace_events: list[TraceEventInput] = Field(default_factory=list, max_length=100)
+
+    @field_validator("evaluation")
+    @classmethod
+    def sanitized_evaluation(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
+        return _validate_evaluation(value)
 
     @model_validator(mode="after")
     def validate_worker_run(self) -> WorkerRunInput:
@@ -267,6 +299,7 @@ class ExperimentCreate(StrictModel):
     hypothesis: str = Field(min_length=1, max_length=2000)
     planned_sample_size: int = Field(ge=1, le=10_000)
     primary_metric: str = Field(min_length=1, max_length=100)
+    expected_direction: Literal["increase", "decrease"]
     guardrails: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -277,6 +310,7 @@ class ExperimentCreate(StrictModel):
 
 
 class JobCreate(StrictModel):
+    confirm_live: Literal[True]
     mode: Literal["offline", "online"]
     limit: int = Field(ge=1, le=200)
     concurrency: int = Field(default=1, ge=1, le=8)
@@ -294,8 +328,23 @@ class DatasetTaskCreate(StrictModel):
 
     @model_validator(mode="after")
     def payload_bounded(self) -> DatasetTaskCreate:
-        import json
-
+        wrapper_fields = {"task_input", "tool_fixtures", "required_tools"}
+        if wrapper_fields.intersection(self.input):
+            if set(self.input) != wrapper_fields:
+                raise ValueError("tool-backed input must include exactly the three wrapper fields")
+            if not isinstance(self.input["task_input"], dict) or not isinstance(
+                self.input["tool_fixtures"], dict
+            ):
+                raise ValueError("task_input and tool_fixtures must be JSON objects")
+            tools = self.input["required_tools"]
+            if (
+                not isinstance(tools, list)
+                or len(tools) > 100
+                or not all(isinstance(item, str) and 0 < len(item) <= 100 for item in tools)
+            ):
+                raise ValueError("required_tools must be a list of at most 100 tool names")
+            if len(tools) != len(set(tools)):
+                raise ValueError("required_tools must not contain duplicates")
         value = {"input": self.input, "expected": self.expected}
         if len(json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")) > 32_768:
             raise ValueError("dataset task payload exceeds 32 KiB")
@@ -319,6 +368,42 @@ class DatasetCreate(StrictModel):
         if len(ids) != len(set(ids)):
             raise ValueError("external_id values must be unique")
         return self
+
+
+def _validate_evaluation(value: dict[str, Any] | None) -> dict[str, Any] | None:
+    if value is None:
+        return value
+    encoded = json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    if len(encoded) > 16_384:
+        raise ValueError("evaluation payload exceeds 16 KiB")
+    forbidden = {
+        "answer",
+        "completion",
+        "expected",
+        "expected_answer",
+        "identity",
+        "model_output",
+        "output",
+        "prompt",
+        "raw_identity",
+        "raw_output",
+        "system_prompt",
+    }
+
+    if _contains_key(value, forbidden):
+        raise ValueError("evaluation payload contains raw run content")
+    return value
+
+
+def _contains_key(value: Any, forbidden: set[str]) -> bool:
+    if isinstance(value, dict):
+        return any(
+            str(key).casefold() in forbidden or _contains_key(child, forbidden)
+            for key, child in value.items()
+        )
+    if isinstance(value, list):
+        return any(_contains_key(item, forbidden) for item in value)
+    return False
 
 
 class InspectorQuery(StrictModel):

@@ -31,7 +31,7 @@ def test_release_digest_matches_shared_vector():
 def test_release_is_immutable_and_diffable(client, operator_headers):
     agent = client.post(
         "/api/v1/agents",
-        headers=operator_headers,
+        headers={**operator_headers, "Idempotency-Key": "agent-support"},
         json={
             "slug": "support-agent",
             "name": "Support agent",
@@ -69,7 +69,7 @@ def test_release_is_immutable_and_diffable(client, operator_headers):
 def test_runtime_token_scope_resolve_and_run_idempotency(client, operator_headers):
     agent = client.post(
         "/api/v1/agents",
-        headers=operator_headers,
+        headers={**operator_headers, "Idempotency-Key": "agent-support"},
         json={
             "slug": "support-agent",
             "name": "Support agent",
@@ -95,7 +95,7 @@ def test_runtime_token_scope_resolve_and_run_idempotency(client, operator_header
     ).json()
     environment_response = client.post(
         f"/api/v1/agents/{agent['id']}/environments",
-        headers=operator_headers,
+        headers={**operator_headers, "Idempotency-Key": "environment-staging"},
         json={
             "name": "staging",
             "flag_name": "support_release",
@@ -147,6 +147,19 @@ def test_runtime_token_scope_resolve_and_run_idempotency(client, operator_header
                 flagsmith_variations=[{"key": "candidate", "release_id": treatment["id"]}],
             )
         )
+    native_state = {
+        "active_experiment_id": 42,
+        "experiment_status": "running",
+        "stable_release_id": release["id"],
+        "variations": [{"key": "candidate", "release_id": treatment["id"]}],
+    }
+
+    class ReadOnlyFlagsmith:
+        def get_state(self, binding):
+            assert binding.name == "staging"
+            return native_state
+
+    client.app.state.flagsmith = ReadOnlyFlagsmith()
     active_descriptor = client.post(
         "/api/v1/runtime/resolve",
         headers=runtime_headers,
@@ -186,6 +199,14 @@ def test_runtime_token_scope_resolve_and_run_idempotency(client, operator_header
     )
     assert treatment_assignment.status_code == 200
     assert treatment_assignment.json()["assignment"]["release_id"] == treatment["id"]
+    native_state["experiment_status"] = "paused"
+    paused_descriptor = client.post(
+        "/api/v1/runtime/resolve",
+        headers=runtime_headers,
+        json={"agent_slug": "support-agent", "environment": "staging"},
+    )
+    assert paused_descriptor.status_code == 200
+    assert paused_descriptor.json()["experiment"] is None
     run_id = str(uuid4())
     payload = {
         "client_run_id": run_id,

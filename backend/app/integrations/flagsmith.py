@@ -52,8 +52,12 @@ class FlagsmithOperations(Protocol):
         self, binding: EnvironmentBinding, identities: list[str]
     ) -> dict[str, str]: ...
 
+    def prepare_experiment(
+        self, binding: EnvironmentBinding, experiment_snapshot: dict[str, Any]
+    ) -> dict[str, Any]: ...
+
     def create_experiment(
-        self, binding: EnvironmentBinding, proposal: dict[str, Any]
+        self, binding: EnvironmentBinding, native_plan: dict[str, Any]
     ) -> dict[str, Any]: ...
 
     def start_experiment(
@@ -90,8 +94,13 @@ class UnavailableFlagsmithOperations:
     ) -> dict[str, str]:
         raise FlagsmithUnavailable("Flagsmith identity evaluation is not configured")
 
+    def prepare_experiment(
+        self, binding: EnvironmentBinding, experiment_snapshot: dict[str, Any]
+    ) -> dict[str, Any]:
+        raise UnsupportedOperation("Native experiment preparation is not configured")
+
     def create_experiment(
-        self, binding: EnvironmentBinding, proposal: dict[str, Any]
+        self, binding: EnvironmentBinding, native_plan: dict[str, Any]
     ) -> dict[str, Any]:
         raise UnsupportedOperation("Native experiment creation is not configured")
 

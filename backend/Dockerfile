@@ -3,7 +3,7 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
-    PYTHONPATH=/app:/app/backend:/app/packages/sdk/src
+    PYTHONPATH=/app:/app/backend:/app/packages/sdk/src:/app/examples/support-agent/src
 
 WORKDIR /app
 RUN pip install --no-cache-dir uv
@@ -14,6 +14,7 @@ COPY backend/migrations /app/backend/migrations
 COPY backend/alembic.ini /app/backend/alembic.ini
 COPY experiments /app/experiments
 COPY packages/sdk/src /app/packages/sdk/src
+COPY examples/support-agent/src /app/examples/support-agent/src
 
 WORKDIR /app/backend
 RUN uv sync --project /app/backend --locked --no-dev
