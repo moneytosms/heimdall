@@ -19,7 +19,7 @@
           }
         ],
         "experiment_rollout": {
-          "enabled": true,
+          "enabled": false,
           "rollout_percentage": 100,
           "feature_state_value": {
             "type": "string",
