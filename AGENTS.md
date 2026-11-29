@@ -18,15 +18,15 @@ One product, four capabilities: (1) native A/B experiment with actual LLM task o
 
 ## Agent context and living docs
 
-Read the applicable area guide before working: [apps](apps/AGENTS.md), [backend](backend/AGENTS.md), [packages](packages/AGENTS.md), [examples](examples/AGENTS.md), [experiments](experiments/AGENTS.md), [skills](skills/AGENTS.md), [benchmarks](benchmarks/AGENTS.md), [infrastructure](infrastructure/AGENTS.md), [scripts](scripts/AGENTS.md), [contracts](contracts/AGENTS.md), and [docs](docs/AGENTS.md). Area guides inherit this file and link to more specific guides; local rules never weaken these invariants.
+Read the applicable area guide before working: [apps](apps/AGENTS.md), [backend](backend/AGENTS.md), [packages](packages/AGENTS.md), [examples](examples/AGENTS.md), [experiments](experiments/AGENTS.md), [skills](skills/AGENTS.md), [benchmarks](benchmarks/AGENTS.md), [infrastructure](infrastructure/AGENTS.md), [scripts](scripts/AGENTS.md), and [contracts](contracts/AGENTS.md). Area guides inherit this file and link to more specific guides; local rules never weaken these invariants.
 
-At task start read [next steps](docs/NEXT_STEPS.md), the assigned [brief](docs/briefs/README.md), relevant contracts and only needed SPEC sections. For UI work also read [design](docs/DESIGN.md); consult [references](docs/REFERENCES.md) for sources and [Flagsmith evidence](docs/flagsmith-contract.md) for verified integration details.
+At task start read the assigned [brief](docs/briefs/README.md), relevant contracts and only needed SPEC sections. For UI work also read [design](docs/DESIGN.md); consult [Flagsmith evidence](docs/flagsmith-contract.md) for verified integration details.
 
-Before handoff update [next steps](docs/NEXT_STEPS.md) with completed work, verification, blockers and the exact next action. Add reusable verified findings to [learnings](docs/LEARNINGS.md), consequential decisions and reasons to [decisions](docs/DECISIONS.md), and relevant sources to [references](docs/REFERENCES.md). Separate observations, proposals and unverified claims; never include credentials. The lead owns `docs/`: parallel workers report updates in their handoff for lead integration instead of editing shared docs. Merge updates without erasing others' work.
+Add consequential decisions and reasons to [decisions](docs/DECISIONS.md). Separate observations, proposals and unverified claims; never include credentials.
 
 ## Local provider configuration
 
-The operator maintains provider-specific names `GEMINI_BASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GROQ_API_KEY`, `GROQ_MODEL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `CPA_BASE_URL`, `CPA_API_KEY` and `CPA_MODEL`. CPA is the operator's private OpenAI-compatible endpoint. These names are operator configuration, not yet an implemented application interface. Never read `.env*` files or expose secrets; see [provider notes](docs/research/free-providers.md). Use a single model/provider for each measured experiment.
+The operator maintains provider-specific names `GEMINI_BASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GROQ_API_KEY`, `GROQ_MODEL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `CPA_BASE_URL`, `CPA_API_KEY` and `CPA_MODEL`. CPA is the operator's private OpenAI-compatible endpoint. These names are operator configuration, not yet an implemented application interface. Never read `.env*` files or expose secrets. Use a single model/provider for each measured experiment.
 
 ## Engineering practice
 

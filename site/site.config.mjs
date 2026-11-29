@@ -18,7 +18,13 @@ export default {
   // Shown in the footer. State real constraints (synthetic data, alpha, etc.).
   footnote: "Heimdall · Self-hosted Flagsmith 2.295.2 · MIT License · Verified flows recorded 2026-11-29",
   // Markdown rendered in place under /guide (repo-relative globs, "!" excludes).
-  // No copies: a doc fixed in the repo is fixed on the site at the next build.
-  guide: ["docs/**/*.md", "contracts/**/*.md", "skills/flagsmith-agent-release/SKILL.md", "skills/flagsmith-agent-release/references/*.md", "README.md"],
+  // Focused user-facing docs only: overview, evidence, Flagsmith contract, and CLI skill.
+  guide: [
+    "README.md",
+    "docs/submission.md",
+    "docs/flagsmith-contract.md",
+    "skills/flagsmith-agent-release/SKILL.md",
+    "skills/flagsmith-agent-release/references/*.md",
+  ],
   guideRoot: "README.md", // becomes /guide/readme; docs/README.md becomes /guide/
 };
