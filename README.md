@@ -74,7 +74,7 @@ Recorded on 2026-11-29 against a local stack with self-hosted Flagsmith `2.295.2
 
 ## Run it locally
 
-Requirements: Docker Compose v2, `python3`, `uv` and `pnpm`, with about 8 GB available to Docker (Flagsmith alone needs at least 4 GB).
+Requirements: Docker Compose v2, `python3`, `uv`, `pnpm` and Node.js 22.15 or newer (web tests need `zlib` zstd support), with about 8 GB available to Docker (Flagsmith alone needs at least 4 GB).
 
 1. Install dependencies and create private local config. Existing config is preserved and never printed.
    ```bash
