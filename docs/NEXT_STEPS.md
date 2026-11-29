@@ -12,9 +12,14 @@ Last updated: 2026-11-29. This is a dated status snapshot, not proof of completi
 - W2G fixed the operation-policy race and added operator-only orphan reconciliation in `62e1b19`; its route performs one fresh readback and never replays an upstream mutation. Focused backend tests (21) and Ruff passed. I0's integrated post-governance suite reported 68 backend tests passed, with `make test`, Ruff and scoped format passing at `d2f8688`; the API contract is documented at `06f6c1b`. A disposable two-session PostgreSQL check verified policy update waits then rejects while execution is active, and reconciliation records `needs_reconciliation` after fake readback with zero writes. No live mutation or rollback was performed.
 - W4 implemented assignment-before-exposure: resolve and validate the selected release, then enqueue exposure and later conversion with the same identity. SDK tests do not prove live Flagsmith event delivery. Native control uses `control`; local Heimdall and upstream Flagsmith experiment IDs remain distinct. See [decisions](DECISIONS.md).
 
+## Current approval and execution
+
+- The user approved the staging bootstrap proposal with canonical hash `1a50e5c177764b6798cfc0efb497292e04099f6dd328c8de9933997da24c4871`. I0 is executing it; completion is pending I0's receipt. See the [Flagsmith ledger](flagsmith-contract.md).
+- This approval covers only that bootstrap. Experiment creation/start, exposure or conversion sends, budgeted benchmarks, production allocation/canary/rollback, and live CLI actions each require separate exact approval; none is authorized by this hash.
+
 ## Next actions
 
-1. I0's `make smoke` now passes after approved local onboarding. It is a connectivity/read-only check with SDK events and analytics disabled; it does not verify exposure delivery. `make doctor` remains unverified.
+1. Await I0's execution receipt for the approved staging bootstrap above. The earlier `make smoke` passed after local onboarding; it is a connectivity/read-only check with SDK events and analytics disabled, and does not verify exposure delivery. `make doctor` remains unverified.
 2. Track 01: the recovery proposal is **not approved**. Do not send another event cohort until the exact proposal/hash receives approval and fresh state is checked. If approved, verify persisted exposures from a new synthetic cohort before sending conversions, then check native results. No live LLM benchmark has been approved; Gemini's preflight is input-only and the strict total-token cap is unresolved.
 3. Track 02: W2G's race and orphan-reconciliation fixes passed focused, contention and integrated tests. Keep live mutation, canary and rollback unevidenced; each still requires exact human approval, and no approved live operation has been executed.
 4. Track 03: use the self-hosted stack to verify integrated SDK assignment and persisted exposure/conversion after approved onboarding; current staging still has zero recorded exposures.
