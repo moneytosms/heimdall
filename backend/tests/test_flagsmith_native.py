@@ -7,6 +7,7 @@ import pytest
 
 from app.integrations.flagsmith import (
     EnvironmentBinding,
+    FlagsmithUnavailable,
     UnsupportedOperation,
 )
 from app.integrations.flagsmith_native import FlagsmithNative
@@ -131,7 +132,7 @@ def native_body() -> dict[str, Any]:
         "hypothesis": "Treatment improves successful support resolutions.",
         "metrics": [{"metric": 31, "expected_direction": "increase"}],
         "experiment_rollout": {
-            "enabled": True,
+            "enabled": False,
             "rollout_percentage": 100,
             "feature_state_value": {"type": "string", "value": CONTROL},
             "multivariate_feature_state_values": [
@@ -167,7 +168,10 @@ def experiment_detail(status: str) -> dict[str, Any]:
                 "expected_direction": "increase",
             }
         ],
-        "experiment_rollout": native_body()["experiment_rollout"],
+        "experiment_rollout": {
+            **native_body()["experiment_rollout"],
+            "enabled": status in {"running", "paused"},
+        },
     }
 
 
@@ -238,6 +242,7 @@ def test_get_state_normalizes_release_allocations_and_revision() -> None:
     assert result["allocations"] == {CONTROL: 100, TREATMENT: 0}
     assert result["active_experiment_id"] is None
     assert result["experiment_status"] is None
+    assert result["experiment_rollout_enabled"] is None
     assert result["stable_release_id"] == CONTROL
     assert len(result["revision"]) == 64
     assert all(
@@ -275,6 +280,7 @@ def test_get_state_reports_active_experiment_and_treatment_mapping() -> None:
 
     assert result["active_experiment_id"] == 41
     assert result["experiment_status"] == "running"
+    assert result["experiment_rollout_enabled"] is True
     assert result["variations"] == [{"key": "treatment-v1", "release_id": TREATMENT}]
 
 
@@ -342,12 +348,47 @@ def test_create_experiment_posts_approved_body_and_confirms_readback() -> None:
         "flagsmith_metric_id": 31,
         "metric_key": "support_task_success",
         "variations": [{"key": "treatment-v1", "release_id": TREATMENT}],
+        "rollout_enabled": False,
         "verified": True,
         "reconciliation_required": False,
     }
     post = next(request for request in transport.requests if request[0] == "POST")
     assert post[3] is not None
     assert json.loads(post[3]) == native_body()
+
+
+def test_create_rejects_enabled_plan_before_mutation() -> None:
+    adapter, transport = native([(200, feature_list())])
+    plan = native_plan()
+    plan["body"]["experiment_rollout"]["enabled"] = True
+
+    with pytest.raises(UnsupportedOperation):
+        adapter.create_experiment(binding(), plan)
+
+    assert all(request[0] != "POST" for request in transport.requests)
+
+
+def test_create_with_enabled_readback_requires_reconciliation() -> None:
+    detail = experiment_detail("created")
+    detail["experiment_rollout"]["enabled"] = True
+    adapter, _ = native(
+        [
+            (200, feature_list()),
+            (200, feature_states()),
+            (200, metrics()),
+            (200, empty_experiments()),
+            (200, empty_experiments()),
+            (201, {"id": 41, "status": "created"}),
+            (200, detail),
+        ]
+    )
+
+    result = adapter.create_experiment(binding(), native_plan())
+
+    assert result["status"] == "created"
+    assert result["rollout_enabled"] is True
+    assert result["verified"] is False
+    assert result["reconciliation_required"] is True
 
 
 def test_pause_reads_back_paused_and_keeps_rollout_override_label() -> None:
@@ -365,6 +406,7 @@ def test_pause_reads_back_paused_and_keeps_rollout_override_label() -> None:
     assert result == {
         "flagsmith_experiment_id": 41,
         "status": "paused",
+        "rollout_enabled": True,
         "label": "Paused (keeps rollout override)",
         "rollout_override_retained": True,
     }
@@ -387,10 +429,22 @@ def test_start_requires_created_state_and_confirms_running_readback() -> None:
     result = adapter.start_experiment(binding(), 41)
 
     assert result["status"] == "running"
+    assert result["rollout_enabled"] is True
     start_request = next(
         request for request in transport.requests if request[0] == "POST"
     )
     assert start_request[1].endswith("/experiments/41/start/")
+
+
+def test_start_refuses_created_experiment_with_enabled_rollout() -> None:
+    detail = experiment_detail("created")
+    detail["experiment_rollout"]["enabled"] = True
+    adapter, transport = native([(200, detail), (200, feature_list())])
+
+    with pytest.raises(FlagsmithUnavailable):
+        adapter.start_experiment(binding(), 41)
+
+    assert all(request[0] != "POST" for request in transport.requests)
 
 
 def test_results_are_read_only_and_bound_to_the_flag() -> None:

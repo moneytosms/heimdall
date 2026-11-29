@@ -25,6 +25,7 @@ class FakeFlagsmith:
         self.experiment_id = 0
         self.read_calls = 0
         self.before_write = None
+        self.create_plan = None
 
     def get_state(self, _binding):
         self.read_calls += 1
@@ -53,7 +54,7 @@ class FakeFlagsmith:
         return {
             "body": {
                 "experiment_rollout": {
-                    "enabled": True,
+                    "enabled": False,
                     "rollout_percentage": 100,
                     "multivariate_feature_state_values": [
                         {"multivariate_feature_option": 7, "percentage_allocation": 50}
@@ -69,13 +70,15 @@ class FakeFlagsmith:
             },
         }
 
-    def create_experiment(self, _binding, _plan):
+    def create_experiment(self, _binding, plan):
         self.writes.append("create_experiment")
+        self.create_plan = copy.deepcopy(plan)
         self.experiment_id = 42
         self.state.update(
             {
                 "active_experiment_id": self.experiment_id,
                 "experiment_status": "created",
+                "experiment_rollout_enabled": False,
                 "variations": [{"key": "candidate", "release_id": self.candidate_id}],
             }
         )
@@ -85,6 +88,7 @@ class FakeFlagsmith:
             "flagsmith_metric_id": 7,
             "metric_key": "support_task_success",
             "variations": [{"key": "candidate", "release_id": self.candidate_id}],
+            "rollout_enabled": False,
             "verified": True,
             "reconciliation_required": False,
         }
@@ -92,7 +96,12 @@ class FakeFlagsmith:
     def start_experiment(self, _binding, experiment_id):
         self.writes.append("start_experiment")
         self.state["experiment_status"] = "running"
-        return {"flagsmith_experiment_id": experiment_id, "status": "running"}
+        self.state["experiment_rollout_enabled"] = True
+        return {
+            "flagsmith_experiment_id": experiment_id,
+            "status": "running",
+            "rollout_enabled": True,
+        }
 
     def pause_experiment(self, _binding, experiment_id):
         self.writes.append("pause_experiment")
@@ -100,6 +109,7 @@ class FakeFlagsmith:
         return {
             "flagsmith_experiment_id": experiment_id,
             "status": "paused",
+            "rollout_enabled": True,
             "rollout_override_retained": True,
         }
 
@@ -159,6 +169,7 @@ def _fake_for(environment, release_ids):
         "allocations": {release_ids[0]: 100, release_ids[1]: 0},
         "active_experiment_id": None,
         "experiment_status": None,
+        "experiment_rollout_enabled": None,
         "variations": [],
         "stable_release_id": release_ids[0],
         "revision": "initial",
@@ -423,6 +434,8 @@ def test_native_experiment_lifecycle_uses_approved_verified_operations(
     )
     assert create_approved.status_code == 200, create_approved.json()
     assert create_approved.json()["state"] == "verified"
+    assert fake.create_plan["body"]["experiment_rollout"]["enabled"] is False
+    assert fake.state["experiment_rollout_enabled"] is False
 
     start_proposal = client.post(
         f"/api/v1/environments/{environment['id']}/operations",
@@ -442,6 +455,7 @@ def test_native_experiment_lifecycle_uses_approved_verified_operations(
     )
     assert started.status_code == 200, started.json()
     assert started.json()["state"] == "verified"
+    assert fake.state["experiment_rollout_enabled"] is True
 
     pause_proposal = client.post(
         f"/api/v1/environments/{environment['id']}/operations",

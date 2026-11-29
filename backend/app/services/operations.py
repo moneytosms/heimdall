@@ -198,7 +198,7 @@ def _native_plan_valid(plan: Any, experiment: Experiment, treatment_key: str) ->
         binding == expected_binding
         and expected_binding["expected_direction"] in {"increase", "decrease"}
         and isinstance(rollout, dict)
-        and rollout.get("enabled") is True
+        and rollout.get("enabled") is False
         and rollout.get("rollout_percentage") == 100
         and isinstance(variants, list)
         and len(variants) == 1
@@ -299,6 +299,8 @@ def _experiment_checks(
         and not isinstance(native_id, bool)
         and snapshot.get("active_experiment_id") == native_id
         and snapshot.get("experiment_status") == expected_status
+        and snapshot.get("experiment_rollout_enabled")
+        is (expected_status in {"running", "paused"})
         and mapping_ok
         and state_mapping_ok
     )
@@ -685,6 +687,8 @@ def _experiment_readback_matches(
     return (
         state.get("active_experiment_id") == native_id
         and state.get("experiment_status") == expected_status
+        and state.get("experiment_rollout_enabled")
+        is (expected_status in {"running", "paused"})
         and isinstance(native_variations, list)
         and any(
             isinstance(item, dict)
@@ -768,6 +772,7 @@ def _execute(
                 and not isinstance(native_id, bool)
                 and native_id > 0
                 and result.get("status") == "created"
+                and result.get("rollout_enabled") is False
                 and isinstance(metric_id, int)
                 and not isinstance(metric_id, bool)
                 and metric_id > 0
@@ -799,6 +804,7 @@ def _execute(
             if (
                 result.get("flagsmith_experiment_id") != native_id
                 or result.get("status") != "running"
+                or result.get("rollout_enabled") is not True
                 or not _experiment_readback_matches(operation, experiment, after, "running")
             ):
                 return result, after, "Native experiment start readback did not match", True
@@ -814,6 +820,7 @@ def _execute(
             if (
                 result.get("status") != "paused"
                 or result.get("flagsmith_experiment_id") != native_id
+                or result.get("rollout_enabled") is not True
                 or result.get("rollout_override_retained") is not True
                 or not _experiment_readback_matches(operation, experiment, after, "paused")
                 or after.get("allocations") != prior_allocations
