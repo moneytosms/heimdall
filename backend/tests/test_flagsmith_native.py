@@ -419,6 +419,39 @@ def test_create_experiment_posts_approved_body_and_confirms_readback() -> None:
     assert json.loads(post[3]) == native_body()
 
 
+@pytest.mark.parametrize(
+    ("metric_entry", "verified"),
+    [
+        (31, True),
+        ({"id": 31, "name": "support_task_success"}, True),
+        (99, False),
+        (True, False),
+        ("31", False),
+    ],
+)
+def test_create_readback_accepts_integer_or_object_metric(
+    metric_entry: Any, verified: bool
+) -> None:
+    detail = experiment_detail("created")
+    detail["metrics"] = [{"metric": metric_entry, "expected_direction": "increase"}]
+    adapter, _ = native(
+        [
+            (200, feature_list()),
+            (200, feature_states()),
+            (200, metrics()),
+            (200, empty_experiments()),
+            (200, empty_experiments()),
+            (201, {"id": 41, "status": "created"}),
+            (200, detail),
+        ]
+    )
+
+    result = adapter.create_experiment(binding(), native_plan())
+
+    assert result["verified"] is verified
+    assert result["reconciliation_required"] is not verified
+
+
 def test_create_rejects_enabled_plan_before_mutation() -> None:
     adapter, transport = native([(200, feature_list())])
     plan = native_plan()

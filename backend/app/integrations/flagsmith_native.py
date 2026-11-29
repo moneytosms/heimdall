@@ -1080,16 +1080,7 @@ class FlagsmithNative:
                 detail, self._feature_options(feature)
             )
             rollout_enabled = rollout["enabled"]
-            metrics = detail.get("metrics")
-            metric_ids = (
-                [
-                    item.get("metric", {}).get("id")
-                    for item in metrics
-                    if isinstance(item, dict) and isinstance(item.get("metric"), dict)
-                ]
-                if isinstance(metrics, list)
-                else []
-            )
+            metric_ids = self._readback_metric_ids(detail.get("metrics"))
             readback_feature = detail.get("feature")
             verified = (
                 detail.get("status") == expected_status
@@ -1502,6 +1493,21 @@ class FlagsmithNative:
         if not isinstance(value, str) or not value.isdigit() or int(value) <= 0:
             raise FlagsmithUnavailable("Flagsmith project ID is not configured")
         return int(value)
+
+    @staticmethod
+    def _readback_metric_ids(metrics: Any) -> list[int]:
+        if not isinstance(metrics, list):
+            return []
+        ids: list[int] = []
+        for item in metrics:
+            if not isinstance(item, dict):
+                continue
+            value = item.get("metric")
+            if isinstance(value, dict):
+                value = value.get("id")
+            if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+                ids.append(value)
+        return ids
 
     @staticmethod
     def _positive_id(value: Any, label: str) -> int:
