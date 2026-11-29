@@ -17,7 +17,11 @@ Status values: `todo`, `doing`, `blocked`, `done`, `cut`.
 
 ## Fixed decisions (do not reopen)
 - Product: security alert triage page, Heimdall.
-- Experiment: flag `alert_order`, values `control` (time order) and `ranked` (severity order + badges), 50/50, metric = alert click.
+- Experiment: flag `alert_order`, values `control` (time order) and `ranked` (severity order + badges), 50/50.
+- Metrics: primary `critical_open` (visitor opens a critical-severity alert, direction up), guardrail `alert_click` (any alert opened, should not decrease). Event names must match the Flagsmith metrics exactly.
+- Traffic: simulated SOC analyst personas with a position-bias attention model (people open what is near the top, plus some skill at spotting critical alerts). Pitch says it is simulated.
+- War-room panel in the app: live chance-to-beat-control from the Flagsmith results API, and a "ship winner" button that flips the flag only after a human confirms.
+- How Flagsmith Experimentation works: PLAN.md section 16.
 - Stack: Flask + plain JS, Flagsmith Python SDK, Flagsmith Cloud for T1.
 - Layout: flat repo root, one project entered in several tracks.
 
@@ -31,14 +35,16 @@ Status values: `todo`, `doing`, `blocked`, `done`, `cut`.
 |---|---|---|---|---|---|---|---|
 | A1 | Flagsmith Cloud: project, `alert_order` multivariate flag, `.env` in repo root | none | `.env` (local only) | SDK call returns `control` or `ranked` | Nidhi | done | Python SDK `get_identity_flags` for identities v0 to v9 returned 5 `ranked`, 5 `control` (Nov 29) |
 | A2 | Read Experimentation docs, write in PLAN.md how click events reach Flagsmith | none | PLAN.md | Mechanism written with doc links | Nidhi (assistant) | done | PLAN.md section 16, from Flagsmith docs |
+| A0 | Dashboard: connect managed warehouse to Development env, give `ranked` variation a key, create metrics `critical_open` and `alert_click` (Occurrence). Do NOT create the experiment yet | A1 | none | Metrics listed in dashboard | Nidhi | todo | |
 | A3 | ASK: alert data shape (count, fields, examples) | none | none | Team agreed | | todo | |
 | A4 | `alerts.py`: mock alerts with severity and timestamp | A3 | alerts.py | Imports and lists alerts | | todo | |
 | A5 | `app.py`: GET / reads flag per visitor identity, orders alerts | A1, A4 | app.py | Two identities get different orders | | todo | |
 | A6 | Page: both variants, severity badges for `ranked` | A5 | templates/, static/ | Both variants render | | todo | |
-| A7 | Click tracking: JS posts to POST /event | A6 | static/app.js, app.py | Click logged on server | | todo | |
-| A8 | Send click metric to Flagsmith Experimentation | A2, A7 | app.py | Dashboard shows clicks per variant | | todo | |
-| A9 | ASK: simulated click rates per variant. Then `simulate.py` with seed | A7 | simulate.py, results/ | Run logs seed, writes results | | todo | |
+| A7 | Click tracking: JS posts to POST /event with alert id and severity | A6 | static/app.js, app.py | Click logged on server | | todo | |
+| A8 | Exposure via `get_experiment_flag`, events via `track_event("alert_click")` and `track_event("critical_open")` | A0, A2, A7 | app.py | Dashboard receives events per variant | | todo | |
+| A9 | ASK: persona and position-bias parameters. Then `simulate.py`: seeded analyst personas, flushes events | A8 | simulate.py, results/ | Run logs seed, each arm gets 50+ identities and 5+ conversions | | todo | |
 | A10 | Full run, read results in Flagsmith, ship winner by flipping flag | A8, A9 | none | Winner (or null result) recorded | | todo | |
+| A12 | ASK: how to store the admin API key. War-room panel: results API (chance to beat control, lift, interval) and "ship winner" button with human confirm | A10 | app.py, templates/, static/ | Panel shows live results, flag flips only after confirm | | todo | |
 | A11 | README: setup, run, how Flagsmith is used, results, simulated-traffic note | A10 | README.md | A stranger can run it | | todo | |
 
 ## Extra tracks (start only when A1 to A8 work, freeze at 1 PM)

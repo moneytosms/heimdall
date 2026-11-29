@@ -228,3 +228,10 @@ App -> Flagsmith SDK -> Flagsmith event ingestion -> the environment's connected
 - T2 and T4: the docs' agent path uses Flagsmith CLI v2 (`flagsmith feature create`, `flagsmith feature variant add --key`, `flagsmith api <path>`). The MCP server cannot start experiments, so use the CLI.
 - T3: self-hosted Experimentation needs your own ClickHouse or Databricks warehouse. Heavier than expected, reassess at the 1 PM freeze.
 - Not verified: free-tier limits for Experimentation (beta), REST path for raw event ingestion (only SDKs documented).
+
+## 17. Decisions update (Nov 29): what makes it stand out
+Chosen by the team, replaces the single click metric in sections 3 and 15:
+- a) Sharper metric. Hypothesis: severity ranking makes analysts open the critical alert more often. Primary metric `critical_open` (Occurrence, up). Guardrail `alert_click` (Occurrence, should not decrease). Story: "Is your SOC dashboard hiding the attack?"
+- b) Simulated SOC analyst personas with a position-bias attention model, seeded and logged. The traffic is modelled, not random, and the pitch says it is simulated.
+- c) War-room panel: live chance to beat control, lift and credible interval from the Flagsmith results API, plus a "ship winner" button that flips the flag only after a human confirms. Bridges T1 and T2 in the demo.
+Tasks: TASKS.md A0, A7 to A9, A12.
