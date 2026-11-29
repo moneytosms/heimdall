@@ -40,8 +40,8 @@ Status values: `todo`, `doing`, `blocked`, `done`, `cut`.
 | A2 | Read Experimentation docs, write in PLAN.md how click events reach Flagsmith | none | PLAN.md | Mechanism written with doc links | Nidhi (assistant) | done | PLAN.md section 16, from Flagsmith docs |
 | A0 | Dashboard: connect managed warehouse to Development env, give `ranked` variation a key, create metrics `critical_open` and `alert_click` (Occurrence). Do NOT create the experiment yet | A1 | none | Metrics listed in dashboard | Nidhi | todo | |
 | A3 | Alert data shape | none | none | Decided, see Fixed decisions | Nidhi (assistant) | done | Fixed decisions |
-| A4 | `alerts.py`: mock alerts with severity and timestamp | A3 | alerts.py | Imports and lists alerts | Nidhi (assistant) | doing | |
-| A5 | `app.py`: GET / reads flag per visitor identity, orders alerts | A1, A4 | app.py | Two identities get different orders | Nidhi (assistant) | doing | |
+| A4 | `alerts.py`: mock alerts with severity and timestamp | A3 | alerts.py | Imports and lists alerts | Nidhi (assistant) | done | `ordered()` puts a08, a11 at positions 8, 11 in control and first in ranked |
+| A5 | `app.py`: GET / reads flag per visitor identity, orders alerts | A1, A4 | app.py | Two identities get different orders | Nidhi (assistant) | done | Flask test client: /api/alerts sets vid cookie; v0..v9 got 5 ranked, 5 control |
 | A6 | Page: both variants, severity badges for `ranked` | A5 | templates/, static/ | Both variants render | Nidhi (assistant) | doing | |
 | A7 | Click tracking: JS posts to POST /event with alert id and severity | A6 | static/app.js, app.py | Click logged on server | Nidhi (assistant) | doing | |
 | A8 | Exposure via `get_experiment_flag`, events via `track_event("alert_click")` and `track_event("critical_open")` | A0, A2, A7 | app.py | Dashboard receives events per variant | | todo | |
