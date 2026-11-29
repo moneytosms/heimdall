@@ -30,7 +30,7 @@ Status values: `todo`, `doing`, `blocked`, `done`, `cut`.
 | ID | Task | Depends | Files | Done when | Owner | Status | Proof |
 |---|---|---|---|---|---|---|---|
 | A1 | Flagsmith Cloud: project, `alert_order` multivariate flag, `.env` in repo root | none | `.env` (local only) | SDK call returns `control` or `ranked` | Nidhi | done | Python SDK `get_identity_flags` for identities v0 to v9 returned 5 `ranked`, 5 `control` (Nov 29) |
-| A2 | Read Experimentation docs, write in PLAN.md how click events reach Flagsmith | none | PLAN.md | Mechanism written with doc links | | todo | |
+| A2 | Read Experimentation docs, write in PLAN.md how click events reach Flagsmith | none | PLAN.md | Mechanism written with doc links | Nidhi (assistant) | doing | |
 | A3 | ASK: alert data shape (count, fields, examples) | none | none | Team agreed | | todo | |
 | A4 | `alerts.py`: mock alerts with severity and timestamp | A3 | alerts.py | Imports and lists alerts | | todo | |
 | A5 | `app.py`: GET / reads flag per visitor identity, orders alerts | A1, A4 | app.py | Two identities get different orders | | todo | |
