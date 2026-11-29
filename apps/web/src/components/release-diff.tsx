@@ -5,8 +5,10 @@ import { useState, type FormEvent } from "react";
 import { usePreviewMode } from "@/components/preview-context";
 import { PageHeader, SectionCard, StateMessage } from "@/components/page";
 import { ResourcePanel } from "@/components/resources";
+import { ReleaseCreateForm } from "@/components/registry-workflows";
 import { errorMessage, isRecord, isUuid, requestJson } from "@/lib/api";
 import { JsonValue } from "@/components/json-view";
+import { createFixtures } from "@/lib/create-fixtures";
 
 type ReleaseChange = { path?: string; before?: unknown; after?: unknown };
 
@@ -150,6 +152,7 @@ export function AgentDetailPage({ id }: { id: string }) {
       </StateMessage>
     );
   }
+  const isFixtureAgent = id === createFixtures.agentDetail.id;
   return (
     <div className="page-stack">
       <PageHeader
@@ -161,11 +164,13 @@ export function AgentDetailPage({ id }: { id: string }) {
         title="Agent record"
         description={`Agent ID · ${id}`}
         path={`/api/v1/agents/${encodeURIComponent(id)}`}
+        fixture={isFixtureAgent ? createFixtures.agentDetail : undefined}
       />
       <ResourcePanel
         title="Release history"
         description="Server-generated identifiers and digests for immutable releases."
         path={`/api/v1/agents/${encodeURIComponent(id)}/releases`}
+        fixture={isFixtureAgent ? createFixtures.releaseList : undefined}
         hrefFor={(row) => {
           const releaseId = typeof row.id === "string" ? row.id : null;
           return releaseId && isUuid(releaseId)
@@ -177,7 +182,9 @@ export function AgentDetailPage({ id }: { id: string }) {
         title="Environments"
         description="Observed and desired assignment state returned by the API."
         path={`/api/v1/agents/${encodeURIComponent(id)}/environments`}
+        fixture={isFixtureAgent ? createFixtures.environmentList : undefined}
       />
+      <ReleaseCreateForm agentId={id} />
       <ReleaseDiffForm />
     </div>
   );

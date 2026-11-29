@@ -846,6 +846,49 @@ pre {
   min-height: 76px;
   resize: vertical;
 }
+.code-editor {
+  min-height: 180px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.55;
+  tab-size: 2;
+}
+.form-hint {
+  color: var(--muted);
+  font-size: 10px;
+}
+.inspector-answer {
+  display: grid;
+  gap: 12px;
+  padding: 16px 19px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+.inspector-answer > p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.inspector-answer h3 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 11px;
+}
+.inspector-answer ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+}
+.operation-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 9px;
+}
+.operation-link code {
+  overflow-wrap: anywhere;
+}
 .form-footer {
   display: flex;
   align-items: center;
