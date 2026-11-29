@@ -7,8 +7,7 @@ Use primary sources and record access/version when details affect implementation
 - [Flagsmith CLI reference](https://flagsmith.github.io/flagsmith-cli/): verify version-specific commands.
 - [Agent Skills specification](https://agentskills.io/specification): standalone skill format.
 - [Shadcn Studio](https://shadcnstudio.com/) and [shadcn/ui](https://ui.shadcn.com/): UI source and component licensing; verify each copied component.
-- [Toggle Wars rules](https://www.wemakedevs.org/hackathons/flagsmith/rules) and [tracks](https://www.wemakedevs.org/hackathons/flagsmith): submission requirements.
 
 ## Research notes
 
-[Research index](research/README.md) links the hackathon, Flagsmith, evaluation, agent-instruction and provider findings with source and verification limits.
+[Research index](research/README.md) links the Flagsmith, evaluation, agent-instruction and provider findings with source and verification limits.

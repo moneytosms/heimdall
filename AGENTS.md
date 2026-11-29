@@ -2,9 +2,9 @@
 
 **Experiment. Govern. Release.** Heimdall is a self-hostable control plane for AI agent behavioural releases, experiments, governance and observable execution. One monorepo, MIT original code. Read `SPEC.md` sections relevant to your task; do not load the whole spec by default. This file is the operating contract, not evidence of completed implementation.
 
-## Goal and hackathon
+## Goal
 
-Toggle Wars (Flagsmith / WeMakeDevs), deadline **2026-11-29 20:00 IST**. One project, four tracks: (1) native A/B experiment with actual LLM task outcomes, (2) Release Inspector using Flagsmith with human-approved mutations, (3) self-hosted Flagsmith + reusable SDK, (4) independent Flagsmith CLI skill with actual token benchmark. Public repo, README and short working demo required at submission. AI tools allowed; human must understand code. Optimize for verified end-to-end slice, not feature count. No fabricated results.
+One product, four capabilities: (1) native A/B experiment with actual LLM task outcomes, (2) Release Inspector using Flagsmith with human-approved mutations, (3) self-hosted Flagsmith + reusable SDK, (4) independent Flagsmith CLI skill with actual token benchmark. AI tools allowed; a human must understand the code. Optimize for a verified end-to-end slice, not feature count. No fabricated results.
 
 ## Stack and ownership
 
@@ -85,7 +85,6 @@ Root script paths: `scripts/{setup,doctor,dev,seed,smoke,demo,test}.sh`. Default
 ## Reference links (read on demand)
 
 - [SPEC.md](SPEC.md): architecture §4; contracts §6–7; Flagsmith §8; experiments §9; governance §10; Inspector §11; UI §12; skill §13; commands §14; acceptance §15; integration §16.
-- [Hackathon rules](https://www.wemakedevs.org/hackathons/flagsmith/rules), [tracks/judging](https://www.wemakedevs.org/hackathons/flagsmith), [resources](https://www.wemakedevs.org/hackathons/flagsmith/resources).
 - [Local Flagsmith setup](https://docs.flagsmith.com/getting-started/run-locally-with-a-coding-agent), [experiment setup](https://docs.flagsmith.com/experimentation/set-up-with-a-coding-agent), [SDK instrumentation](https://docs.flagsmith.com/experimentation/run-an-experiment), [self-hosting](https://docs.flagsmith.com/experimentation/self-hosting).
 - [CLI docs](https://flagsmith.github.io/flagsmith-cli/), [Agent Skills spec](https://agentskills.io/specification), [Shadcn Studio](https://shadcnstudio.com/).
 

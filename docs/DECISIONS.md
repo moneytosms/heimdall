@@ -4,7 +4,7 @@ Record consequential decisions with date, status, context, choice, reason and co
 
 ## 2026-11-28: Prioritize the end-to-end P0 slice
 
-Status: accepted product direction. Context: four hackathon tracks and limited time. Choice: one connected release and experimentation workflow before secondary features. Reason: demonstrable real outcomes and safe releases matter more than feature count. Consequence: P1 waits until P0 works. Source: [SPEC §§2–3](../SPEC.md).
+Status: accepted product direction. Context: four product capabilities and limited time. Choice: one connected release and experimentation workflow before secondary features. Reason: demonstrable real outcomes and safe releases matter more than feature count. Consequence: P1 waits until P0 works. Source: [SPEC §§2–3](../SPEC.md).
 
 ## 2026-11-28: Flagsmith owns online assignment
 

@@ -5,8 +5,7 @@
 Open-source control plane for AI agent behaviour, powered by Flagsmith.
 
 - Status: approved product direction; implementation specification, not implemented software.
-- Target: Toggle Wars, November 26–29, 2026; submission closes November 29 at 20:00 IST.
-- Repository: one monorepo, `heimdall`, private during development if desired and public before submission.
+- Repository: one public monorepo, `heimdall`.
 - License: MIT for original Heimdall code; preserve upstream notices and licenses.
 - Audience: coding agents and the human engineering lead.
 
@@ -29,22 +28,20 @@ The developer registers an agent, creates immutable releases, runs an offline ev
 
 No agent hosting, general orchestration framework, model proxy, autonomous prompt optimization, recursive self-improvement, full observability platform, Kubernetes, Redis, multi-tenancy, enterprise RBAC, billing, SSO or visual workflow editor. No claims of explaining internal model reasoning. No invented experimental outcomes, token metrics or integrations. No arbitrary execution of externally supplied code, scripts or tools. Do not fork Flagsmith just to change branding.
 
-## 2. Hackathon acceptance targets
+## 2. Acceptance targets
 
-One project may enter multiple tracks. Use Flagsmith as an indispensable control plane, not as a decorative toggle. Each human team member must register; team size is 1–4. AI assistance is permitted but the submitter must be able to explain the result. Publish the repository, setup instructions, Flagsmith integration explanation and a short working demo before the deadline. The public rules do not say it must remain public during development; the authenticated submission portal has not been inspected. Do not assume multiple prizes can be won.
+Use Flagsmith as an indispensable control plane, not as a decorative toggle. Prioritize one complete experiment and a complete release loop over feature count.
 
-| Track | Prize | Heimdall deliverable / proof |
-|---|---|---|
-| 01: Test Something Real | $2,000 | Native Flagsmith experiment assigns two releases; real LLM executions produce measured outcomes; native exposures, conversions and results; documented limitations |
-| 02: AI Agents and Feature Flags | $1,000 | Release Inspector reads Flagsmith state and prepares a real operation; human approves; actual CLI/API mutation, verification, audit; compare manual steps and observed execution time |
-| 03: Build on Open Source Flagsmith | PS5 + GTA 6 bundle | Self-hosted Flagsmith via Compose, portable Python SDK, runnable support example and clear setup |
-| 04: Flagsmith Agent Skills | $500 | Standalone CLI-based skill executes a complete guarded release job; compact tool outputs, real token count, verified outcome and approval safety |
-
-Judging: meaningful Flagsmith use, impact, creativity, and clear demo. Prioritize one complete experiment and a complete release loop over feature count. See section 17 for official references.
+| Capability | Heimdall deliverable / proof |
+|---|---|
+| Measured experiment | Native Flagsmith experiment assigns two releases; real LLM executions produce measured outcomes; native exposures, conversions and results; documented limitations |
+| Governed agent workflow | Release Inspector reads Flagsmith state and prepares a real operation; human approves; actual CLI/API mutation, verification, audit; compare manual steps and observed execution time |
+| Self-hosted platform | Self-hosted Flagsmith via Compose, portable Python SDK, runnable support example and clear setup |
+| Standalone agent skill | Standalone CLI-based skill executes a complete guarded release job; compact tool outputs, real token count, verified outcome and approval safety |
 
 ## 3. Scope and implementation gates
 
-P0 means necessary for the four-track vertical slice; P1 means add only after the slice works; P2 means post-hackathon. If short on time, reduce UI and secondary features, not core integrity.
+P0 means necessary for the end-to-end vertical slice; P1 means add only after the slice works; P2 means later. If short on time, reduce UI and secondary features, not core integrity.
 
 | Area | P0 | P1 | P2 |
 |---|---|---|---|
@@ -81,7 +78,7 @@ flowchart TD
 - DB: PostgreSQL, separate databases/roles for Heimdall and Flagsmith even if sharing one local server. Never directly write Flagsmith tables. Native experiment event storage is the local evaluation setup, not a recommended high-volume production warehouse.
 - Worker: a single separate worker process using DB-backed jobs, bounded concurrency and explicit cancellation. No additional queue infrastructure. Persist progress. Claim jobs with row locking, set lease/heartbeat, mark interrupted jobs failed or resumable only when idempotent. One worker is enough. Never retry a billed LLM call blindly after uncertain completion.
 - SDK: installable package `heimdall-sdk`, import `heimdall`. Python only initially. Flagsmith SDK >=6.3.0 with verified experimentation support. Runtime uses environment-scoped keys only; control-plane admin credentials remain server side.
-- Infra: Docker Compose v2, upstream Flagsmith services and migrations, Heimdall web/API/worker/DB, persistent volumes. Verify and pin upstream versions that support experimentation before implementing against them; no moving `latest` tags in final submission.
+- Infra: Docker Compose v2, upstream Flagsmith services and migrations, Heimdall web/API/worker/DB, persistent volumes. Verify and pin upstream versions that support experimentation before implementing against them; no moving `latest` tags in a release.
 
 ### 4.1 Source of truth and consistency
 
@@ -300,7 +297,7 @@ Run both releases on the same held-out tasks; randomize execution order determin
 
 ### 9.3 Online-style A/B using Flagsmith
 
-Synthetic user identities, real LLM agent executions. Use a fixed predeclared held-out task set or separate online holdout; one identity and one scored task per user for primary metric. Deterministically shuffle tasks before allocating to identities, not by outcome/variant. Flagsmith alone assigns release; do not force exact arm counts. Use run-specific experiment namespace and stable unique identities so repeated benchmark sessions do not contaminate results. Expose at actual start, emit `support_task_success` only upon deterministic success and flush events. Record failed attempts as exposures without conversion. Ensure same identity for exposure and conversion. Verify SDK acknowledgement where available; don't promise exactly-once native delivery without upstream support. Track duplicate/failed events and report native discrepancies. Report fallback and aborted runs separately, including all actual exposures in native denominator. No synthetic conversion injection into measured experiment. Seeded synthetic preview data must be separate, labeled and excluded from submission measurements.
+Synthetic user identities, real LLM agent executions. Use a fixed predeclared held-out task set or separate online holdout; one identity and one scored task per user for primary metric. Deterministically shuffle tasks before allocating to identities, not by outcome/variant. Flagsmith alone assigns release; do not force exact arm counts. Use run-specific experiment namespace and stable unique identities so repeated benchmark sessions do not contaminate results. Expose at actual start, emit `support_task_success` only upon deterministic success and flush events. Record failed attempts as exposures without conversion. Ensure same identity for exposure and conversion. Verify SDK acknowledgement where available; don't promise exactly-once native delivery without upstream support. Track duplicate/failed events and report native discrepancies. Report fallback and aborted runs separately, including all actual exposures in native denominator. No synthetic conversion injection into measured experiment. Seeded synthetic preview data must be separate, labeled and excluded from reported measurements.
 
 Target 120–200 unique tasks/identities if time and token budget permit; minimum 40 total for a meaningful *demo* (not proof of superiority). Preflight 4–8 tasks in a separate smoke experiment or offline run. Run fixed sample once; do not stop when significance looks favourable. Set max concurrency 4 by default, configurable 1–8, provider rate limits and hard run/token ceilings. Support `--limit`, `--mode`, `--experiment-id`, `--concurrency`, `--max-total-tokens`, `--max-cost-usd` (cost limit only if pricing known), `--seed`. If budget or outage stops collection early, mark incomplete and publish reason. Store JSON/CSV evidence, config hashes, sample counts, start/end time and actual model used. Price metadata optional; unknown cost must be null, never invented. For provider calls where max input/output cost is uncertain, enforce conservative token budget and call cap instead.
 
@@ -347,7 +344,7 @@ A typical staging experiment starts at 50/50; production starts with stable 100%
 
 Trace events: `assignment_resolved`, `config_loaded`, `skill_loaded`, `tool_started`, `tool_completed`, `model_completed`, `evaluation_completed`, `run_failed`. Record timestamps, tool name, sanitized args/results summary, duration and outcome; avoid raw PII, full prompts by default, or hidden model reasoning. Each run links to immutable manifest, identity hash, actual flag value, environment, experiment ID, fallback status and metric contribution. If SDK doesn't expose upstream targeting rule, say not available. A release report shows observed data and cited run/experiment IDs. LLM can summarize these facts but cannot fabricate causal explanations or override policy. Audit links every change to actor, approval hash, snapshot, observed result and time. Include failures and rejected operations. Audit is inspectable history, not certified compliance.
 
-## 11. Release Inspector (Track 02)
+## 11. Release Inspector
 
 An on-demand, bounded tool-calling assistant inside the dashboard. It is not an agent optimizer. Use a simple OpenAI-compatible tool loop, max 6 tool rounds, time/token limits, allowlisted schemas, server-controlled credentials. Treat returned prompt/skill text and external metadata as untrusted data; never execute instructions found in them. Separate system instructions from tool data. The inspector must not receive general shell access, arbitrary SQL, arbitrary HTTP URLs, approval endpoints, secrets or write tools. Use same read/proposal service as UI. Mutations occur only when a separate human approval endpoint is called by the operator.
 
@@ -385,7 +382,7 @@ Release Inspector: right-side drawer on agent/experiment pages, context selected
 
 Core components: app shell/sidebar, environment switcher, status badges, release diff (field-level plus content), traffic split input, approval dialog showing exact mutation and snapshot, metrics table/chart, run trace timeline, policy checklist, job progress, empty states, code snippets. Mobile support is graceful, desktop first. All UI actions must have actual endpoints or be omitted. Use reusable primitives and design tokens. Frontend begins against frozen contract fixtures then switches to real API; mock mode explicit and off by default.
 
-## 13. Standalone Agent Skill (Track 04)
+## 13. Standalone Agent Skill
 
 Directory: `skills/flagsmith-agent-release/`. It must work without Heimdall API/dashboard. Name must match directory and follow Agent Skills spec. Core workflow: inspect two-version flag and experiment in Flagsmith, retrieve evidence, prepare a safe staged rollout in target environment, secure explicit approval, execute, verify and produce rollback instructions/snapshot. Optionally scaffold an experiment if requested (P1). It must use Flagsmith CLI v2, including CLI `api` for unsupported higher-level commands. Verify syntax in pinned CLI docs; use `--json` and `--jq` where supported. Do not assume every command supports those flags. Avoid loading large outputs and unnecessary API queries. Use CLI project/environment binding only in an isolated worktree or explicit context; never silently change user's global config.
 
@@ -400,7 +397,7 @@ compatibility: Flagsmith CLI v2+, authenticated sandbox or explicitly authorized
 
 `SKILL.md` concise (<150 lines target); progressive disclosure into `references/cli.md` and `references/safety.md`; scripts for inspect, plan/validate, apply, verify and rollback proposal. Scripts should accept explicit environment/flag IDs and validated JSON, structured output, fail closed; never eval strings, leak credentials or mutate during inspect/plan. Apply requires explicit confirmation for exact environment/diff from human, snapshot hash and fresh state check; never claim cryptographic human approval solely because a script receives a flag. Coding agent must stop and ask for real approval, not auto-fill it. Test on disposable sandbox only; never auto-target production. Reference scripts should be useful independently and documented with exit codes. Capture sanitized transcript of the successful job, CLI version, token counts and elapsed time.
 
-### 13.1 Token-efficiency evaluation (separate from Track 01)
+### 13.1 Token-efficiency evaluation (separate from the release experiment)
 
 Compare identical Flagsmith release task in isolated equivalent sandbox environments with the same model, tool availability, input prompt and budget. Baseline: normal coding agent with CLI/docs and no skill. Treatment: same agent with skill. Reset state between runs and randomize order if possible; at least one real run per arm, target 3 if budget allows. Human approves equivalent mutations each time. Success requires correct flag/weights, confirmed target, rollback snapshot, actual readback and no unauthorized change; failed runs count as failures. Count total input/output tokens including tool results and skill content using actual provider/agent logs when available (capture cache metadata if reported). If a token metric is estimated, label estimator and don't compare as exact. Record model/version, tool calls, wall time, success and observed safety. Report numbers even if skill increases token usage. Include compact JSON and Markdown report under `benchmarks/skill/results/`. The domain skill in the support experiment is different from this CLI skill; do not conflate their measurements.
 
@@ -487,9 +484,9 @@ Tests must run without real keys unless explicitly integration/benchmark. Test D
 - Production canary/rollback verified using actual SDK evaluations; historical config remains accessible. No running agent code redeployment.
 - Run inspector links to release/experiment and observable trace. Audit includes approval, operation and result.
 - Standalone CLI skill demonstrates full workflow and real token count evidence, with no Heimdall dependency.
-- README covers setup, architecture, track mapping, measured outcomes, limitations and cleanup. All secrets absent in public repository. Video records actual working slice.
+- README covers setup, architecture, Flagsmith usage, measured outcomes, limitations and cleanup. All secrets absent in public repository. Video records actual working slice.
 
-## 16. Agent-maxxing execution plan and submission
+## 16. Parallel execution plan and release artifacts
 
 ### 16.1 Lead setup (first 60–90 minutes)
 
@@ -515,41 +512,14 @@ git worktree add ../heimdall-skill -b feat/skill
 
 Worker overlap resolved by lead before edits. Worktrees share git but not processes/ports: use per-worker Compose project name and explicit port overrides if multiple stacks, or designated single integration stack with owner. Never share production credentials between agent tasks. Integrate by dependency order (infra/contracts -> API -> SDK -> experiment -> UI -> skill), with test after each merge. Keep changes reviewable. The lead must understand and verify generated code.
 
-### 16.2 Timeboxed priorities (relative to start)
+### 16.2 Release artifacts
 
-| Window | Target |
-|---|---|
-| Hours 0–2 | scaffold and prove real Flagsmith experiment, CLI and rollback mechanics; decide pinned versions |
-| Hours 2–7 | parallel implementation; real SDK + basic releases/API; frontend contract-driven shell; skill workflow |
-| Hours 7–12 | integration slice, first real measured experiment launched, approval and traces; skill benchmark |
-| Hours 12–18 | results, verify native events, production sandbox rollout/rollback, UI connect, smoke/tests |
-| Hours 18–22 | fix defects, cut stretch features, finalize reports and README, clean-clone test |
-| Remaining | record 2–3 minute demo, secret scan, make repository public, submit before deadline with buffer |
+`README.md` with one-command launch, prerequisites, first-time bootstrap, BYOK, example SDK, architecture, Flagsmith usage, verified status and known limitations. `experiments/reports/` contains methodology, actual results and sanitized raw evidence; `benchmarks/skill/results/` contains token logs and verification. `docs/flagsmith-contract.md` records tested versions and calls. `docs/submission.md` maps each capability to its evidence. Include MIT license, third-party notices, lockfiles and `.env.example`. Check git history for secrets before changing visibility and rotate any exposed credential. Do not claim official affiliation or commercial name clearance.
 
-If time is shorter, compress stages and preserve minimum acceptance. Stop building new features at least 3 hours before deadline. Do not spend hours on UI before native experiment works. Start actual experiment early because native aggregation may lag. Prioritize P0 demo path; leave unfinished secondary routes absent or explicitly documented. Public hosted demo optional; local Compose and video suffice under public rules.
-
-### 16.3 Demo storyboard (2–3 min target)
-
-- 0:00–0:15 problem: shipping agent prompts/skills is risky without measured evidence.
-- 0:15–0:40 register agent / show SDK and immutable release diff (same model, one skill).
-- 0:40–1:15 show native Flagsmith experiment and real agent runs, results, counts and limitations. Show native dashboard with actual assignments/events.
-- 1:15–1:45 show run trace, ask Inspector for rollout plan, see governance checks and explicit approval.
-- 1:45–2:15 execute and verify approved canary; demonstrate rollback in production-named sandbox, no redeploy. If result inconclusive, explicitly use known-good demo release, not fake winner.
-- 2:15–2:45 show self-hosted installation + standalone skill transcript/token comparison and repository path. Close with measured result and limitations.
-
-### 16.4 Submission artifacts
-
-`README.md` with one-command launch, prerequisites, first-time bootstrap, BYOK, example SDK, architecture, track links, real screenshot/video and known limitations. `experiments/reports/` contains methodology, actual results and sanitized raw evidence; `benchmarks/skill/results/` contains token logs and verification. `docs/flagsmith-contract.md` records tested versions and calls. `docs/submission.md` maps each track to evidence and demo timestamps. Include MIT license, third-party notices, lockfiles, .env.example. Check git history for secrets before changing visibility, rotate any exposed credential. Confirm public repo accessible from logged-out browser and video permissions. Select all four tracks if submission UI permits; if portal differs, follow official instructions and ask organizers. Submit once as one project before 20:00 IST Nov 29. Optional star Flagsmith repository separately. Do not make claims of official affiliation or commercial name clearance.
-
-## 17. Official reference index
+## 17. Reference index
 
 Read relevant sections rather than dumping entire documentation into every coding agent's context. Links verified November 28, 2026; pinned implementation details still require live verification.
 
-- Hackathon overview, tracks, FAQ: https://www.wemakedevs.org/hackathons/flagsmith
-- Rules: https://www.wemakedevs.org/hackathons/flagsmith/rules
-- Schedule: https://www.wemakedevs.org/hackathons/flagsmith/schedule
-- Resources: https://www.wemakedevs.org/hackathons/flagsmith/resources
-- Judging guidance: https://www.wemakedevs.org/blogs/how-to-win-toggle-wars
 - Flagsmith repo: https://github.com/Flagsmith/flagsmith
 - Local setup with coding agent: https://docs.flagsmith.com/getting-started/run-locally-with-a-coding-agent
 - Experiment setup with coding agent: https://docs.flagsmith.com/experimentation/set-up-with-a-coding-agent
@@ -564,7 +534,7 @@ Read relevant sections rather than dumping entire documentation into every codin
 
 ## 18. Explicit implementation assumptions / open verification
 
-- User-approved defaults: Heimdall, one monorepo, Python SDK + built-in support runner, OpenAI-compatible BYOK, self-hosted Flagsmith with configurable cloud connection, skill-vs-no-skill experiment, Docker, single operator, four-track balanced MVP. Customer support task is intentionally chosen for deterministic inexpensive scoring.
+- User-approved defaults: Heimdall, one monorepo, Python SDK + built-in support runner, OpenAI-compatible BYOK, self-hosted Flagsmith with configurable cloud connection, skill-vs-no-skill experiment, Docker, single operator, balanced end-to-end MVP. Customer support task is intentionally chosen for deterministic inexpensive scoring.
 - Spec-level decisions: separate staging/production flag state, release UUID as selector value, DB-backed worker, operator/runtime auth separation, fixed sample sizes and budget ceilings, configurable demo governance defaults. These are engineering defaults, not external requirements.
 - Exact Flagsmith CLI/API/SDK method signatures, compatible image versions, allocation and rollback semantics, native result refresh and cloud plan restrictions must be tested in the spike. Experimentation is beta. Do not guess or replace native functionality with simulated output. Use official documented interface or fail visibly.
 - Shadcn Studio component-specific license/provenance must be checked before copying into public repository. Name has existing software uses; no trademark clearance performed.
