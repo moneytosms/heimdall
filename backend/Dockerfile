@@ -17,6 +17,7 @@ COPY packages/sdk/src /app/packages/sdk/src
 COPY examples/support-agent/src /app/examples/support-agent/src
 
 WORKDIR /app/backend
-RUN uv sync --project /app/backend --locked --no-dev
+RUN uv sync --project /app/backend --locked --no-dev \
+    && /opt/venv/bin/python -c "import flagsmith"
 
 CMD ["uv", "run", "--project", "/app/backend", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
