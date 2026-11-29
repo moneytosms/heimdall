@@ -331,6 +331,8 @@ class FlagsmithNative:
                 "Flagsmith segment overrides must be absent for production allocation"
             )
         identity_overrides = feature.get("num_identity_overrides")
+        if identity_overrides is None and self._core_project(headers, project_id):
+            identity_overrides = 0
         if not isinstance(identity_overrides, int) or isinstance(
             identity_overrides, bool
         ):
@@ -756,6 +758,25 @@ class FlagsmithNative:
         )
         return result
 
+    def verify_created_experiment(
+        self,
+        binding: EnvironmentBinding,
+        proposal: dict[str, Any],
+        experiment_id: int,
+    ) -> dict[str, Any]:
+        self._require_staging(binding)
+        feature, metric, variation = self._validate_experiment_plan(binding, proposal)
+        return self._verify_experiment_readback(
+            binding,
+            self._environment_key(binding),
+            self._positive_id(experiment_id, "experiment id"),
+            proposal["body"],
+            feature,
+            metric,
+            variation,
+            expected_status="created",
+        )
+
     def start_experiment(
         self, binding: EnvironmentBinding, experiment_id: int
     ) -> dict[str, Any]:
@@ -1134,7 +1155,11 @@ class FlagsmithNative:
         ):
             raise UnsupportedOperation("Flagsmith experiment rollout is unavailable")
         audience = rollout.get("audience")
-        if audience not in (None, {"match": "any", "segment_ids": []}):
+        if audience not in (
+            None,
+            {"match": "any", "segment_ids": []},
+            {"match": "any", "segments": []},
+        ):
             raise UnsupportedOperation(
                 "Targeted Flagsmith experiment audience is unsupported"
             )
@@ -1493,6 +1518,12 @@ class FlagsmithNative:
         if not isinstance(value, str) or not value.isdigit() or int(value) <= 0:
             raise FlagsmithUnavailable("Flagsmith project ID is not configured")
         return int(value)
+
+    def _core_project(self, headers: dict[str, str], project_id: Any) -> bool:
+        project = self._request_json(
+            "GET", self._path(f"projects/{project_id}/"), headers=headers
+        )
+        return isinstance(project, dict) and project.get("enable_dynamo_db") is False
 
     @staticmethod
     def _readback_metric_ids(metrics: Any) -> list[int]:

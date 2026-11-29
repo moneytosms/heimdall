@@ -93,6 +93,19 @@ class FakeFlagsmith:
             "reconciliation_required": False,
         }
 
+    def verify_created_experiment(self, _binding, _plan, experiment_id):
+        self.read_calls += 1
+        return {
+            "flagsmith_experiment_id": experiment_id,
+            "status": self.state.get("experiment_status"),
+            "flagsmith_metric_id": 7,
+            "metric_key": "support_task_success",
+            "variations": [{"key": "candidate", "release_id": self.candidate_id}],
+            "rollout_enabled": self.state.get("experiment_rollout_enabled"),
+            "verified": True,
+            "reconciliation_required": False,
+        }
+
     def start_experiment(self, _binding, experiment_id):
         self.writes.append("start_experiment")
         self.state["experiment_status"] = "running"
@@ -721,3 +734,99 @@ def test_partial_rollout_requires_separate_approved_snapshot_rollback(
     ).json()
     assert partial_detail["state"] == "failed"
     assert partial_detail["execution"]["reconciled_by"] == rollback.json()["operation_id"]
+
+
+@pytest.mark.parametrize("readback_matches", [True, False])
+def test_unverified_native_create_reconciles_by_readback_without_replay(
+    governance_client, operator_headers, monkeypatch, readback_matches
+):
+    client = governance_client
+    agent, releases, environment = _create_environment(client, operator_headers)
+    if not hasattr(Experiment, "expected_direction"):
+        monkeypatch.setattr(Experiment, "expected_direction", "increase", raising=False)
+    with client.app.state.session_factory.begin() as session:
+        dataset = Dataset(
+            name="native-reconcile-dataset",
+            schema_version=1,
+            checksum="e" * 64,
+            task_count=1,
+            source="test",
+        )
+        session.add(dataset)
+        session.flush()
+        experiment = Experiment(
+            agent_id=UUID(agent["id"]),
+            environment_id=UUID(environment["id"]),
+            control_release_id=UUID(releases[0]),
+            treatment_release_id=UUID(releases[1]),
+            dataset_id=dataset.id,
+            hypothesis="Treatment improves measured task success",
+            status="draft",
+            planned_sample_size=1,
+            primary_metric="support_task_success",
+            guardrails={},
+        )
+        if hasattr(experiment, "expected_direction"):
+            experiment.expected_direction = "increase"
+        session.add(experiment)
+        session.flush()
+        experiment_id = str(experiment.id)
+
+    fake = _fake_for(environment, releases)
+    original_create = fake.create_experiment
+
+    def unverified_create(binding, plan):
+        result = original_create(binding, plan)
+        return {**result, "verified": False, "reconciliation_required": True}
+
+    fake.create_experiment = unverified_create
+    if not readback_matches:
+        original_verify = fake.verify_created_experiment
+        fake.verify_created_experiment = lambda b, p, i: {
+            **original_verify(b, p, i),
+            "status": "running",
+        }
+    client.app.state.flagsmith = fake
+    proposal = client.post(
+        f"/api/v1/environments/{environment['id']}/operations",
+        headers={**operator_headers, "Idempotency-Key": "reconcile-create-proposal"},
+        json={
+            "kind": "create_experiment",
+            "experiment_id": experiment_id,
+            "treatment_key": "candidate",
+            "reason": "Prepare the predeclared native experiment",
+        },
+    ).json()
+    created = client.post(
+        f"/api/v1/operations/{proposal['operation_id']}/approve",
+        headers={**operator_headers, "Idempotency-Key": "reconcile-create-approval"},
+        json={"proposal_hash": proposal["proposal_hash"], "confirm": True},
+    ).json()
+    assert created["state"] == "needs_reconciliation"
+
+    reconciled = client.post(
+        f"/api/v1/operations/{proposal['operation_id']}/reconcile",
+        headers={**operator_headers, "Idempotency-Key": "reconcile-create"},
+        json={"confirm": True},
+    )
+    assert reconciled.status_code == 200, reconciled.json()
+    body = reconciled.json()
+    assert fake.writes == ["create_experiment"]
+    assert body["execution"]["create_reconciliation"]["mutation_replayed"] is False
+    start = client.post(
+        f"/api/v1/environments/{environment['id']}/operations",
+        headers={**operator_headers, "Idempotency-Key": "reconcile-start-proposal"},
+        json={
+            "kind": "start_experiment",
+            "experiment_id": experiment_id,
+            "reason": "Start the reconciled staging experiment",
+        },
+    )
+    if readback_matches:
+        assert body["state"] == "verified"
+        assert start.status_code == 201, start.json()
+        assert start.json()["state"] == "proposed"
+    else:
+        assert body["state"] == "needs_reconciliation"
+        assert body["execution"]["create_reconciliation"]["verified"] is False
+        assert start.status_code == 409 or start.json()["state"] == "blocked"

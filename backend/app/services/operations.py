@@ -699,6 +699,29 @@ def _experiment_readback_matches(
     )
 
 
+def _positive_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _create_result_valid(result: dict[str, Any], plan_binding: dict[str, Any]) -> bool:
+    expected_variations = [
+        {
+            "key": plan_binding["treatment_key"],
+            "release_id": plan_binding["treatment_release_id"],
+        }
+    ]
+    return (
+        result.get("verified") is True
+        and result.get("reconciliation_required") is False
+        and _positive_int(result.get("flagsmith_experiment_id"))
+        and result.get("status") == "created"
+        and result.get("rollout_enabled") is False
+        and _positive_int(result.get("flagsmith_metric_id"))
+        and result.get("metric_key") == plan_binding["primary_metric"]
+        and result.get("variations") == expected_variations
+    )
+
+
 def _execute(
     session: Session,
     operation: Operation,
@@ -756,35 +779,12 @@ def _execute(
             native_id = result.get("flagsmith_experiment_id")
             if isinstance(native_id, int) and not isinstance(native_id, bool) and native_id > 0:
                 experiment.flagsmith_experiment_id = native_id
-            plan_binding = proposal["native_plan"]["binding"]
-            metric_id = result.get("flagsmith_metric_id")
-            variations = result.get("variations")
-            expected_variations = [
-                {
-                    "key": plan_binding["treatment_key"],
-                    "release_id": plan_binding["treatment_release_id"],
-                }
-            ]
-            result_valid = (
-                result.get("verified") is True
-                and result.get("reconciliation_required") is False
-                and isinstance(native_id, int)
-                and not isinstance(native_id, bool)
-                and native_id > 0
-                and result.get("status") == "created"
-                and result.get("rollout_enabled") is False
-                and isinstance(metric_id, int)
-                and not isinstance(metric_id, bool)
-                and metric_id > 0
-                and result.get("metric_key") == plan_binding["primary_metric"]
-                and variations == expected_variations
-            )
-            if not result_valid:
+            if not _create_result_valid(result, proposal["native_plan"]["binding"]):
                 experiment.status = "failed"
                 return None, None, "Native experiment creation requires reconciliation", True
-            experiment.flagsmith_metric_id = metric_id
+            experiment.flagsmith_metric_id = result["flagsmith_metric_id"]
             experiment.flagsmith_metric_key = result["metric_key"]
-            experiment.flagsmith_variations = variations
+            experiment.flagsmith_variations = result["variations"]
             after = flagsmith.get_state(binding)
             if not _experiment_readback_matches(operation, experiment, after, "created"):
                 return (
@@ -1280,6 +1280,118 @@ def reconcile_orphan_execution(
         operation,
         before={"state": "executing", "snapshot": operation.snapshot},
         after={"state": "needs_reconciliation", "readback": readback},
+        evidence={
+            "proposal_hash": operation.proposal_hash,
+            "readback_hash": reconciliation["readback_hash"],
+            "read_error": read_error,
+            "mutation_replayed": False,
+        },
+    )
+    session.commit()
+    return operation
+
+
+def reconcile_native_create(
+    session: Session,
+    operation_id: UUID,
+    confirm: bool,
+    idempotency_key: str,
+    actor: str,
+    flagsmith: FlagsmithOperations,
+) -> Operation:
+    initial = get_operation(session, operation_id)
+    environment, operation = _lock_execution_scope(session, operation_id, initial.environment_id)
+    if environment is None or operation is None:
+        raise ApiError(404, "operation_not_found", "Operation not found")
+
+    request_hash = canonical_hash({"confirm": confirm})
+    idempotency_key_hash = canonical_hash({"idempotency_key": idempotency_key})
+    execution = dict(operation.execution or {})
+    previous = execution.get("create_reconciliation")
+    if isinstance(previous, dict) and previous.get("idempotency_key_hash") == idempotency_key_hash:
+        if previous.get("request_hash") != request_hash:
+            raise ApiError(
+                409,
+                "idempotency_conflict",
+                "Idempotency-Key was used for another reconciliation request",
+            )
+        return operation
+    native_id = execution.get("flagsmith_experiment_id")
+    if (
+        operation.kind != "create_experiment"
+        or operation.state != "needs_reconciliation"
+        or not _positive_int(native_id)
+    ):
+        raise ApiError(
+            409,
+            "operation_not_reconcilable",
+            "Only a created native experiment awaiting reconciliation can be verified",
+        )
+    if not confirm:
+        raise ApiError(422, "reconciliation_confirmation_required", "Confirm reconciliation")
+    experiment = _experiment(session, environment, UUID(operation.proposal["experiment_id"]))
+    if experiment is None:
+        raise ApiError(409, "operation_not_reconcilable", "Experiment is no longer bound")
+
+    binding = _binding(session, environment)
+    plan = operation.proposal["native_plan"]
+    result: dict[str, Any] | None = None
+    after: dict[str, Any] | None = None
+    read_error: str | None = None
+    try:
+        result = flagsmith.verify_created_experiment(binding, plan, native_id)
+        after = flagsmith.get_state(binding)
+    except Exception:
+        read_error = "Fresh native experiment readback is unavailable"
+    verified = (
+        result is not None
+        and after is not None
+        and result.get("flagsmith_experiment_id") == native_id
+        and _create_result_valid(result, plan["binding"])
+    )
+    if verified:
+        experiment.flagsmith_experiment_id = native_id
+        experiment.flagsmith_metric_id = result["flagsmith_metric_id"]
+        experiment.flagsmith_metric_key = result["metric_key"]
+        experiment.flagsmith_variations = result["variations"]
+        verified = _experiment_readback_matches(operation, experiment, after, "created")
+    recorded_at = datetime.now(UTC)
+    reconciliation = {
+        "idempotency_key_hash": idempotency_key_hash,
+        "request_hash": request_hash,
+        "readback": result,
+        "readback_hash": canonical_hash(result) if result is not None else None,
+        "read_error": read_error,
+        "verified": verified,
+        "mutation_replayed": False,
+        "recorded_at": isoformat(recorded_at),
+    }
+    before_state = operation.state
+    if verified:
+        operation.state = "verified"
+        operation.error = None
+        operation.execution = {
+            **execution,
+            **result,
+            "attempted": True,
+            "verified": True,
+            "create_reconciliation": reconciliation,
+        }
+        if experiment.status == "failed":
+            experiment.status = "draft"
+        environment.observed_state = after
+        environment.observed_at = recorded_at
+        environment.revision += 1
+    else:
+        operation.execution = {**execution, "create_reconciliation": reconciliation}
+    _audit(
+        session,
+        environment,
+        actor,
+        "operation_reconciled" if verified else "operation_reconciliation_required",
+        operation,
+        before={"state": before_state},
+        after={"state": operation.state, "readback": result},
         evidence={
             "proposal_hash": operation.proposal_hash,
             "readback_hash": reconciliation["readback_hash"],

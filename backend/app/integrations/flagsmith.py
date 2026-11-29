@@ -60,6 +60,10 @@ class FlagsmithOperations(Protocol):
         self, binding: EnvironmentBinding, native_plan: dict[str, Any]
     ) -> dict[str, Any]: ...
 
+    def verify_created_experiment(
+        self, binding: EnvironmentBinding, native_plan: dict[str, Any], experiment_id: int
+    ) -> dict[str, Any]: ...
+
     def start_experiment(
         self, binding: EnvironmentBinding, experiment_id: int
     ) -> dict[str, Any]: ...
@@ -103,6 +107,11 @@ class UnavailableFlagsmithOperations:
         self, binding: EnvironmentBinding, native_plan: dict[str, Any]
     ) -> dict[str, Any]:
         raise UnsupportedOperation("Native experiment creation is not configured")
+
+    def verify_created_experiment(
+        self, binding: EnvironmentBinding, native_plan: dict[str, Any], experiment_id: int
+    ) -> dict[str, Any]:
+        raise FlagsmithUnavailable("Native experiment readback is not configured")
 
     def start_experiment(self, binding: EnvironmentBinding, experiment_id: int) -> dict[str, Any]:
         raise UnsupportedOperation("Native experiment start is not configured")

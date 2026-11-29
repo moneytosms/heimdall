@@ -20,6 +20,7 @@ from app.services.operations import (
     operation_detail,
     operation_response,
     propose_operation,
+    reconcile_native_create,
     reconcile_orphan_execution,
     reject_operation,
 )
@@ -240,7 +241,15 @@ def reconcile(
     actor: str = Depends(require_operator),
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ):
-    operation = reconcile_orphan_execution(
+    existing = get_operation(session, operation_id)
+    reconcile = (
+        reconcile_native_create
+        if existing.kind == "create_experiment"
+        and (existing.state == "needs_reconciliation" or existing.state == "verified")
+        and "orphan_reconciliation" not in (existing.execution or {})
+        else reconcile_orphan_execution
+    )
+    operation = reconcile(
         session,
         operation_id,
         body.confirm,

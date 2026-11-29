@@ -639,6 +639,86 @@ def test_allocation_blocks_when_overrides_exist(
     assert all(request[0] != "PATCH" for request in transport.requests)
 
 
+def _scope_with_uncounted_identity_overrides(
+    weight: int, dynamo: Any
+) -> list[tuple[int, Any]]:
+    responses = production_scope(weight)
+    responses[1] = (
+        200,
+        {
+            "count": 1,
+            "next": None,
+            "results": [{**feature_response(), "num_identity_overrides": None}],
+        },
+    )
+    responses.insert(2, (200, {"id": 9, "enable_dynamo_db": dynamo}))
+    return responses
+
+
+def test_allocation_treats_uncounted_core_identity_overrides_as_zero() -> None:
+    responses = _scope_with_uncounted_identity_overrides(0, False)
+    responses += [(200, {})]
+    responses += _scope_with_uncounted_identity_overrides(10, False)
+    adapter, transport = native(responses)
+
+    adapter.set_allocation(binding("production"), UUID(TREATMENT), 10)
+
+    assert any(request[1].endswith("/projects/9/") for request in transport.requests)
+    assert sum(request[0] == "PATCH" for request in transport.requests) == 1
+
+
+@pytest.mark.parametrize("dynamo", [True, None])
+def test_allocation_blocks_uncounted_identity_overrides_outside_core(
+    dynamo: Any,
+) -> None:
+    adapter, transport = native(_scope_with_uncounted_identity_overrides(0, dynamo))
+
+    with pytest.raises(UnsupportedOperation):
+        adapter.set_allocation(binding("production"), UUID(TREATMENT), 10)
+
+    assert all(request[0] != "PATCH" for request in transport.requests)
+
+
+@pytest.mark.parametrize(
+    "audience",
+    [None, {"match": "any", "segment_ids": []}, {"match": "any", "segments": []}],
+)
+def test_create_readback_accepts_untargeted_audience_shapes(audience: Any) -> None:
+    detail = experiment_detail("created")
+    detail["experiment_rollout"]["audience"] = audience
+    adapter, _ = native(
+        [
+            (200, feature_list()),
+            (200, feature_states()),
+            (200, metrics()),
+            (200, empty_experiments()),
+            (200, empty_experiments()),
+            (201, {"id": 41, "status": "created"}),
+            (200, detail),
+        ]
+    )
+
+    assert adapter.create_experiment(binding(), native_plan())["verified"] is True
+
+
+def test_create_readback_rejects_targeted_audience() -> None:
+    detail = experiment_detail("created")
+    detail["experiment_rollout"]["audience"] = {"match": "any", "segments": [5]}
+    adapter, _ = native(
+        [
+            (200, feature_list()),
+            (200, feature_states()),
+            (200, metrics()),
+            (200, empty_experiments()),
+            (200, empty_experiments()),
+            (201, {"id": 41, "status": "created"}),
+            (200, detail),
+        ]
+    )
+
+    assert adapter.create_experiment(binding(), native_plan())["verified"] is False
+
+
 def test_allocation_blocks_workflows_and_active_experiments_before_patch() -> None:
     workflow_responses = production_scope(10)
     workflow_responses[0] = (
