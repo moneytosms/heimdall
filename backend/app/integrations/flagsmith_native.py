@@ -1397,7 +1397,7 @@ class FlagsmithNative:
     @staticmethod
     def _option_value(option: dict[str, Any]) -> Any:
         value_type = option.get("type")
-        if value_type == "string":
+        if value_type in {"string", "unicode"}:
             return option.get("string_value")
         if value_type == "integer":
             return option.get("integer_value")
