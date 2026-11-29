@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from urllib.parse import urlsplit
 
-from backend.app.services.inspector import (
+from ..services.inspector import (
     _TOOL_SCHEMAS,
     MAX_OUTPUT_TOKENS_PER_TURN,
     MAX_TIMEOUT_SECONDS,
