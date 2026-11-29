@@ -18,7 +18,7 @@ help:
 	  'make test-api|test-sdk|test-web|test-skill' \
 	  'make test-e2e          Run on opted-in disposable stack only' \
 	  'make lint|format|typecheck' \
-	  'make benchmark MODE=offline LIMIT=5 EXPERIMENT_ID=<id>' \
+	  'make benchmark MODE=offline LIMIT=5 EXPERIMENT_ID=<id> IDEMPOTENCY_KEY=<optional-stable-key>' \
 	  'make benchmark-skill EVIDENCE=<path>' \
 	  'make demo              Check demo prerequisites and print demo flow' \
 	  'make scaffold-check    Validate scaffold contracts'
@@ -85,7 +85,7 @@ typecheck:
 	@bash scripts/typecheck.sh
 
 benchmark:
-	@MODE='$(MODE)' LIMIT='$(LIMIT)' EXPERIMENT_ID='$(EXPERIMENT_ID)' CONCURRENCY='$(CONCURRENCY)' \
+	@MODE='$(MODE)' LIMIT='$(LIMIT)' EXPERIMENT_ID='$(EXPERIMENT_ID)' IDEMPOTENCY_KEY='$(IDEMPOTENCY_KEY)' CONCURRENCY='$(CONCURRENCY)' \
 	 MAX_TOTAL_TOKENS='$(MAX_TOTAL_TOKENS)' MAX_PROVIDER_CALLS='$(MAX_PROVIDER_CALLS)' \
 	 MAX_COST_USD='$(MAX_COST_USD)' LIVE_APPROVED='$(LIVE_APPROVED)' SEED='$(SEED)' \
 	 MAX_WAIT_SECONDS='$(MAX_WAIT_SECONDS)' bash scripts/benchmark.sh
