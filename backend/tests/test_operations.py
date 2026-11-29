@@ -9,8 +9,9 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
+import app.services.operations as operations_service
 from app.api.operations import router as operations_router
-from app.models import AuditEvent, Dataset, Experiment
+from app.models import AuditEvent, Dataset, Experiment, Operation
 
 
 class FakeFlagsmith:
@@ -22,12 +23,17 @@ class FakeFlagsmith:
         self.fail_after_rollout = False
         self.mismatch_readback = False
         self.experiment_id = 0
+        self.read_calls = 0
+        self.before_write = None
 
     def get_state(self, _binding):
+        self.read_calls += 1
         return copy.deepcopy(self.state)
 
     def set_allocation(self, _binding, release_id, percentage):
         self.writes.append("rollout")
+        if self.before_write is not None:
+            self.before_write()
         candidate = str(release_id)
         self.state["allocations"] = {
             self.control_id: 100 - percentage,
@@ -488,3 +494,216 @@ def test_policy_write_is_revisioned_and_idempotent(governance_client, operator_h
         json={"rules": {**rules, "max_initial_rollout_percent": 6}},
     )
     assert mismatch.status_code == 409
+
+
+def test_policy_update_is_rejected_while_durable_execution_is_in_progress(
+    governance_client, operator_headers
+):
+    client = governance_client
+    _, releases, environment = _create_environment(client, operator_headers)
+    fake = _fake_for(environment, releases)
+    client.app.state.flagsmith = fake
+    proposal = _propose_rollout(client, operator_headers, environment, releases[1]).json()
+    policy_url = f"/api/v1/environments/{environment['id']}/policy"
+    update_result = {}
+
+    def try_update_policy():
+        policy = client.get(policy_url, headers=operator_headers).json()
+        rules = dict(policy["rules"])
+        rules["max_initial_rollout_percent"] = 5
+        update_result["response"] = client.put(
+            policy_url,
+            headers={**operator_headers, "Idempotency-Key": "policy-during-execution"},
+            json={"rules": rules},
+        )
+
+    fake.before_write = try_update_policy
+    approved = client.post(
+        f"/api/v1/operations/{proposal['operation_id']}/approve",
+        headers={**operator_headers, "Idempotency-Key": "policy-race-approval"},
+        json={"proposal_hash": proposal["proposal_hash"], "confirm": True},
+    )
+
+    assert approved.status_code == 200, approved.json()
+    assert approved.json()["state"] == "verified"
+    assert update_result["response"].status_code == 409
+    assert update_result["response"].json()["error"]["code"] == "operation_in_progress"
+
+
+def test_orphan_execution_readback_is_idempotent_and_never_replays_mutation(
+    governance_client, operator_headers
+):
+    client = governance_client
+    _, releases, environment = _create_environment(client, operator_headers)
+    fake = _fake_for(environment, releases)
+    client.app.state.flagsmith = fake
+    proposal = _propose_rollout(client, operator_headers, environment, releases[1]).json()
+    with client.app.state.session_factory.begin() as session:
+        operation = session.get(Operation, UUID(proposal["operation_id"]))
+        operation.state = "executing"  # Simulate a process lost after durable intent.
+        operation.approved_by = "operator"
+
+    before_reads = fake.read_calls
+    headers = {**operator_headers, "Idempotency-Key": "orphan-reconcile-1"}
+    body = {"confirm": True}
+    reconciled = client.post(
+        f"/api/v1/operations/{proposal['operation_id']}/reconcile",
+        headers=headers,
+        json=body,
+    )
+    assert reconciled.status_code == 200, reconciled.json()
+    assert reconciled.json()["state"] == "needs_reconciliation"
+    evidence = reconciled.json()["execution"]["orphan_reconciliation"]
+    assert evidence["fresh_readback"] == fake.state
+    assert evidence["mutation_replayed"] is False
+    assert fake.read_calls == before_reads + 1
+    assert fake.writes == []
+
+    replay = client.post(
+        f"/api/v1/operations/{proposal['operation_id']}/reconcile",
+        headers=headers,
+        json=body,
+    )
+    assert replay.status_code == 200
+    assert replay.json() == reconciled.json()
+    assert fake.read_calls == before_reads + 1
+    assert fake.writes == []
+
+    blocked = client.post(
+        f"/api/v1/environments/{environment['id']}/operations",
+        headers={**operator_headers, "Idempotency-Key": "blocked-after-orphan"},
+        json={
+            "kind": "rollout",
+            "candidate_release_id": releases[1],
+            "percentage": 10,
+            "reason": "Must wait for a separately approved rollback",
+        },
+    )
+    assert blocked.status_code == 409
+    assert blocked.json()["error"]["code"] == "operation_reconciliation_required"
+
+
+def test_reconciliation_winning_intent_gap_causes_executor_to_skip(
+    governance_client, operator_headers, monkeypatch
+):
+    client = governance_client
+    _, releases, environment = _create_environment(client, operator_headers)
+    fake = _fake_for(environment, releases)
+    client.app.state.flagsmith = fake
+    proposal = _propose_rollout(client, operator_headers, environment, releases[1]).json()
+    original_lock = operations_service._lock_execution_scope
+    reconciliation_won = False
+
+    def reconcile_before_executor_lock(session, operation_id, environment_id):
+        nonlocal reconciliation_won
+        if not reconciliation_won:
+            reconciliation_won = True
+            with client.app.state.session_factory.begin() as reconciliation_session:
+                operations_service.reconcile_orphan_execution(
+                    reconciliation_session,
+                    operation_id,
+                    True,
+                    "gap-reconciliation",
+                    "operator",
+                    fake,
+                )
+        return original_lock(session, operation_id, environment_id)
+
+    monkeypatch.setattr(operations_service, "_lock_execution_scope", reconcile_before_executor_lock)
+    response = client.post(
+        f"/api/v1/operations/{proposal['operation_id']}/approve",
+        headers={**operator_headers, "Idempotency-Key": "gap-approval"},
+        json={"proposal_hash": proposal["proposal_hash"], "confirm": True},
+    )
+
+    assert response.status_code == 200, response.json()
+    assert response.json()["state"] == "needs_reconciliation"
+    assert reconciliation_won is True
+    assert fake.writes == []
+
+
+def test_partial_rollout_requires_separate_approved_snapshot_rollback(
+    governance_client, operator_headers
+):
+    client = governance_client
+    _, releases, environment = _create_environment(client, operator_headers)
+    fake = _fake_for(environment, releases)
+    client.app.state.flagsmith = fake
+    policy_url = f"/api/v1/environments/{environment['id']}/policy"
+    policy = client.get(policy_url, headers=operator_headers).json()
+    rules = dict(policy["rules"])
+    rules["require_evaluation_for_promotion"] = False
+    policy_update = client.put(
+        policy_url,
+        headers={**operator_headers, "Idempotency-Key": "allow-staging-exploration"},
+        json={"rules": rules},
+    )
+    assert policy_update.status_code == 200, policy_update.json()
+
+    first_proposal = _propose_rollout(
+        client, operator_headers, environment, releases[1], key="first-rollout-proposal"
+    ).json()
+    first = client.post(
+        f"/api/v1/operations/{first_proposal['operation_id']}/approve",
+        headers={**operator_headers, "Idempotency-Key": "first-rollout-approval"},
+        json={"proposal_hash": first_proposal["proposal_hash"], "confirm": True},
+    ).json()
+    assert first["state"] == "verified"
+
+    fake.fail_after_rollout = True
+    partial_proposal = client.post(
+        f"/api/v1/environments/{environment['id']}/operations",
+        headers={**operator_headers, "Idempotency-Key": "partial-rollout-proposal"},
+        json={
+            "kind": "rollout",
+            "candidate_release_id": releases[1],
+            "percentage": 20,
+            "reason": "Increase staging allocation after inspection",
+        },
+    ).json()
+    partial = client.post(
+        f"/api/v1/operations/{partial_proposal['operation_id']}/approve",
+        headers={**operator_headers, "Idempotency-Key": "partial-rollout-approval"},
+        json={"proposal_hash": partial_proposal["proposal_hash"], "confirm": True},
+    ).json()
+    assert partial["state"] == "needs_reconciliation"
+    fake.fail_after_rollout = False
+
+    blocked = client.post(
+        f"/api/v1/environments/{environment['id']}/operations",
+        headers={**operator_headers, "Idempotency-Key": "blocked-rollout-after-partial"},
+        json={
+            "kind": "rollout",
+            "candidate_release_id": releases[1],
+            "percentage": 15,
+            "reason": "Cannot proceed while prior execution is uncertain",
+        },
+    )
+    assert blocked.status_code == 409
+    assert blocked.json()["error"]["code"] == "operation_reconciliation_required"
+
+    rollback = client.post(
+        f"/api/v1/environments/{environment['id']}/operations",
+        headers={**operator_headers, "Idempotency-Key": "separate-rollback-proposal"},
+        json={
+            "kind": "rollback",
+            "snapshot_operation_id": first_proposal["operation_id"],
+            "reason": "Restore the last verified snapshot",
+        },
+    )
+    assert rollback.status_code == 201, rollback.json()
+    assert rollback.json()["state"] == "proposed"
+    restored = client.post(
+        f"/api/v1/operations/{rollback.json()['operation_id']}/approve",
+        headers={**operator_headers, "Idempotency-Key": "separate-rollback-approval"},
+        json={"proposal_hash": rollback.json()["proposal_hash"], "confirm": True},
+    )
+    assert restored.status_code == 200, restored.json()
+    assert restored.json()["state"] == "verified"
+    assert fake.writes == ["rollout", "rollout", "rollback"]
+
+    partial_detail = client.get(
+        f"/api/v1/operations/{partial_proposal['operation_id']}", headers=operator_headers
+    ).json()
+    assert partial_detail["state"] == "failed"
+    assert partial_detail["execution"]["reconciled_by"] == rollback.json()["operation_id"]

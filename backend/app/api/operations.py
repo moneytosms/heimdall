@@ -20,6 +20,7 @@ from app.services.operations import (
     operation_detail,
     operation_response,
     propose_operation,
+    reconcile_orphan_execution,
     reject_operation,
 )
 from app.services.policies import (
@@ -80,6 +81,10 @@ OperationProposal = Annotated[
 
 class ApprovalRequest(StrictModel):
     proposal_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
+    confirm: Literal[True]
+
+
+class ReconcileRequest(StrictModel):
     confirm: Literal[True]
 
 
@@ -218,6 +223,26 @@ def approve(
         session,
         operation_id,
         body.proposal_hash,
+        body.confirm,
+        _idempotency_key(idempotency_key),
+        actor,
+        request.app.state.flagsmith,
+    )
+    return operation_detail(operation)
+
+
+@router.post("/operations/{operation_id}/reconcile")
+def reconcile(
+    operation_id: UUID,
+    body: ReconcileRequest,
+    request: Request,
+    session: Session = Depends(get_session),
+    actor: str = Depends(require_operator),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+):
+    operation = reconcile_orphan_execution(
+        session,
+        operation_id,
         body.confirm,
         _idempotency_key(idempotency_key),
         actor,

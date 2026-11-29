@@ -48,6 +48,18 @@ def update_policy(
     if environment is None:
         raise ApiError(404, "environment_not_found", "Environment not found")
 
+    executing = session.scalar(
+        select(Operation.id)
+        .where(Operation.environment_id == environment_id, Operation.state == "executing")
+        .limit(1)
+    )
+    if executing is not None:
+        raise ApiError(
+            409,
+            "operation_in_progress",
+            "Policy cannot change while an operation is executing",
+        )
+
     normalized = rules.model_dump(mode="json")
     request_hash = canonical_hash({"rules": normalized})
     prior = session.scalar(

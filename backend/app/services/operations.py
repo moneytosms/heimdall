@@ -29,6 +29,35 @@ from app.services.policies import (
     rollout_checks,
 )
 
+_POLICY_RULE_NAMES = {
+    "release_binding",
+    "allowed_model_profile",
+    "allowed_tools",
+    "max_total_tokens_per_run",
+    "no_active_experiment",
+    "observed_allocations",
+    "max_initial_rollout",
+    "max_rollout_step",
+    "promotion_evidence",
+    "min_evaluated_runs_per_arm",
+    "min_candidate_success_rate",
+    "max_success_drop_pp",
+    "rollback_target",
+    "require_rollback_target",
+    "experiment_binding",
+    "verified_creation",
+    "control_release_binding",
+    "control_allowed_model_profile",
+    "control_allowed_tools",
+    "control_max_total_tokens_per_run",
+    "treatment_release_binding",
+    "treatment_allowed_model_profile",
+    "treatment_allowed_tools",
+    "treatment_max_total_tokens_per_run",
+    "native_plan",
+    "pause_preserves_allocation",
+}
+
 
 def operation_response(operation: Operation) -> dict[str, Any]:
     return {
@@ -104,6 +133,10 @@ def _proposal_hash(
             "checks": checks,
         }
     )
+
+
+def _policy_check_signature(checks: list[dict[str, Any]]) -> str:
+    return canonical_hash([item for item in checks if item.get("rule") in _POLICY_RULE_NAMES])
 
 
 def _audit(
@@ -318,6 +351,24 @@ def _read_state(
     if not isinstance(value, dict):
         return None, "Flagsmith state response is invalid"
     return value, None
+
+
+def _lock_execution_scope(
+    session: Session, operation_id: UUID, environment_id: UUID
+) -> tuple[Environment | None, Operation | None]:
+    environment = session.scalar(
+        select(Environment)
+        .where(Environment.id == environment_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    operation = session.scalar(
+        select(Operation)
+        .where(Operation.id == operation_id, Operation.environment_id == environment_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    return environment, operation
 
 
 def _operation_checks(
@@ -576,6 +627,7 @@ def _expire_operation(
     actor: str,
     checks: list[dict[str, Any]],
     message: str,
+    before_state: str = "proposed",
 ) -> None:
     operation.state = "expired"
     operation.checks = checks
@@ -586,7 +638,7 @@ def _expire_operation(
         actor,
         "operation_expired",
         operation,
-        before={"state": "proposed"},
+        before={"state": before_state},
         after={"state": "expired"},
         evidence={"checks": checks},
     )
@@ -896,39 +948,7 @@ def approve_operation(
             _check("upstream_snapshot", True, "Flagsmith state matches the proposal snapshot")
         )
 
-    policy_rule_names = {
-        "release_binding",
-        "allowed_model_profile",
-        "allowed_tools",
-        "max_total_tokens_per_run",
-        "no_active_experiment",
-        "observed_allocations",
-        "max_initial_rollout",
-        "max_rollout_step",
-        "promotion_evidence",
-        "min_evaluated_runs_per_arm",
-        "min_candidate_success_rate",
-        "max_success_drop_pp",
-        "rollback_target",
-        "require_rollback_target",
-        "experiment_binding",
-        "verified_creation",
-        "control_release_binding",
-        "control_allowed_model_profile",
-        "control_allowed_tools",
-        "control_max_total_tokens_per_run",
-        "treatment_release_binding",
-        "treatment_allowed_model_profile",
-        "treatment_allowed_tools",
-        "treatment_max_total_tokens_per_run",
-        "native_plan",
-        "pause_preserves_allocation",
-    }
-    proposed_policy_checks = [
-        item for item in operation.checks if item.get("rule") in policy_rule_names
-    ]
-    fresh_policy_checks = [item for item in checks if item.get("rule") in policy_rule_names]
-    if canonical_hash(proposed_policy_checks) != canonical_hash(fresh_policy_checks):
+    if _policy_check_signature(operation.checks) != _policy_check_signature(checks):
         checks.append(_check("policy_evidence", False, "Policy evidence changed after proposal"))
     else:
         checks.append(_check("policy_evidence", True, "Policy evidence matches the proposal"))
@@ -937,7 +957,7 @@ def approve_operation(
         environment.revision != operation.expected_revision
         or policy_revision != operation.policy_revision
         or canonical_hash(state) != canonical_hash(operation.snapshot)
-        or canonical_hash(proposed_policy_checks) != canonical_hash(fresh_policy_checks)
+        or _policy_check_signature(operation.checks) != _policy_check_signature(checks)
     )
     if stale:
         _expire_operation(
@@ -991,11 +1011,89 @@ def approve_operation(
     )
     session.commit()
 
-    environment = session.scalar(
-        select(Environment).where(Environment.id == environment.id).with_for_update()
-    )
+    environment, operation = _lock_execution_scope(session, operation.id, operation.environment_id)
     if environment is None:
         raise ApiError(404, "environment_not_found", "Environment not found")
+    if operation is None:
+        raise ApiError(404, "operation_not_found", "Operation not found")
+    if operation.state != "executing":
+        session.rollback()
+        return get_operation(session, operation_id)
+
+    post_policy_revision, post_rules = policy_snapshot(session, environment)
+    post_binding = _binding(session, environment)
+    post_state, post_read_error = _read_state(flagsmith, post_binding)
+    if post_state is None:
+        post_checks = [
+            _check(
+                "pre_execution_readback",
+                False,
+                post_read_error or "Fresh Flagsmith state is unavailable",
+            )
+        ]
+    else:
+        post_checks = _fresh_checks(
+            session,
+            environment,
+            operation,
+            post_state,
+            post_policy_revision,
+            post_rules,
+        )
+        post_checks.extend(
+            [
+                _check(
+                    "environment_revision",
+                    environment.revision == operation.expected_revision,
+                    "Environment revision is unchanged"
+                    if environment.revision == operation.expected_revision
+                    else "Environment revision changed before execution",
+                ),
+                _check(
+                    "upstream_snapshot",
+                    canonical_hash(post_state) == canonical_hash(operation.snapshot),
+                    "Flagsmith state matches the approved snapshot"
+                    if canonical_hash(post_state) == canonical_hash(operation.snapshot)
+                    else "Flagsmith state changed before execution",
+                ),
+                _check(
+                    "policy_evidence",
+                    _policy_check_signature(operation.checks)
+                    == _policy_check_signature(post_checks),
+                    "Policy evidence matches the approved proposal"
+                    if _policy_check_signature(operation.checks)
+                    == _policy_check_signature(post_checks)
+                    else "Policy evidence changed before execution",
+                ),
+            ]
+        )
+
+    pre_execution_stale = (
+        post_state is None
+        or environment.revision != operation.expected_revision
+        or post_policy_revision != operation.policy_revision
+        or canonical_hash(post_state) != canonical_hash(operation.snapshot)
+        or _policy_check_signature(operation.checks) != _policy_check_signature(post_checks)
+        or not all(check["passed"] for check in post_checks)
+    )
+    if pre_execution_stale:
+        operation.execution = {
+            **(operation.execution or {}),
+            "attempted": False,
+            "verified": False,
+            "pre_execution_readback": post_state,
+            "pre_execution_error": post_read_error,
+        }
+        _expire_operation(
+            session,
+            environment,
+            operation,
+            actor,
+            post_checks,
+            "Approval became stale before upstream execution",
+            before_state="executing",
+        )
+        return operation
 
     before_stable = str(environment.stable_release_id) if environment.stable_release_id else None
     execution, after, error, mutation_attempted = _execute(
@@ -1085,6 +1183,102 @@ def approve_operation(
         before=operation.snapshot,
         after=after,
         evidence={"proposal_hash": operation.proposal_hash, "execution": operation.execution},
+    )
+    session.commit()
+    return operation
+
+
+def reconcile_orphan_execution(
+    session: Session,
+    operation_id: UUID,
+    confirm: bool,
+    idempotency_key: str,
+    actor: str,
+    flagsmith: FlagsmithOperations,
+) -> Operation:
+    initial = get_operation(session, operation_id)
+    environment, operation = _lock_execution_scope(session, operation_id, initial.environment_id)
+    if environment is None or operation is None:
+        raise ApiError(404, "operation_not_found", "Operation not found")
+
+    request_hash = canonical_hash({"confirm": confirm})
+    idempotency_key_hash = canonical_hash({"idempotency_key": idempotency_key})
+    execution = dict(operation.execution or {})
+    previous = execution.get("orphan_reconciliation")
+    if isinstance(previous, dict):
+        if previous.get("idempotency_key_hash") == idempotency_key_hash:
+            if previous.get("request_hash") != request_hash:
+                raise ApiError(
+                    409,
+                    "idempotency_conflict",
+                    "Idempotency-Key was used for another reconciliation request",
+                )
+            return operation
+        raise ApiError(
+            409,
+            "operation_already_reconciled",
+            "An orphan execution reconciliation is already recorded",
+        )
+    if operation.state != "executing":
+        raise ApiError(
+            409,
+            "operation_not_reconcilable",
+            "Only an interrupted executing operation can be reconciled",
+        )
+    if not confirm:
+        raise ApiError(422, "reconciliation_confirmation_required", "Confirm reconciliation")
+
+    binding = _binding(session, environment)
+    readback, read_error = _read_state(flagsmith, binding)
+    observed_at = datetime.now(UTC)
+    reconciliation = {
+        "idempotency_key_hash": idempotency_key_hash,
+        "request_hash": request_hash,
+        "fresh_readback": readback,
+        "readback_hash": canonical_hash(readback) if readback is not None else None,
+        "read_error": read_error,
+        "mutation_replayed": False,
+        "recorded_at": isoformat(observed_at),
+    }
+    operation.state = "needs_reconciliation"
+    operation.error = (
+        "Executing operation was interrupted; verify with a separate approved rollback"
+    )
+    operation.checks = [
+        *(operation.checks or []),
+        _check(
+            "orphan_execution",
+            False,
+            "Execution outcome is unknown; no mutation was retried",
+        ),
+        _check(
+            "fresh_readback",
+            readback is not None,
+            "Fresh Flagsmith state was captured"
+            if readback is not None
+            else read_error or "Fresh Flagsmith state is unavailable",
+        ),
+    ]
+    operation.execution = {**execution, "orphan_reconciliation": reconciliation}
+    if readback is not None:
+        if canonical_hash(readback) != canonical_hash(environment.observed_state):
+            environment.revision += 1
+        environment.observed_state = readback
+        environment.observed_at = observed_at
+    _audit(
+        session,
+        environment,
+        actor,
+        "operation_reconciliation_required",
+        operation,
+        before={"state": "executing", "snapshot": operation.snapshot},
+        after={"state": "needs_reconciliation", "readback": readback},
+        evidence={
+            "proposal_hash": operation.proposal_hash,
+            "readback_hash": reconciliation["readback_hash"],
+            "read_error": read_error,
+            "mutation_replayed": False,
+        },
     )
     session.commit()
     return operation
