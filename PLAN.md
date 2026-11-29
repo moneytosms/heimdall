@@ -195,3 +195,36 @@ Freeze scope at 1 PM. Skip any block that is not working by then.
 ### Rules for the pitch
 - Alerts and traffic are mock or simulated, and the pitch says so.
 - No accuracy or impact numbers that were not measured in a logged run.
+
+## 16. A2 findings: how Flagsmith Experimentation works (verified from docs, Nov 29)
+Sources read: https://docs.flagsmith.com/experimentation and its pages run-an-experiment, create-metrics, create-an-experiment, statistics, set-up-with-a-coding-agent, example-paypal-button.
+Not readable: github.com/Flagsmith/experimentation-demo-app returned 404.
+
+### Event path
+App -> Flagsmith SDK -> Flagsmith event ingestion -> the environment's connected warehouse -> metric computed -> Bayesian results on the experiment page. No Amplitude or Mixpanel needed.
+
+### Python SDK calls (flagsmith >= 6.3.0, we have 6.7.0)
+- Init: `Flagsmith(environment_key=..., enable_events=True)`
+- Exposure, where the user actually sees the variant: `fs.get_experiment_flag("alert_order", identifier=vid)`
+- Deferred exposure: `fs.get_identity_flags(vid).get_flag("alert_order")`, then `fs.track_exposure_event("alert_order", identifier=vid, value=flag.variant)` at display time
+- Conversion: `fs.track_event("alert_click", identifier=vid)` (name is case-sensitive and must match the metric exactly, unmatched events are silently dropped)
+- Events are batched every 10 s. Short scripts must flush or use `EventProcessorConfig(max_buffer_items=1)`, or buffered events are lost at exit.
+- Flag and events must use the same identity string. Each identity counts once, in the first variant it saw.
+
+### Dashboard setup, in order
+1. Connect a warehouse for the Development environment (managed Flagsmith warehouse on Cloud). Events are rejected without one.
+2. Variations need a key. Keyless variations record no exposures. Check that `ranked` has a key.
+3. Metrics: Create Metric, name `alert_click`, aggregation Occurrence, direction up, event `alert_click`.
+4. Experiments: Create Experiment. Setup (name, hypothesis, flag), Rollout (100% rollout, 50/50 split), Measurement (primary metric `alert_click`, increase), Review & Launch. It starts immediately and locks the flag.
+
+### Statistics
+- Bayesian. Per variant vs control: lift, 95% credible interval, chance to beat control.
+- Winning above 95% chance, losing below 5%, otherwise inconclusive.
+- Shows "collecting data" until each arm has at least 50 identities and 5 conversions. Simulator must exceed this.
+- Results recomputed periodically. API refresh: `POST api/v1/environments/<env>/experiments/<id>/results/refresh/` (once per 5 min), read with `GET .../experiments/<id>/results/`.
+- Event timestamps older than 10 days or over 24 h in the future are rejected.
+
+### Impact on other tracks
+- T2 and T4: the docs' agent path uses Flagsmith CLI v2 (`flagsmith feature create`, `flagsmith feature variant add --key`, `flagsmith api <path>`). The MCP server cannot start experiments, so use the CLI.
+- T3: self-hosted Experimentation needs your own ClickHouse or Databricks warehouse. Heavier than expected, reassess at the 1 PM freeze.
+- Not verified: free-tier limits for Experimentation (beta), REST path for raw event ingestion (only SDKs documented).
