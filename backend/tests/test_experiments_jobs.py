@@ -6,7 +6,7 @@ from uuid import UUID
 from sqlalchemy import select
 
 from app.auth import hash_runtime_secret
-from app.models import DatasetTask, Job, Release, RuntimeToken
+from app.models import DatasetTask, Job, Release, Run, RuntimeToken
 from app.services.common import canonical_hash
 from app.services.jobs import claim_next_job, persist_worker_run
 
@@ -214,7 +214,7 @@ def test_job_requires_live_opt_in_and_persists_worker_run_once(client, operator_
             "source": "offline",
             "arm": "control",
             "pair_id": "case-001",
-            "release_id": control["id"],
+            "release_id": UUID(control["id"]),
         },
         "status": "completed",
         "success": True,
@@ -230,6 +230,9 @@ def test_job_requires_live_opt_in_and_persists_worker_run_once(client, operator_
         "trace_events": [],
     }
     run_id = persist_worker_run(factory, run_payload)
+    with factory() as session:
+        assert session.get(Run, run_id).assignment["release_id"] == control["id"]
+    run_payload["assignment"]["release_id"] = control["id"]
     assert persist_worker_run(factory, run_payload) == run_id
     status = client.get(f"/api/v1/jobs/{job_id}", headers=operator_headers)
     assert status.json()["progress"] == {"completed": 1, "attempted": 1, "total": 2}

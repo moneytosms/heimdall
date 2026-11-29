@@ -424,7 +424,7 @@ def persist_worker_run(factory: sessionmaker[Session], payload: dict[str, Any]) 
             release_id=value.release_id,
             release_hash=value.release_hash,
             mode=value.mode,
-            assignment=value.assignment,
+            assignment=normalized["assignment"],
             status=value.status,
             success=value.success,
             input_tokens=value.tokens_in,
