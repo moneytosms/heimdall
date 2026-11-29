@@ -13,6 +13,7 @@ compose exec -T \
   -e "MODE=${MODE:-}" \
   -e "LIMIT=${LIMIT:-}" \
   -e "EXPERIMENT_ID=${EXPERIMENT_ID:-}" \
+  -e "IDEMPOTENCY_KEY=${IDEMPOTENCY_KEY:-}" \
   -e "CONCURRENCY=${CONCURRENCY:-}" \
   -e "MAX_TOTAL_TOKENS=${MAX_TOTAL_TOKENS:-}" \
   -e "MAX_PROVIDER_CALLS=${MAX_PROVIDER_CALLS:-}" \

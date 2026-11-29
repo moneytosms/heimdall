@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Submit and poll an explicitly budgeted Heimdall benchmark job."""
+"""Submit and poll one explicitly budgeted Heimdall benchmark request."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.request
 from decimal import Decimal, InvalidOperation
+from uuid import uuid4
 
 
 ACTIVE = {"queued", "running"}
@@ -33,11 +34,19 @@ def integer(name: str, minimum: int = 1, maximum: int | None = None) -> int:
     return value
 
 
-def request_json(url: str, token: str, method: str = "GET", body: dict | None = None) -> dict:
+def request_json(
+    url: str,
+    token: str,
+    method: str = "GET",
+    body: dict | None = None,
+    idempotency_key: str | None = None,
+) -> dict:
     data = None if body is None else json.dumps(body).encode()
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
     if data is not None:
         headers["Content-Type"] = "application/json"
+    if idempotency_key is not None:
+        headers["Idempotency-Key"] = idempotency_key
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
@@ -66,7 +75,7 @@ def progress_line(job: dict) -> tuple[str, int, int]:
 def cancel_job(base_url: str, experiment_id: str, job_id: str, token: str) -> None:
     url = f"{base_url}/api/v1/jobs/{job_id}/cancel"
     try:
-        request_json(url, token, "POST", {})
+        request_json(url, token, "POST", {}, idempotency_key=str(uuid4()))
     except SystemExit:
         print("Cancellation request failed; check the job state in Heimdall.", file=sys.stderr)
         return
@@ -125,7 +134,13 @@ def main() -> None:
         "seed": seed,
     }
     post_url = f"{base_url}/api/v1/experiments/{experiment_id}/jobs"
-    job = request_json(post_url, token, "POST", request_body)
+    idempotency_key = os.environ.get("IDEMPOTENCY_KEY", "").strip() or str(uuid4())
+    if not idempotency_key or len(idempotency_key) > 200:
+        fail("IDEMPOTENCY_KEY must contain 1..200 characters")
+    print(f"Benchmark enqueue Idempotency-Key: {idempotency_key}", file=sys.stderr)
+    job = request_json(
+        post_url, token, "POST", request_body, idempotency_key=idempotency_key
+    )
     job_id = job.get("id")
     if not isinstance(job_id, str) or not job_id:
         fail("benchmark API did not return a job ID")
