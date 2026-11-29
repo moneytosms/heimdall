@@ -85,7 +85,7 @@ def feature_response() -> dict[str, Any]:
             {
                 "id": 21,
                 "key": "treatment-v1",
-                "type": "string",
+                "type": "unicode",
                 "string_value": TREATMENT,
             }
         ],
