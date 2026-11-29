@@ -30,4 +30,6 @@ A severity-ranked alert list makes analysts open an alert more often than a time
 
 Run instructions will be added as the app is built.
 
+Task list for the team: [TASKS.md](TASKS.md).
+
 Full plan for all tracks, timeline, demo script and submission checklist: [PLAN.md](PLAN.md).
