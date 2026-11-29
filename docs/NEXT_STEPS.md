@@ -2,6 +2,14 @@
 
 Last updated: 2026-11-29. This is a dated status snapshot, not proof of completion. See the [Flagsmith ledger](flagsmith-contract.md), [decisions](DECISIONS.md), [learnings](LEARNINGS.md) and [worker briefs](briefs/README.md).
 
+## Handoff snapshot (2026-11-29)
+
+- `origin/main` contains the full integrated tree plus the final Codex status, agent guides and research notes. The local branches still reported as unmerged (`feat/infra`, `docs/operator-guide`, `fix/native-experiment-create-disabled`, `docs/wire-contract`, `feat/api`) are patch-equivalent to commits already applied on `main`; merging their old tips would delete current files. Do not merge them.
+- The legacy root checkout at `/home/sms/Projects/heimdall` is still on the old `main` with local edits. `origin/main` and the `.worktrees/publish-main` checkout are authoritative; start new work from a fresh clone or that checkout.
+- The live sandbox (`heimdall-live`, web 3310, API 8310, Flagsmith 8311/8312) exists only on the current machine. A fresh clone has no flag, metric, experiment or operation state, so it must re-onboard Flagsmith and re-create the staging experiment before any Start.
+- Verified code gap at this tip: `_verify_experiment_readback` in `backend/app/integrations/flagsmith_native.py` accepts `metrics[].metric` only as an object, while the live API returns the metric id as an integer. That is why the created staging experiment reads back as `needs_reconciliation`. Fix the parser and reconcile with GET-only readback before any retry or Start.
+- `docs/submission.md`, `README.md` and the tracked docs still describe an earlier state and still name the hackathon. Treat them as stale until the submission pass updates them.
+
 ## Verified progress
 
 - W1 verified an isolated Flagsmith-only scratch stack: migration exited 0, Flagsmith `2.295.2` returned HTTP 200 with experimentation enabled, then the stack was stopped without deleting its volume. This did not include the Heimdall app.
