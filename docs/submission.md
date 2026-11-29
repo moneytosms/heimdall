@@ -1,6 +1,6 @@
 # Submission readiness and demo guide
 
-**Evidence snapshot: 2026-11-28.** This is a checklist, not a completion claim. W1's Flagsmith-only scratch stack was verified; I0's first integrated Compose attempt stopped before containers started because Compose 5.6.1 treated an absent optional Flagsmith env file as required. W1 committed a process-config fix at `1190be4`; static checks and config rendering pass, but no full Heimdall stack was started. I0's stack rerun is pending. Track statuses below distinguish owner-reported implementation checks, recorded sandbox observations and product acceptance evidence. See the [Flagsmith verification ledger](flagsmith-contract.md) for source notes and the [SPEC acceptance criteria](../SPEC.md#151-mandatory-end-to-end-acceptance).
+**Evidence snapshot: 2026-11-29.** This is a checklist, not a completion claim. W1's Flagsmith-only scratch stack was verified. I0 verified a core-stack Compose subset at `feb2a61`: both migrations exited 0, both DBs were healthy, Flagsmith was healthy with experimentation enabled, and API/web readiness checks returned HTTP 200. The Heimdall worker, full `make up`, and `make smoke` were not run; `make down` was not run and volumes remain. The first attempt failed before containers due to an absent optional Flagsmith env file; W1 fixed that in `1190be4`. Track statuses below distinguish owner-reported implementation checks, recorded sandbox observations and product acceptance evidence. See the [Flagsmith verification ledger](flagsmith-contract.md) for source notes and the [SPEC acceptance criteria](../SPEC.md#151-mandatory-end-to-end-acceptance).
 
 ## Official submission requirements
 
@@ -12,14 +12,14 @@ The [official rules](https://www.wemakedevs.org/hackathons/flagsmith/rules) requ
 |---|---|---|---|
 | 01. Test Something Real | Running staging experiment, real SDK exposures and conversions for the same synthetic identities, real LLM task results, native result readback and limitations | The ledger records a staging experiment and 40 identity assignments (21 candidate, 19 control). It also records 39 synthetic conversions, zero persisted exposures, empty native results and no measured LLM task outcomes. | **Not demonstrated** |
 | 02. AI Agents and Feature Flags | Actual Flagsmith state, exact proposal and hash, fresh policy check, human approval, operation audit and upstream readback | Inspector foundations and fake-transport checks are owner-reported through `0a1b1e6` (29 focused tests and Ruff checks passed). No live provider request, approved upstream mutation, audit/readback flow or rollback is evidenced. The staging setup was not an Inspector workflow. | **Not demonstrated** |
-| 03. Build on Open Source Flagsmith | Reproducible product Compose setup, working SDK runtime assignment and verified exposure/conversion delivery | W1 verified a Flagsmith-only scratch stack: migrations succeeded, Flagsmith `2.295.2` reported experimentation enabled, and the stack stopped with its volume preserved. The day-zero ledger also records warehouse setup. I0's integrated stack rerun and successful SDK event delivery are pending. | **Partially evidenced; acceptance incomplete** |
+| 03. Build on Open Source Flagsmith | Reproducible product Compose setup, working SDK runtime assignment and verified exposure/conversion delivery | W1 verified a Flagsmith-only scratch stack. I0's core Compose subset check verified migrations and DB/Flagsmith/API/web health; the worker, full `make up`, smoke and successful SDK event delivery remain unverified. | **Partially evidenced; acceptance incomplete** |
 | 04. Flagsmith Agent Skills | Independent skill workflow, safe inspection, explicit approval, verified sandbox mutation/rollback, and actual token-count comparison | The ledger records a Flagsmith CLI v2.0.0 download and checksum check. Authentication, flag operations, rollback and token benchmark are not recorded. | **Not demonstrated** |
 
 The staging assignment and synthetic conversions are upstream integration observations, not task outcomes. Do not present assignment counts as a winning result or imply that missing exposures/results were successful.
 
 ## Operator readiness checklist
 
-- [ ] Clean-clone setup starts the integrated stack with the documented commands; I0's first Compose attempt did not start containers, and W1's committed process-config fix still needs integrated runtime verification.
+- [ ] Clean-clone setup starts the integrated stack with the documented commands; I0's core-stack subset check did not run full `make up` or the worker.
 - [ ] Pinned versions, resource needs, bootstrap steps, ports and non-destructive cleanup are documented and checked.
 - [ ] `make doctor`, `make smoke` and the deterministic test, lint and typecheck targets report their actual results.
 - [ ] Staging Flagsmith state, SDK event persistence and native result status are read back from the sandbox.

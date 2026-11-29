@@ -20,7 +20,7 @@ Status: accepted coordination approach. Choice: dedicated worktrees and exclusiv
 
 ## 2026-11-28: Test a pinned Flagsmith image in a disposable sandbox
 
-Status: pinned and verified for a Flagsmith-only scratch stack; integrated application compatibility and SDK event delivery remain unverified. Choice: use release `2.295.2` by digest with SDK `6.7.0` and CLI `v2.0.0`. Reason: reproduce the upstream day-zero workflow without relying on moving `latest` tags. Consequence: the W1 scratch stack completed migration and reported experimentation enabled, then stopped without deleting its volume; I0 full-stack validation is pending. Source: [verification ledger](flagsmith-contract.md) and W1 owner handoff.
+Status: pinned and verified for a Flagsmith-only scratch stack and an I0 core Compose subset; worker/full `make up`, smoke and SDK event delivery remain unverified. Choice: use release `2.295.2` by digest with SDK `6.7.0` and CLI `v2.0.0`. Reason: reproduce the upstream day-zero workflow without relying on moving `latest` tags. Consequence: W1's scratch stack completed migration and reported experimentation enabled, then stopped without deleting its volume. I0's core-stack check at `feb2a61` verified both migrations, DB/Flagsmith/API/web health; it did not run the worker, full `make up`, `make smoke` or `make down`. Source: [verification ledger](flagsmith-contract.md) and W1/I0 owner handoffs.
 
 ## 2026-11-28: Separate native assignment from exposure
 
