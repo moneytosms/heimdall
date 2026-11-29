@@ -29,7 +29,7 @@ Status values: `todo`, `doing`, `blocked`, `done`, `cut`.
 ## T1 MVP (must ship)
 | ID | Task | Depends | Files | Done when | Owner | Status | Proof |
 |---|---|---|---|---|---|---|---|
-| A1 | Flagsmith Cloud: project, `alert_order` multivariate flag, `.env` in repo root | none | `.env` (local only) | SDK call returns `control` or `ranked` | Nidhi | doing | |
+| A1 | Flagsmith Cloud: project, `alert_order` multivariate flag, `.env` in repo root | none | `.env` (local only) | SDK call returns `control` or `ranked` | Nidhi | done | Python SDK `get_identity_flags` for identities v0 to v9 returned 5 `ranked`, 5 `control` (Nov 29) |
 | A2 | Read Experimentation docs, write in PLAN.md how click events reach Flagsmith | none | PLAN.md | Mechanism written with doc links | | todo | |
 | A3 | ASK: alert data shape (count, fields, examples) | none | none | Team agreed | | todo | |
 | A4 | `alerts.py`: mock alerts with severity and timestamp | A3 | alerts.py | Imports and lists alerts | | todo | |
