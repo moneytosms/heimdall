@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from benchmarks.skill.compare import EvidenceError, main, skill_digest, validate_document
 
@@ -122,6 +123,31 @@ class CompareEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(EvidenceError, "hash mismatch"):
                 validate_document(doc, root, skill_digest(SKILL))
 
+    def test_env_path_component_in_usage_record_is_blocked(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            doc = make_document(root)
+            evidence = root / "base-1-usage.json"
+            hidden_dir = root / ".env-usage"
+            hidden_dir.mkdir()
+            evidence.rename(hidden_dir / evidence.name)
+            doc["pairs"][0]["baseline"]["token_usage"]["evidence_file"] = f"{hidden_dir.name}/{evidence.name}"
+            with self.assertRaisesRegex(EvidenceError, ".env"):
+                validate_document(doc, root, skill_digest(SKILL))
+
+    def test_resolved_env_path_component_in_usage_record_is_blocked(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            doc = make_document(root)
+            evidence = root / "base-1-usage.json"
+            hidden_dir = root / ".env-usage"
+            hidden_dir.mkdir()
+            evidence.rename(hidden_dir / evidence.name)
+            (root / "usage-link").symlink_to(hidden_dir, target_is_directory=True)
+            doc["pairs"][0]["baseline"]["token_usage"]["evidence_file"] = f"usage-link/{evidence.name}"
+            with self.assertRaisesRegex(EvidenceError, ".env"):
+                validate_document(doc, root, skill_digest(SKILL))
+
     def test_token_counts_must_match_the_hashed_usage_record(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -152,7 +178,34 @@ class CompareEvidenceTests(unittest.TestCase):
             self.assertEqual(code, 0)
             report = json.loads((out / "report.json").read_text())
             self.assertEqual(report["arms"]["treatment"]["total_tokens"], 50)
+            markdown = (out / "report.md").read_text()
+            self.assertIn("does not independently authenticate source logs", markdown)
+            self.assertIn("manually verify each source-log hash", markdown)
             self.assertEqual((out / "report.json").stat().st_mode & 0o777, 0o600)
+
+    def test_cli_rejects_env_path_component_in_input(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            input_dir = root / ".env-private"
+            input_dir.mkdir()
+            input_path = input_dir / "runs.json"
+            input_path.write_text(json.dumps(make_document(root)))
+            out = root / "report"
+            with patch.object(Path, "read_text", side_effect=AssertionError("input was read before path validation")):
+                self.assertEqual(main(["--input", str(input_path), "--output-dir", str(out), "--skill-dir", str(SKILL)]), 2)
+            self.assertFalse((out / "report.json").exists())
+
+    def test_cli_rejects_resolved_env_path_component_in_input(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            hidden_dir = root / ".env-private"
+            hidden_dir.mkdir()
+            input_path = hidden_dir / "runs.json"
+            input_path.write_text(json.dumps(make_document(root)))
+            visible_link = root / "runs.json"
+            visible_link.symlink_to(input_path)
+            with patch.object(Path, "read_text", side_effect=AssertionError("input was read before path validation")):
+                self.assertEqual(main(["--input", str(visible_link), "--output-dir", str(root / "report"), "--skill-dir", str(SKILL)]), 2)
 
     def test_cli_blocks_without_writing_reports_on_invalid_evidence(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
