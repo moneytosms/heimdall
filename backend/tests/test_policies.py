@@ -12,7 +12,7 @@ def _seed(client, headers, environment_name="production"):
     repo = Path(__file__).resolve().parents[2]
     agent_response = client.post(
         "/api/v1/agents",
-        headers=headers,
+        headers={**headers, "Idempotency-Key": f"{environment_name}-agent"},
         json={"slug": "support-agent", "name": "Policy agent"},
     )
     assert agent_response.status_code == 201, agent_response.json()
@@ -32,7 +32,7 @@ def _seed(client, headers, environment_name="production"):
         releases.append(response.json())
     env_response = client.post(
         f"/api/v1/agents/{agent['id']}/environments",
-        headers=headers,
+        headers={**headers, "Idempotency-Key": f"{environment_name}-environment"},
         json={
             "name": environment_name,
             "flag_name": "support_release",

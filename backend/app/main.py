@@ -7,7 +7,12 @@ from app.api.health import router as health_router
 from app.config import Settings
 from app.db import make_engine, make_session_factory
 from app.errors import ApiError, error_body
-from app.integrations.flagsmith import FlagsmithOperations, UnavailableFlagsmithOperations
+from app.integrations.flagsmith import (
+    EnvironmentSecretResolver,
+    FlagsmithOperations,
+    UnavailableFlagsmithOperations,
+)
+from app.integrations.flagsmith_native import FlagsmithNative
 
 
 def create_app(
@@ -22,7 +27,9 @@ def create_app(
     app.state.settings = resolved_settings
     app.state.engine = resolved_engine
     app.state.session_factory = make_session_factory(resolved_engine)
-    app.state.flagsmith = flagsmith or UnavailableFlagsmithOperations()
+    app.state.flagsmith = (
+        flagsmith if flagsmith is not None else _flagsmith_for_settings(resolved_settings)
+    )
 
     from app.api.router import api_router
 
@@ -63,6 +70,16 @@ def create_app(
         return await call_next(request)
 
     return app
+
+
+def _flagsmith_for_settings(settings: Settings) -> FlagsmithOperations:
+    if not settings.flagsmith_management_token_ref:
+        return UnavailableFlagsmithOperations()
+    return FlagsmithNative(
+        settings.flagsmith_api_url,
+        settings.flagsmith_management_token_ref,
+        EnvironmentSecretResolver(),
+    )
 
 
 app = create_app()

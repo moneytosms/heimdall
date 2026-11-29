@@ -4,6 +4,7 @@ from typing import Any
 from uuid import UUID
 
 import pytest
+
 from app.integrations.flagsmith import (
     EnvironmentBinding,
     UnsupportedOperation,
