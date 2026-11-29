@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID, uuid4
 
-from backend.app.services.inspector import run_inspector
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -15,6 +14,7 @@ from app.integrations.flagsmith import EnvironmentBinding
 from app.integrations.inspector_model import create_inspector_model_turn
 from app.models import Agent, Environment, Experiment, Job, Operation, Run
 from app.schemas import InspectorQuery
+from app.services.inspector import run_inspector
 from app.services.operations import operation_response, propose_operation
 from app.services.policies import current_policy, default_policy_rules, rollout_checks
 from app.services.releases import get_release, release_diff
