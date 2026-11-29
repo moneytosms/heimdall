@@ -1,43 +1,36 @@
 # Heimdall
 
-**Experiment. Govern. Release.** Heimdall is a planned self-hostable control plane for versioned AI agent releases, experiments and governed rollouts, using Flagsmith for live allocation.
+**Experiment. Govern. Release.** Heimdall is a self-hostable control plane for AI agent behaviour. It treats each agent configuration (prompt, model profile, tools, skills, limits) as an immutable release, runs native Flagsmith experiments between releases, and changes live traffic only through operations that a human approves by exact hash and Heimdall verifies by readback.
 
-## Current state
+## Why
 
-As of 2026-11-29, I0 verified process-config `make up` at `4390ecd`: both migrations exited 0, the API/web/worker and databases were healthy, and Flagsmith `2.295.2` reported experimentation enabled. I0's final `make test`, lint, typecheck and web build passed at `d2f8688`; backend reported 68 tests and support-agent 21 tests passed. Q1 verified clean-clone process-config `make up`, `make test-e2e` and the fixed `make down` at `2f855c0`; both migrations exited 0 and the two QA volumes were preserved. The process-only secrets were discarded when Q1's shell closed, so the preserved QA volumes are not confirmed restart-ready. I0's `make smoke` exited 2 after health checks because Flagsmith admin and environment keys had not been configured. No real Flagsmith events, model calls or upstream writes occurred. The E2E used one synthetic agent and two immutable releases; browser review showed only the logged-out login view, with no fixture banner. No experiment outcome or working demo is established. Do not treat the repository as submission-ready. See the [next steps](docs/NEXT_STEPS.md), [submission evidence checklist](docs/submission.md) and [Flagsmith verification ledger](docs/flagsmith-contract.md) for dated evidence and gaps.
+Changing an agent's prompt or skills is a behavioural release, but it usually ships as an untracked config edit. Heimdall gives those changes the same discipline as code releases:
 
-## Operator setup
+- **Versioned behaviour.** A release manifest is immutable and content-addressed (SHA-256). The Flagsmith flag value is a release UUID, so an agent switches behaviour without a redeploy and every run is pinned to one release.
+- **Native experiments.** Flagsmith owns allocation and experiment state. Heimdall never buckets users itself.
+- **Governed mutations.** Every rollout, experiment start or rollback is a proposal with deterministic policy checks and a SHA-256 hash over the exact change and the observed upstream state. Nothing changes until an operator approves that hash; approval re-reads state and blocks on drift, then reads the result back from Flagsmith.
+- **Honest failure.** Uncertain writes become `needs_reconciliation`, never silent success. Reconciliation is GET-only and never replays a mutation. Rollback is its own approved operation.
 
-The W1 scripts define the local launch path below. Q1 verified clean-clone `make up` in process-config mode and `make down`; a successful `make smoke` still needs local Flagsmith onboarding. The specified full stack targets Docker Compose v2, `python3`, `uv` and `pnpm`; allocate about 8 GB for the full stack. Flagsmith alone needs at least 4 GB allocated to Docker according to its [local setup guide](https://docs.flagsmith.com/getting-started/run-locally-with-a-coding-agent).
+## How Flagsmith is used
 
-1. Run `make setup`. It checks tools and required project files, creates `.env` with generated local stack secrets and an empty private `infrastructure/flagsmith/flagsmith.env` only when those files are missing, and installs locked backend, SDK and web dependencies. Existing config files are preserved without displaying their values.
-2. To use the process-config mode verified by I0, export the generated local config and run `make up`:
-   ```bash
-   set -a; source .env; set +a
-   HEIMDALL_CONFIG_MODE=process make up
-   ```
-   Keep these generated values available in the shell for restarts and cleanup. The stack binds to loopback by default: web `3000`, API `8002`, Flagsmith API `8000`, task processor `8001`. Override ports with `HEIMDALL_WEB_PORT`, `HEIMDALL_API_PORT`, `FLAGSMITH_API_PORT` and `FLAGSMITH_TASK_PORT`; leave occupied ports running.
-3. Complete local Flagsmith onboarding in the dashboard: create the admin, organization, project and environments, then connect a database warehouse for staging and production. `make up` creates no flags or experiments. Put `FLAGSMITH_MANAGEMENT_TOKEN`, `FLAGSMITH_STAGING_ENV_KEY` and `FLAGSMITH_PRODUCTION_ENV_KEY` in the private `infrastructure/flagsmith/flagsmith.env`; never commit their values.
-4. Export those three Flagsmith settings in your shell, then run `make doctor` and `make smoke`:
-   ```bash
-   set -a; source infrastructure/flagsmith/flagsmith.env; set +a
-   make doctor
-   make smoke
-   ```
-   Smoke checks both migrations, API/web health, Flagsmith experimentation, read-only warehouse connections and an SDK fetch of staging environment flags with events disabled. In I0's run, these health checks passed but smoke exited 2 at the missing Flagsmith credentials/warehouse configuration; it wrote no flags, metrics or events and did not test identity assignment or native event delivery.
-5. Use `make dev` for hot reload, `make logs SERVICE=api` to inspect API logs, and `make down` to stop services while preserving volumes. I0's first `make down` left app-profile services; the fix merged by `2f855c0` passed Q1 cleanup with zero project containers and both volumes preserved.
+| Flagsmith capability | Heimdall use |
+|---|---|
+| Multivariate flag (`heimdall_support_agent_release`) | Value is the stable release UUID; a keyed option (`treatment`) holds the candidate release UUID. |
+| Percentage allocation per environment | Production canary and rollback, proposed and verified by Heimdall. |
+| Experimentation (beta) | Experiment created disabled (`experiment_rollout.enabled:false`), then started by a separate approved operation. |
+| Experiment metrics and warehouse | Occurrence metric `support_task_success`; Postgres warehouse with `source: flagsmith_database`. |
+| Identity evaluation (Python SDK) | Runtime assignment for agents and post-mutation verification on sample identities. |
+| Management API | Read state, snapshot, mutate and read back. Pinned against self-hosted Flagsmith `2.295.2`. |
 
-Check `make help` for current targets. `make benchmark` requires explicit budget authorization before any live model run. I0 reports `make test`, lint, typecheck and web build passed; backend tests reported 68 passed and support-agent tests 21 passed. Q1 clean-clone `make up`, `make test-e2e` and `make down` passed. `make doctor` remains unverified; smoke after local Flagsmith onboarding, live experiment evidence and a demo recording remain outstanding.
+Tested calls, payload shapes and upstream quirks are recorded in the [Flagsmith verification ledger](docs/flagsmith-contract.md).
 
-## Target architecture
-
-This diagram is the specified design, not a claim that the components are integrated:
+## Architecture
 
 ```mermaid
 flowchart LR
-  UI[Web dashboard] --> API[Heimdall API]
+  UI[Web console] --> API[Heimdall API]
   API --> DB[(Heimdall PostgreSQL)]
-  API --> FS[Flagsmith]
+  API --> FS[Self-hosted Flagsmith]
   API --> W[Bounded benchmark worker]
   W --> SDK[Python SDK]
   SDK --> API
@@ -46,23 +39,95 @@ flowchart LR
   SKILL[Standalone CLI skill] --> FS
 ```
 
-Flagsmith owns live flag state, identity assignment and native experiment state. Heimdall is intended to own immutable release manifests, policies, approved operations, benchmark jobs, run evidence and audit history. A live mutation must be explicitly approved, checked against its exact proposal and fresh state, then read back from Flagsmith. See the [contracts](contracts/README.md) and [SPEC](SPEC.md).
+| Path | Contents |
+|---|---|
+| `backend/` | FastAPI, SQLAlchemy and Alembic: releases, policies, operations, audit, native Flagsmith adapter, Release Inspector |
+| `apps/web/` | Next.js operator console |
+| `packages/sdk/` | Python SDK: runtime resolution, Flagsmith identity evaluation, run reporting |
+| `examples/support-agent/` | Synthetic support agent with fixture-backed tools |
+| `experiments/` | Datasets and the bounded paired benchmark worker |
+| `skills/flagsmith-agent-release/` | Standalone Flagsmith CLI skill (works without Heimdall) |
+| `infrastructure/`, `compose.yaml`, `scripts/` | Self-hosted stack, setup, smoke and helper commands |
+| `contracts/` | API, manifest and fixture contracts |
 
-## Four tracks
+## Verified status
 
-1. **Track 01 — Test Something Real:** native Flagsmith experimentation with actual agent task outcomes.
-2. **Track 02 — AI Agents and Feature Flags:** a Release Inspector that proposes changes for a human to approve.
-3. **Track 03 — Build on Open Source Flagsmith:** self-hosted Flagsmith with a reusable Python SDK.
-4. **Track 04 — Flagsmith Agent Skills:** a standalone Flagsmith CLI skill with measured token evidence.
+Recorded on 2026-11-29 against a local stack with self-hosted Flagsmith `2.295.2`. Only what is listed under "Verified" was observed.
 
-Track evidence is incomplete. The [submission guide](docs/submission.md) separates recorded sandbox observations from product acceptance evidence.
+**Verified**
 
-## Project documents
+| Flow | Evidence |
+|---|---|
+| Stack health | `make smoke` exit 0: migrations, API, web, Flagsmith experimentation, read-only warehouses and an SDK flag fetch with events disabled. |
+| Releases | One agent with two immutable releases; the release diff shows the candidate adds one skill. |
+| Native experiment create | Created disabled. The first readback was unverified because of an upstream response-shape difference; after the fix a GET-only reconcile verified it (`mutation_replayed: false`). |
+| Native experiment start | Separate approved operation; readback `running`, rollout enabled. 400 sample staging identities: 204 control, 196 treatment. |
+| 10% production canary | Approved by hash; readback 90/10. 400 sample identities: 366 control, 34 treatment (8.5%). |
+| Rollback | Separate approved operation restoring the pre-canary snapshot; readback 100/0, 400 of 400 sample identities on control. |
+| Audit | Every proposal, approval, execution and reconciliation appears in the audit timeline. |
 
-- [Submission checklist and target demo guide](docs/submission.md)
+**Not yet measured**
+
+- LLM task outcomes. The paired benchmark has not run, so no release is claimed to be better.
+- SDK exposure and conversion events, and native experiment results.
+- A live Release Inspector session and the standalone CLI skill's live run and token benchmark.
+
+## Run it locally
+
+Requirements: Docker Compose v2, `python3`, `uv` and `pnpm`, with about 8 GB available to Docker (Flagsmith alone needs at least 4 GB).
+
+1. Install dependencies and create private local config. Existing config is preserved and never printed.
+   ```bash
+   make setup
+   ```
+2. Start the stack with the generated config exported (process mode):
+   ```bash
+   set -a; source .env; set +a
+   HEIMDALL_CONFIG_MODE=process make up
+   ```
+   Services bind to loopback: web `3000`, API `8002`, Flagsmith `8000` and task processor `8001`. Override with `HEIMDALL_WEB_PORT`, `HEIMDALL_API_PORT`, `FLAGSMITH_API_PORT` and `FLAGSMITH_TASK_PORT`.
+3. Onboard Flagsmith (dashboard or management API). `make up` creates no Flagsmith objects, and `make seed` is not implemented yet.
+   - An admin user, organisation, project, and `staging` and `production` environments.
+   - A Postgres warehouse connection for each environment with source `flagsmith_database`.
+   - A multivariate flag `heimdall_support_agent_release` whose value is the stable release UUID, with an option keyed `treatment` holding the candidate release UUID at 0%.
+   - An occurrence metric in staging whose event name is the experiment's primary metric.
+4. Export the Flagsmith settings privately (never commit them), then check the stack:
+   ```bash
+   export FLAGSMITH_MANAGEMENT_TOKEN=... FLAGSMITH_STAGING_ENV_KEY=... FLAGSMITH_PRODUCTION_ENV_KEY=...
+   export HEIMDALL_FLAGSMITH_MANAGEMENT_AUTH_SCHEME=Token
+   make doctor
+   make smoke
+   ```
+5. Open `http://localhost:3000` and sign in with the operator secret from your local config. Register the agent, releases and environments through the API ([contract](contracts/api.md)). An environment stores the *name* of the variable holding its Flagsmith key (`environment_key_ref`), never the key.
+
+Other commands: `make dev` (hot reload), `make logs SERVICE=api`, `make down` (stops containers, keeps volumes) and `make help`.
+
+## Development
+
+```bash
+make test        # deterministic tests; no paid APIs or network model calls
+make lint
+make typecheck
+make test-e2e    # only against an opted-in disposable stack
+```
+
+`make benchmark` makes live model calls and requires explicit call, token and cost ceilings plus server-side opt-in (`HEIMDALL_BENCHMARK_ENABLED=true`).
+
+## Safety model
+
+- Secrets stay server-side; the browser never receives the backend operator token.
+- The Release Inspector can only read state and create proposals. It cannot approve, run shell or SQL, or fetch arbitrary URLs.
+- Offline benchmark runs emit no native Flagsmith events.
+- Missing metrics, tokens or costs are reported as unknown, never as zero.
+
+## Documentation
+
+- [Architecture and requirements](SPEC.md)
+- [API and manifest contracts](contracts/README.md)
 - [Flagsmith verification ledger](docs/flagsmith-contract.md)
-- [Architecture and implementation requirements](SPEC.md)
-- [Shared contracts](contracts/README.md)
-- [Worker briefs](docs/briefs/README.md)
-- [Toggle Wars tracks and judging](https://www.wemakedevs.org/hackathons/flagsmith)
-- [Official hackathon rules](https://www.wemakedevs.org/hackathons/flagsmith/rules)
+- [Design decisions](docs/DECISIONS.md)
+- [Standalone CLI skill](skills/flagsmith-agent-release/SKILL.md)
+
+## License
+
+MIT. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
