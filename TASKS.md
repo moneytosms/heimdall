@@ -42,10 +42,10 @@ Status values: `todo`, `doing`, `blocked`, `done`, `cut`.
 | A3 | Alert data shape | none | none | Decided, see Fixed decisions | Nidhi (assistant) | done | Fixed decisions |
 | A4 | `alerts.py`: mock alerts with severity and timestamp | A3 | alerts.py | Imports and lists alerts | Nidhi (assistant) | done | `ordered()` puts a08, a11 at positions 8, 11 in control and first in ranked |
 | A5 | `app.py`: GET / reads flag per visitor identity, orders alerts | A1, A4 | app.py | Two identities get different orders | Nidhi (assistant) | done | Flask test client: /api/alerts sets vid cookie; v0..v9 got 5 ranked, 5 control |
-| A6 | Page: both variants, severity badges for `ranked` | A5 | templates/, static/ | Both variants render | Nidhi (assistant) | doing | |
-| A7 | Click tracking: JS posts to POST /event with alert id and severity | A6 | static/app.js, app.py | Click logged on server | Nidhi (assistant) | doing | |
+| A6 | Page: both variants, severity badges for `ranked` | A5 | templates/, static/ | Both variants render | Nidhi (assistant) | done | Browser check of /?preview=ranked: badges, critical rows first |
+| A7 | Click tracking: JS posts to POST /event with alert id and severity | A6 | static/app.js, app.py | Click logged on server | Nidhi (assistant) | done | curl POST /api/event with vid cookie returned 200 ok; preview mode sends no events |
 | A8 | Exposure via `get_experiment_flag`, events via `track_event("alert_click")` and `track_event("critical_open")` | A0, A2, A7 | app.py | Dashboard receives events per variant | | todo | |
-| A9 | `simulate.py`: seeded analyst personas, flushes events | A8 | simulate.py, results/ | Run logs seed, each arm gets 50+ identities and 5+ conversions | | todo | |
+| A9 | `simulate.py`: seeded analyst personas, flushes events | A8 | simulate.py, results/ | Run logs seed, each arm gets 50+ identities and 5+ conversions | Nidhi (assistant) | doing | |
 | A10 | Full run, read results in Flagsmith, ship winner by flipping flag | A8, A9 | none | Winner (or null result) recorded | | todo | |
 | A12 | War-room panel: results API (chance to beat control, lift, interval) and "ship winner" button with human confirm | A10 | app.py, templates/, static/ | Panel shows live results, flag flips only after confirm | | todo | |
 | A11 | README: setup, run, how Flagsmith is used, results, simulated-traffic note | A10 | README.md | A stranger can run it | | todo | |

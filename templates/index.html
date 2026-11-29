@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heimdall SOC Console</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="eye"></span><span>HEIMDALL</span><small>SOC triage console</small></div>
+  <div class="meta"><span id="count">0</span> open alerts <span class="dot"></span> <span id="clock"></span></div>
+</header>
+<main>
+  <div class="cols"><span>Severity</span><span>Alert</span><span>Host</span><span>User</span><span>MITRE</span><span>Source</span><span>Age</span></div>
+  <ul id="list" class="list"></ul>
+</main>
+<aside id="drawer" class="drawer" hidden>
+  <button id="close" class="x" aria-label="Close">&times;</button>
+  <p id="d-sev" class="d-sev"></p>
+  <h2 id="d-title"></h2>
+  <dl id="d-meta"></dl>
+  <div class="actions"><button class="primary">Escalate to IR</button><button>Mark benign</button></div>
+</aside>
+<footer id="exp" class="exp"></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
