@@ -4,8 +4,11 @@ import "@fontsource/cinzel/700.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
+import { Image } from "astro:assets";
 import Landing from "../layouts/Landing.astro";
 import { REPO } from "../lib/source";
+import observatoryImg from "../assets/bifrost-observatory.jpg";
+import runicSealImg from "../assets/runic-seal.jpg";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
@@ -44,6 +47,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
     <!-- Hero: Bifrost Observatory + Interactive Gatekeeper Astrolabe -->
     <section class="hero" id="gatekeeper">
+      <Image
+        src={observatoryImg}
+        alt="Asgardian observatory dome with golden astrolabe rings and a Bifrost beam"
+        class="hero__bg"
+        widths={[768, 1280, 1600]}
+        sizes="100vw"
+        loading="eager"
+      />
       <canvas id="bifrost-canvas" class="bifrost-canvas" aria-hidden="true"></canvas>
       <div class="hero__scrim" aria-hidden="true"></div>
 
@@ -66,15 +77,34 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
           <dl class="hero__invariants">
             <div>
-              <dt>Sovereign Allocation</dt>
+              <dt>
+                <svg class="inv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+                  <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+                </svg>
+                Sovereign Allocation
+              </dt>
               <dd>Flagsmith owns bucketing and experiment state.</dd>
             </div>
             <div>
-              <dt>Hash-Locked Gate</dt>
+              <dt>
+                <svg class="inv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <polygon points="12,2 21,12 12,22 3,12" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                Hash-Locked Gate
+              </dt>
               <dd>SHA-256 approval with live readback verification.</dd>
             </div>
             <div>
-              <dt>Honest Drift</dt>
+              <dt>
+                <svg class="inv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 3l8 4v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7l8-4z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+                Honest Drift
+              </dt>
               <dd>GET-only reconcile with zero silent replay.</dd>
             </div>
           </dl>
@@ -159,12 +189,27 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             Flagsmith owns live traffic allocation, PostgreSQL records immutable
             manifests and audit logs, and operator approval gates every change.
           </p>
+          <figure class="seal-figure">
+            <Image
+              src={runicSealImg}
+              alt="Obsidian monolith with burnished gold lockwork and a crystal prism splitting a beam into two paths"
+              class="seal-img"
+              widths={[640, 960]}
+              sizes="(min-width: 900px) 420px, 100vw"
+            />
+          </figure>
         </div>
 
         <div class="pillars-list">
           <article class="pillar-item reveal">
             <div class="pillar-item__top">
-              <h3>Native Flagsmith Experiments</h3>
+              <h3 class="pillar-title">
+                <svg class="pillar-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M3 12h6l4-6h8M9 12l4 6h8" />
+                  <circle cx="9" cy="12" r="2" fill="currentColor" />
+                </svg>
+                Native Flagsmith Experiments
+              </h3>
               <code>experiments/ backend/</code>
             </div>
             <p>
@@ -177,7 +222,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
           <article class="pillar-item reveal">
             <div class="pillar-item__top">
-              <h3>Governed Hash-Approval</h3>
+              <h3 class="pillar-title">
+                <svg class="pillar-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" />
+                  <path d="M12 8v8M8.5 10l7 4M15.5 10l-7 4" />
+                </svg>
+                Governed Hash-Approval
+              </h3>
               <code>backend/ apps/web/</code>
             </div>
             <p>
@@ -190,7 +241,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
           <article class="pillar-item reveal">
             <div class="pillar-item__top">
-              <h3>Self-Hosted Platform &amp; SDK</h3>
+              <h3 class="pillar-title">
+                <svg class="pillar-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M4 19h16M6 19v-7a6 6 0 0 1 12 0v7" />
+                  <circle cx="12" cy="12" r="2" fill="currentColor" />
+                </svg>
+                Self-Hosted Platform &amp; SDK
+              </h3>
               <code>packages/sdk/ infrastructure/</code>
             </div>
             <p>
@@ -203,7 +260,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
           <article class="pillar-item reveal">
             <div class="pillar-item__top">
-              <h3>Standalone Flagsmith CLI Skill</h3>
+              <h3 class="pillar-title">
+                <svg class="pillar-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M8 4v16M8 8l7-4M8 12l7 4" />
+                </svg>
+                Standalone Flagsmith CLI Skill
+              </h3>
               <code>skills/flagsmith-agent-release/</code>
             </div>
             <p>
@@ -396,6 +458,13 @@ http://localhost:3000</code></pre>
         a: ((i * 19) % 50) / 100 + 0.15,
       }));
 
+      const motes = Array.from({ length: 32 }, (_, i) => ({
+        phase: (i / 32) * Math.PI * 2,
+        speed: 0.35 + (i % 5) * 0.12,
+        lane: i % 5 === 0 ? 1 : 0,
+        size: (i % 3) * 0.7 + 1.2,
+      }));
+
       const draw = () => {
         const w = canvas.clientWidth;
         const h = canvas.clientHeight;
@@ -490,6 +559,27 @@ http://localhost:3000</code></pre>
           ctx.moveTo(-baseR * 1.3, 0);
           ctx.lineTo(baseR * 1.3, baseR * 0.22);
           ctx.stroke();
+        }
+
+        // Orbiting Bifrost light motes
+        ctx.globalAlpha = 1;
+        for (const m of motes) {
+          const prog = ((t * m.speed + m.phase) % 1 + 1) % 1;
+          if (mode === "canary") {
+            const x = -baseR * 1.25 + prog * baseR * 2.5;
+            const y = m.lane === 1 ? -baseR * 0.12 * prog : baseR * 0.22 * prog;
+            ctx.fillStyle = m.lane === 1 ? "rgba(251, 146, 60, 0.85)" : "rgba(229, 184, 75, 0.75)";
+            ctx.beginPath();
+            ctx.arc(x, y, m.size, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const a = m.phase + (reduced ? 0 : t * m.speed * 0.45);
+            const r = baseR * (0.72 + (m.size - 1.2) * 0.16);
+            ctx.fillStyle = mode === "drift" ? "rgba(245, 158, 11, 0.65)" : "rgba(253, 230, 138, 0.55)";
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * r, Math.sin(a) * r, m.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
         ctx.restore();
@@ -774,6 +864,21 @@ http://localhost:3000</code></pre>
     overflow: hidden;
     padding: 3.5rem 0 4.5rem;
   }
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 45%;
+    opacity: 0.34;
+    pointer-events: none;
+    animation: observatoryDrift 26s ease-in-out infinite alternate;
+  }
+  @keyframes observatoryDrift {
+    from { transform: scale(1) translate3d(0, 0, 0); }
+    to { transform: scale(1.06) translate3d(-1.2%, -0.8%, 0); }
+  }
   .bifrost-canvas {
     position: absolute;
     inset: 0;
@@ -784,7 +889,7 @@ http://localhost:3000</code></pre>
   .hero__scrim {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 25% 50%, rgba(6, 5, 8, 0.35), rgba(6, 5, 8, 0.88) 80%);
+    background: radial-gradient(circle at 24% 48%, rgba(6, 5, 8, 0.45), rgba(6, 5, 8, 0.9) 82%);
     pointer-events: none;
   }
   .hero__grid {
@@ -857,10 +962,17 @@ http://localhost:3000</code></pre>
     padding-top: 1.25rem;
   }
   .hero__invariants dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-size: 14px;
     font-weight: 600;
     color: var(--gold);
     margin-bottom: 0.25rem;
+  }
+  .inv-icon {
+    color: var(--ember);
+    flex-shrink: 0;
   }
   .hero__invariants dd {
     margin: 0;
@@ -1067,11 +1179,26 @@ http://localhost:3000</code></pre>
     gap: 0.5rem;
     margin-bottom: 0.5rem;
   }
-  .pillar-item h3 {
+  .pillar-item h3, .pillar-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
     font-family: "Cinzel", serif;
     font-size: 20px;
     margin: 0;
     color: var(--text);
+  }
+  .pillar-icon {
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+  .seal-figure {
+    margin: 1.75rem 0 0;
+  }
+  .seal-img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
   .pillar-item p {
     margin: 0;
@@ -1257,5 +1384,6 @@ http://localhost:3000</code></pre>
     html { scroll-behavior: auto; }
     .beam-control, .beam-treatment, .reveal { transition: none; }
     .reveal { opacity: 1; transform: none; }
+    .hero__bg { animation: none; }
   }
 </style>
