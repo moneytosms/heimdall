@@ -1,0 +1,9 @@
+{
+  "checksum": "a5563bdfcdbfa5dfeedb74259e21209c0c86de435ebe14f104ef22e6ae74fb0c",
+  "checksum_method": "sha256 of canonical sorted-key JSON task array",
+  "generator_seed": 20261128,
+  "generator_version": "refund-holdout-v1",
+  "name": "refund-holdout",
+  "source": "synthetic",
+  "task_count": 40
+}
