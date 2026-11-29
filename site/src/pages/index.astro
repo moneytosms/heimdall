@@ -1,296 +1,227 @@
 ---
-import "@fontsource/space-grotesk/400.css";
+import "@fontsource/cinzel/600.css";
+import "@fontsource/cinzel/700.css";
 import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/600.css";
 import "@fontsource/space-grotesk/700.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/ibm-plex-sans/700.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
-import "@fontsource/jetbrains-mono/600.css";
-import "@fontsource/jetbrains-mono/700.css";
 import Landing from "../layouts/Landing.astro";
+import { REPO } from "../lib/source";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-const repoUrl = "https://github.com/moneytosms/heimdall";
-const title = "Heimdall | Experiment. Govern. Release.";
-const description =
-  "Self-hostable control plane for AI agent behavioural releases, native Flagsmith experiments, and hash-approved traffic changes.";
 ---
 
-<Landing title={title} description={description}>
-  <div class="ledger-shell">
-    <header class="command-rail">
-      <div class="container rail-inner">
-        <a href={`${base}/`} class="brand" aria-label="Heimdall home">
-          <svg
-            class="brand-mark"
-            width="28"
-            height="28"
-            viewBox="0 0 32 32"
-            fill="none"
-            aria-hidden="true"
-          >
-            <rect width="32" height="32" rx="6" fill="#121821" />
-            <rect
-              x="1"
-              y="1"
-              width="30"
-              height="30"
-              rx="5"
-              stroke="#1F2937"
-              stroke-width="1.5"
-            />
-            <path
-              d="M7 9h18M9 9v14M23 9v14M13 15h6M16 12v11"
-              stroke="#14B8A6"
-              stroke-width="2.2"
-              stroke-linecap="square"
-            />
+<Landing
+  title="Heimdall | Experiment. Govern. Release."
+  description="Self-hostable control plane for AI agent behavioural releases, native Flagsmith experiments, and hash-approved mutations."
+>
+  <div class="observatory">
+    <!-- Top Asgardian Command Rail -->
+    <header class="rail">
+      <div class="rail__inner">
+        <a class="brand" href={`${base}/`}>
+          <svg class="brand__svg" viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+            <circle cx="18" cy="18" r="15" stroke="#E5B84B" stroke-width="1.5" stroke-dasharray="4 3" />
+            <circle cx="18" cy="18" r="10" stroke="#22D3EE" stroke-width="1.5" />
+            <polygon points="18,6 28,18 18,30 8,18" stroke="#E5B84B" stroke-width="1.25" fill="#E5B84B" fill-opacity="0.1" />
+            <circle cx="18" cy="18" r="2.75" fill="#22D3EE" />
           </svg>
-          <span class="brand-wordmark">HEIMDALL</span>
+          <span class="brand__text">HEIMDALL</span>
         </a>
 
-        <nav class="rail-nav" aria-label="Primary sections">
-          <a href="#manifest" class="rail-link">Manifest</a>
-          <a href="#capabilities" class="rail-link">Gatekeeper</a>
-          <a href="#evidence" class="rail-link">Evidence</a>
-          <a href="#demo" class="rail-link">Demo</a>
+        <nav class="rail__links" aria-label="Section navigation">
+          <a href="#gatekeeper">Bifrost Gate</a>
+          <a href="#pillars">Architecture</a>
+          <a href="#evidence">Ledger</a>
+          <a href="#demo">Demo</a>
         </nav>
 
-        <div class="rail-actions">
-          <a href={`${base}/guide/`} class="rail-guide">Guide -&gt;</a>
-          <a
-            href={repoUrl}
-            class="rail-github"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub
-          </a>
+        <div class="rail__actions">
+          <a class="btn-rail-gold" href={`${base}/guide/`}>Guide -&gt;</a>
+          <a class="btn-rail-ghost" href={REPO} rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
+      <div class="bifrost-hairline" aria-hidden="true"></div>
     </header>
 
-    <section id="manifest" class="hero-section">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow-row">
-            <span class="mono-tag">CONTROL PLANE // FLAGSMITH 2.295.2</span>
-            <span class="mono-tag mono-tag--mint">MIT LICENSE</span>
+    <!-- Hero: Bifrost Observatory + Interactive Gatekeeper Astrolabe -->
+    <section class="hero" id="gatekeeper">
+      <canvas id="bifrost-canvas" class="bifrost-canvas" aria-hidden="true"></canvas>
+      <div class="hero__scrim" aria-hidden="true"></div>
+
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <div class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            <span>HIMINBJORG OBSERVATORY // FLAGSMITH 2.295.2</span>
           </div>
-          <h1>Experiment. Govern. Release.</h1>
-          <p class="hero-lead">
-            Heimdall is a self-hostable control plane for AI agent behaviour. It
-            pins every prompt, model profile, toolset, and skill set into an
-            immutable SHA-256 manifest, runs native Flagsmith experiments between
-            releases, and changes live traffic only after a human approves the
-            exact operation hash.
+
+          <h1>
+            Experiment.<br />
+            <span class="gold-text">Govern.</span> Release.
+          </h1>
+
+          <p class="hero__lead">
+            The all-seeing control plane for AI agent behaviour. Every prompt,
+            model profile, toolset, and skill is sealed into a SHA-256 manifest.
+            Traffic crosses the Bifrost only through Flagsmith allocation and
+            exact-hash human approval.
           </p>
 
-          <div class="cta-row">
-            <a href={`${base}/guide/`} class="btn btn-primary">
-              Read the Guide -&gt;
-            </a>
-            <a href="#demo" class="btn btn-secondary">Watch Demo</a>
-            <a
-              href={repoUrl}
-              class="btn btn-ghost"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
+          <div class="hero__cta">
+            <a class="btn-gold" href={`${base}/guide/`}>Enter the Guide -&gt;</a>
+            <a class="btn-outline" href="#demo">Watch Final Demo</a>
+            <a class="btn-outline" href={REPO} rel="noopener noreferrer">Source</a>
           </div>
 
-          <dl class="hero-specs">
-            <div class="spec-item">
-              <dt>Flag Allocation</dt>
-              <dd>Flagsmith owns state and bucketing</dd>
+          <dl class="hero__invariants">
+            <div>
+              <dt>SOVEREIGN ALLOCATION</dt>
+              <dd>Flagsmith owns bucketing and experiment state</dd>
             </div>
-            <div class="spec-item">
-              <dt>Mutation Gate</dt>
-              <dd>SHA-256 hash approval + readback</dd>
+            <div>
+              <dt>HASH-LOCKED GATE</dt>
+              <dd>SHA-256 approval + live readback verification</dd>
             </div>
-            <div class="spec-item">
-              <dt>Drift Recovery</dt>
-              <dd>GET-only reconcile, never replayed</dd>
+            <div>
+              <dt>HONEST DRIFT</dt>
+              <dd>GET-only reconcile, zero silent replay</dd>
             </div>
           </dl>
         </div>
 
-        <div
-          class="simulator-panel"
-          id="gatekeeper-sim"
-          aria-labelledby="sim-heading"
-        >
-          <div class="sim-header">
-            <div class="sim-title-group">
-              <span class="sim-kicker">GATEKEEPER LEDGER</span>
-              <h2 id="sim-heading" class="sim-title">
-                Hash-Approval &amp; Canary Simulator
-              </h2>
+        <!-- Interactive Bifrost Gatekeeper Console -->
+        <div class="gate-console" role="region" aria-label="Interactive Bifrost Gatekeeper Simulator">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+
+          <div class="gate-console__head">
+            <div>
+              <span class="mono-label">BIFROST GATEKEEPER</span>
+              <h2>Hash-Approval &amp; Canary Aperture</h2>
             </div>
-            <span
-              class="status-pill status-pill--ready"
-              id="sim-status-pill"
-              aria-live="polite"
-            >
-              ready: awaiting_approval
+            <span id="gate-status-pill" class="status-pill status-pill--ready">
+              sealed: awaiting_hash
             </span>
           </div>
 
-          <div class="sim-block">
-            <div class="sim-block-bar">
-              <span class="sim-label">MANIFEST DIFF // support_agent</span>
-              <span class="sim-hash" title="Proposal SHA-256">
-                sha256:9f4c...e2a1
-              </span>
+          <!-- Astrolabe Readout Ring Bar -->
+          <div class="aperture-bar">
+            <div class="aperture-bar__meta">
+              <span>TARGET: <code>heimdall_support_agent_release</code></span>
+              <span id="aperture-split" class="mono-gold">100% control / 0% treatment</span>
             </div>
-            <pre class="diff-code"><code><span class="diff-ctx">  agent: "support_agent"</span>
-<span class="diff-del">- release: "v1" (uuid: 4d1a...8c01)</span>
-<span class="diff-add">+ release: "v2" (uuid: 7b9e...3f12)</span>
-<span class="diff-ctx">  skills:</span>
-<span class="diff-ctx">    - "ticket_triage"</span>
-<span class="diff-add">+   - "refund_eligibility"</span></code></pre>
-          </div>
-
-          <div class="sim-block">
-            <div class="sim-block-bar">
-              <span class="sim-label">
-                FLAGSMITH READBACK // heimdall_support_agent_release
-              </span>
-              <span class="sim-split" id="sim-split-text">
-                100% control / 0% treatment
-              </span>
+            <div class="beam-track" aria-hidden="true">
+              <div id="beam-control" class="beam-control" style="width: 100%"></div>
+              <div id="beam-treatment" class="beam-treatment" style="width: 0%"></div>
             </div>
-            <div
-              class="split-bar"
-              role="img"
-              aria-label="Traffic split indicator"
-            >
-              <div
-                class="split-control"
-                id="sim-bar-control"
-                style="width: 100%"
-              ></div>
-              <div
-                class="split-treatment"
-                id="sim-bar-treatment"
-                style="width: 0%"
-              ></div>
-            </div>
-            <div class="sim-metrics" id="sim-metrics">
-              <div class="metric-cell">
-                <span class="metric-label">Sample Identities (400)</span>
-                <span class="metric-value" id="sim-identities">
-                  400 control / 0 treatment
-                </span>
-              </div>
-              <div class="metric-cell">
-                <span class="metric-label">Reconcile State</span>
-                <span class="metric-value" id="sim-reconcile">
-                  verified (clean)
-                </span>
-              </div>
+            <div class="aperture-bar__counts">
+              <span id="sample-counts">400 sample identities: 400 control / 0 treatment</span>
+              <span id="reconcile-state">readback: verified</span>
             </div>
           </div>
 
-          <div
-            class="sim-controls"
-            role="group"
-            aria-label="Gatekeeper simulation controls"
-          >
-            <button
-              type="button"
-              class="sim-btn sim-btn--primary"
-              data-sim-action="canary"
-            >
-              Approve 10% Canary
+          <!-- Immutable Manifest Diff -->
+          <div class="manifest-box">
+            <div class="manifest-box__head">
+              <span>MANIFEST DIFF // support_agent</span>
+              <span class="mono-cyan">sha256:9f4c...e2a1</span>
+            </div>
+            <pre class="manifest-code"><code>  agent: "support_agent"
+- release: "v1" (uuid: 4d1a...8c01)
++ release: "v2" (uuid: 7b9e...3f12)
+  skills:
+    - "ticket_triage"
++   - "refund_eligibility"</code></pre>
+          </div>
+
+          <!-- Interactive Controls -->
+          <div class="gate-controls">
+            <button type="button" class="gate-btn gate-btn--primary" data-gate-action="canary">
+              Open Bifrost (10% Canary)
             </button>
-            <button
-              type="button"
-              class="sim-btn sim-btn--amber"
-              data-sim-action="drift"
-            >
+            <button type="button" class="gate-btn gate-btn--amber" data-gate-action="drift">
               Simulate Drift
             </button>
-            <button
-              type="button"
-              class="sim-btn sim-btn--neutral"
-              data-sim-action="rollback"
-            >
-              Approve Rollback
+            <button type="button" class="gate-btn gate-btn--ghost" data-gate-action="rollback">
+              Seal Gate (Rollback)
             </button>
           </div>
 
-          <div class="sim-block sim-block--audit">
-            <div class="sim-block-bar">
-              <span class="sim-label">AUDIT LOG</span>
-              <span class="sim-label" id="sim-audit-seq">seq #041</span>
+          <!-- Live Audit Feed -->
+          <div class="audit-feed" aria-live="polite">
+            <div class="audit-feed__head">
+              <span>AUDIT TIMELINE</span>
+              <span id="audit-seq">seq #041</span>
             </div>
-            <ul class="audit-list" id="sim-audit-log" aria-live="polite">
-              <li class="audit-entry">
-                <span class="audit-tag">proposal.created</span>
-                <span class="audit-msg">
-                  support_agent v1 -&gt; v2 (10% canary) hash 9f4c...e2a1
-                </span>
-              </li>
-            </ul>
+            <div id="audit-entry" class="audit-feed__entry">
+              <span class="audit-op">proposal.created</span>
+              <span class="audit-detail">support_agent v1 -&gt; v2 (10% canary) hash 9f4c...e2a1</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="capabilities" class="section-block">
+    <!-- Section 2: Four Pillars of the Control Plane -->
+    <section class="section" id="pillars">
       <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">ARCHITECTURE</span>
-          <h2>Four Capabilities, One Control Plane</h2>
-          <p class="section-sub">
-            Every boundary is explicit: Flagsmith owns allocation, PostgreSQL
-            records immutable manifests and audit logs, and operator approval
-            gates every mutation.
+        <div class="section__head">
+          <span class="eyebrow-plain">ARCHITECTURE // FOUR PILLARS</span>
+          <h2>One Control Plane Across Every Boundary</h2>
+          <p>
+            No black-box routing. Flagsmith owns live allocation, PostgreSQL
+            records immutable manifests and audit logs, and human approval gates
+            every behavioural crossing.
           </p>
         </div>
 
-        <div class="cap-grid">
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="cap-index">01</span>
-              <span class="cap-paths">experiments/ backend/</span>
+        <div class="pillars-grid">
+          <article class="monolith-card">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <div class="monolith-card__top">
+              <span class="pillar-num">01</span>
+              <span class="pillar-path">experiments/ backend/</span>
             </div>
             <h3>Native Flagsmith Experiments</h3>
             <p>
               Multivariate flag <code>heimdall_support_agent_release</code>
               pins release UUIDs. Staging experiments are created disabled and
-              started only via a separate approved operation, using Flagsmith
+              started only via a separate approved operation using Flagsmith
               warehouses and identity evaluation.
             </p>
           </article>
 
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="cap-index">02</span>
-              <span class="cap-paths">backend/ apps/web/</span>
+          <article class="monolith-card">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <div class="monolith-card__top">
+              <span class="pillar-num">02</span>
+              <span class="pillar-path">backend/ apps/web/</span>
             </div>
             <h3>Governed Hash-Approval</h3>
             <p>
               Every rollout, experiment start, or rollback is a proposal with
               deterministic policy checks and a SHA-256 hash over the exact
-              change and observed upstream state. Approval re-reads state,
-              blocks on drift, and verifies by readback.
+              mutation and observed upstream state. Approval blocks on drift and
+              verifies by readback.
             </p>
           </article>
 
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="cap-index">03</span>
-              <span class="cap-paths">packages/sdk/ infrastructure/</span>
+          <article class="monolith-card">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <div class="monolith-card__top">
+              <span class="pillar-num">03</span>
+              <span class="pillar-path">packages/sdk/ infrastructure/</span>
             </div>
-            <h3>Self-Hosted Platform &amp; Python SDK</h3>
+            <h3>Self-Hosted Platform &amp; SDK</h3>
             <p>
               Runs via Docker Compose with self-hosted Flagsmith 2.295.2,
               PostgreSQL, FastAPI, and Next.js. The Python SDK resolves runtime
@@ -299,10 +230,12 @@ const description =
             </p>
           </article>
 
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="cap-index">04</span>
-              <span class="cap-paths">skills/flagsmith-agent-release/</span>
+          <article class="monolith-card">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <div class="monolith-card__top">
+              <span class="pillar-num">04</span>
+              <span class="pillar-path">skills/flagsmith-agent-release/</span>
             </div>
             <h3>Standalone Flagsmith CLI Skill</h3>
             <p>
@@ -315,99 +248,59 @@ const description =
       </div>
     </section>
 
-    <section id="evidence" class="section-block">
+    <!-- Section 3: Verified Evidence Ledger -->
+    <section class="section section--altar" id="evidence">
       <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">VERIFICATION LEDGER</span>
-          <h2>Verified Evidence Ledger (2026-11-29)</h2>
-          <p class="section-sub">
+        <div class="section__head">
+          <span class="eyebrow-plain">ALL-SEEING LEDGER // SNAPSHOT 2026-11-29</span>
+          <h2>Observed Evidence &amp; Open Gaps</h2>
+          <p>
             Recorded against local stack <code>heimdall-local</code> with
-            self-hosted Flagsmith 2.295.2. Identity evaluation counts verify
-            allocation only, never task outcomes.
+            self-hosted Flagsmith <code>2.295.2</code>. Identity evaluations
+            verify traffic allocation only, never LLM task outcomes.
           </p>
         </div>
 
         <div class="table-wrap">
-          <table class="evidence-table">
+          <table class="ledger-table">
             <thead>
               <tr>
-                <th scope="col">Capability / Flow</th>
-                <th scope="col">Observed Evidence</th>
-                <th scope="col">Open Gaps</th>
-                <th scope="col">Status</th>
+                <th>Capability / Flow</th>
+                <th>Observed Evidence</th>
+                <th>Open Gaps</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="col-flow">Stack Health</td>
-                <td>
-                  <code>make smoke</code> exit 0: migrations, API, web,
-                  Flagsmith experimentation, read-only warehouses, and SDK flag
-                  fetch with events disabled.
-                </td>
-                <td>
-                  <code>make seed</code> not yet implemented; Flagsmith objects
-                  onboarded via dashboard or API.
-                </td>
-                <td>
-                  <span class="badge badge--mint">Verified</span>
-                </td>
+                <td class="cell-title">Stack Health</td>
+                <td><code>make smoke</code> exit 0: migrations, API, web, Flagsmith experimentation, warehouses, read-only SDK fetch.</td>
+                <td><code>make seed</code> not yet implemented; Flagsmith objects onboarded via dashboard or API.</td>
+                <td><span class="tag tag--mint">Verified</span></td>
               </tr>
               <tr>
-                <td class="col-flow">Native Experiment</td>
-                <td>
-                  Experiment 1 created disabled, verified via GET-only reconcile
-                  (<code>mutation_replayed: false</code>), and started by
-                  separate approved operation; readback <code>running</code>.
-                  400 staging identities: 204 control, 196 treatment.
-                </td>
-                <td>
-                  LLM task outcomes, live SDK exposure and conversion events,
-                  and native experiment results not yet measured.
-                </td>
-                <td>
-                  <span class="badge badge--amber">Wiring Verified</span>
-                </td>
+                <td class="cell-title">Native Experiment</td>
+                <td>Experiment 1 created disabled, verified via GET-only reconcile (<code>mutation_replayed: false</code>), started via approved op (readback <code>running</code>; 400 staging identities: 204 control, 196 treatment).</td>
+                <td>LLM task outcomes, live SDK exposure/conversion events, and native experiment results not yet measured.</td>
+                <td><span class="tag tag--amber">Wiring Verified</span></td>
               </tr>
               <tr>
-                <td class="col-flow">10% Production Canary</td>
-                <td>
-                  Approved by exact SHA-256 hash; readback 90/10. 400 sample
-                  identities: 366 control, 34 treatment (8.5%).
-                </td>
-                <td>
-                  Live Release Inspector session preparing a proposal not yet
-                  recorded.
-                </td>
-                <td>
-                  <span class="badge badge--mint">Verified</span>
-                </td>
+                <td class="cell-title">10% Production Canary</td>
+                <td>Approved by exact SHA-256 hash; readback 90/10. 400 sample identities: 366 control, 34 treatment (8.5%).</td>
+                <td>Live Release Inspector session preparing a proposal not yet recorded.</td>
+                <td><span class="tag tag--mint">Verified</span></td>
               </tr>
               <tr>
-                <td class="col-flow">Rollback &amp; Audit</td>
-                <td>
-                  Separate approved operation restoring pre-canary snapshot;
-                  readback 100/0, 400 of 400 identities on control. Full audit
-                  timeline logged.
-                </td>
+                <td class="cell-title">Rollback &amp; Audit</td>
+                <td>Separate approved operation restoring pre-canary snapshot; readback 100/0, 400 of 400 identities on control. Full audit timeline logged.</td>
                 <td>None for operator-driven proposals.</td>
-                <td>
-                  <span class="badge badge--mint">Verified</span>
-                </td>
+                <td><span class="tag tag--mint">Verified</span></td>
               </tr>
               <tr>
-                <td class="col-flow">Standalone CLI Skill</td>
-                <td>
-                  Deterministic tests pass for inspect, plan, approve-by-hash,
-                  apply, and rollback proposal.
-                </td>
-                <td>
-                  Authenticated sandbox CLI run and live token benchmark not yet
-                  measured.
-                </td>
-                <td>
-                  <span class="badge badge--amber">Tests Only</span>
-                </td>
+                <td class="cell-title">Standalone CLI Skill</td>
+                <td>Deterministic tests pass for inspect, plan, approve-by-hash, apply, and rollback proposal.</td>
+                <td>Authenticated sandbox CLI run and live token benchmark not yet measured.</td>
+                <td><span class="tag tag--amber">Tests Only</span></td>
               </tr>
             </tbody>
           </table>
@@ -415,19 +308,25 @@ const description =
       </div>
     </section>
 
-    <section id="demo" class="section-block">
+    <!-- Section 4: Final Submission Demo -->
+    <section class="section" id="demo">
       <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">WALKTHROUGH</span>
-          <h2>Final Submission Demo</h2>
-          <p class="section-sub">
-            End-to-end walkthrough of release manifests, hash-approved mutations,
-            Flagsmith readback, and rollback.
+        <div class="section__head">
+          <span class="eyebrow-plain">FINAL SUBMISSION // WALKTHROUGH</span>
+          <h2>Watch the Control Plane in Action</h2>
+          <p>
+            End-to-end walkthrough of immutable release manifests,
+            hash-approved mutations, Flagsmith readback, and rollback.
           </p>
         </div>
 
-        <div class="video-frame">
-          <div class="video-ratio">
+        <div class="video-viewport">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+
+          <div class="video-frame">
             <iframe
               src="https://www.youtube-nocookie.com/embed/tHo0_PdxZ8I"
               title="Heimdall Final Submission Demo"
@@ -437,1113 +336,1018 @@ const description =
             ></iframe>
           </div>
           <div class="video-bar">
-            <span class="mono-meta">youtube-nocookie // 16:9</span>
-            <a
-              href="https://youtu.be/tHo0_PdxZ8I"
-              class="video-fallback"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open direct link: youtu.be/tHo0_PdxZ8I -&gt;
+            <span>youtube-nocookie // 16:9</span>
+            <a href="https://youtu.be/tHo0_PdxZ8I" rel="noopener noreferrer">
+              Open directly on YouTube: youtu.be/tHo0_PdxZ8I -&gt;
             </a>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="run" class="section-block">
+    <!-- Section 5: Run Locally -->
+    <section class="section section--altar" id="quickstart">
       <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">LOCAL STACK</span>
-          <h2>Run Locally</h2>
-          <p class="section-sub">
+        <div class="section__head">
+          <span class="eyebrow-plain">LOCAL OBSERVATORY // DOCKER COMPOSE</span>
+          <h2>Run the Stack Locally</h2>
+          <p>
             Requires Docker Compose v2, <code>python3</code>, <code>uv</code>,
-            <code>pnpm</code>, Node.js 22.15 or newer, and about 8 GB RAM for
-            Docker.
+            <code>pnpm</code>, Node.js 22.15+, and ~8 GB RAM for Docker.
           </p>
         </div>
 
-        <div class="terminal-card">
-          <div class="terminal-bar">
-            <span class="terminal-title">bash // loopback stack</span>
-            <button
-              type="button"
-              class="copy-btn"
-              id="copy-commands-btn"
-              aria-label="Copy local run commands"
-            >
-              Copy commands
-            </button>
+        <div class="terminal-box">
+          <div class="terminal-box__head">
+            <span>bash // loopback stack (web :3000, api :8002, flagsmith :8000)</span>
+            <button type="button" class="copy-btn" id="copy-quickstart">Copy commands</button>
           </div>
-          <pre class="terminal-pre" id="local-commands"><code><span class="term-step"># 1. Install dependencies and generate local config</span>
+          <pre class="terminal-code" id="quickstart-code"><code># 1. Install dependencies and create private local config
 make setup
 
-<span class="term-step"># 2. Start the self-hosted stack in process mode</span>
+# 2. Start the self-hosted stack in process mode
+set -a; source .env; set +a
 HEIMDALL_CONFIG_MODE=process make up
 
-<span class="term-step"># 3. Verify health, ports, and Flagsmith connectivity</span>
+# 3. Verify health, ports, and Flagsmith connectivity
 make doctor &amp;&amp; make smoke
 
-<span class="term-step"># 4. Open the operator console</span>
+# 4. Open the operator console
 http://localhost:3000</code></pre>
         </div>
       </div>
     </section>
 
-    <footer class="ledger-footer">
-      <div class="container footer-inner">
-        <div class="footer-left">
-          <span class="footer-brand">HEIMDALL</span>
-          <span class="footer-meta">MIT License</span>
-          <span class="footer-meta">Self-hosted Flagsmith 2.295.2</span>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="bifrost-hairline" aria-hidden="true"></div>
+      <div class="container footer__inner">
+        <div class="footer__left">
+          <span class="brand__text">HEIMDALL</span>
+          <span class="footer__meta">MIT License · Self-hosted Flagsmith 2.295.2 · 2026-11-29</span>
         </div>
-        <div class="footer-links">
-          <a href={`${base}/guide/`} class="footer-link">Guide</a>
-          <a
-            href={repoUrl}
-            class="footer-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub
-          </a>
+        <div class="footer__links">
+          <a href={`${base}/guide/`}>Guide</a>
+          <a href="https://youtu.be/tHo0_PdxZ8I" rel="noopener noreferrer">Demo Video</a>
+          <a href={REPO} rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
     </footer>
   </div>
 
-  <script is:inline>
-    (function () {
-      var pill = document.getElementById("sim-status-pill");
-      var splitText = document.getElementById("sim-split-text");
-      var barControl = document.getElementById("sim-bar-control");
-      var barTreatment = document.getElementById("sim-bar-treatment");
-      var identitiesEl = document.getElementById("sim-identities");
-      var reconcileEl = document.getElementById("sim-reconcile");
-      var auditLog = document.getElementById("sim-audit-log");
-      var auditSeq = document.getElementById("sim-audit-seq");
-      var buttons = document.querySelectorAll("[data-sim-action]");
+  <script>
+    // 1. Bifrost Observatory Canvas (Asgardian Astrolabe + Live Split Beam)
+    (() => {
+      const canvas = document.getElementById("bifrost-canvas") as HTMLCanvasElement | null;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-      var seq = 41;
-      var states = {
-        canary: {
-          pillText: "verified: canary_10_active",
-          pillClass: "status-pill status-pill--mint",
-          split: "90% control / 10% treatment",
-          controlPct: "90%",
-          treatmentPct: "10%",
-          identities: "366 control / 34 treatment (8.5%)",
-          reconcile: "readback matched",
-          auditTag: "operation.approved",
-          auditMsg: "hash 9f4c...e2a1 approved -> 90/10 readback verified"
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let mode: "sealed" | "canary" | "drift" = "sealed";
+      let mouseX = 0.5;
+      let mouseY = 0.5;
+      let active = true;
+      let raf = 0;
+      let t = 0;
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          mouseX = e.clientX / Math.max(1, window.innerWidth);
+          mouseY = e.clientY / Math.max(1, window.innerHeight);
         },
-        drift: {
-          pillText: "blocked: drift_detected",
-          pillClass: "status-pill status-pill--coral",
-          split: "upstream mismatch (needs_reconciliation)",
-          controlPct: "100%",
-          treatmentPct: "0%",
-          identities: "re-read blocked before mutation",
-          reconcile: "needs_reconciliation (GET-only, mutation_replayed: false)",
-          auditTag: "reconcile.blocked",
-          auditMsg: "drift_detected on re-read; GET-only reconcile, mutation_replayed: false"
-        },
-        rollback: {
-          pillText: "verified: rollback_100_control",
-          pillClass: "status-pill status-pill--teal",
-          split: "100% control / 0% treatment",
-          controlPct: "100%",
-          treatmentPct: "0%",
-          identities: "400 control / 0 treatment",
-          reconcile: "snapshot restored",
-          auditTag: "rollback.verified",
-          auditMsg: "rollback hash a18d...40c9 approved -> 400 / 400 control"
+        { passive: true }
+      );
+
+      // Stars
+      const stars = Array.from({ length: 70 }, (_, i) => ({
+        x: ((i * 137.5) % 100) / 100,
+        y: ((i * 293.3) % 100) / 100,
+        r: (i % 3) * 0.55 + 0.5,
+        a: ((i * 19) % 50) / 100 + 0.15,
+      }));
+
+      const draw = () => {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Deep cosmos radial glow
+        const cx = w * (w > 900 ? 0.68 : 0.5) + (mouseX - 0.5) * 24;
+        const cy = h * 0.48 + (mouseY - 0.5) * 18;
+
+        const glowColor =
+          mode === "drift"
+            ? "rgba(245, 158, 11, 0.14)"
+            : mode === "canary"
+              ? "rgba(34, 211, 238, 0.16)"
+              : "rgba(229, 184, 75, 0.12)";
+
+        const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.55);
+        grad.addColorStop(0, glowColor);
+        grad.addColorStop(1, "rgba(5, 7, 12, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Starfield
+        for (const s of stars) {
+          ctx.fillStyle = `rgba(243, 244, 246, ${s.a})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
         }
+
+        // Astrolabe concentric rings
+        const baseR = Math.min(w, h) * (w > 900 ? 0.36 : 0.42);
+        const ringColor = mode === "drift" ? "#F59E0B" : "#E5B84B";
+        const speed = mode === "canary" ? 0.45 : mode === "drift" ? 0.12 : 0.22;
+        const angle = reduced ? 0.4 : t * speed;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Outer etched ring
+        ctx.rotate(angle * 0.4);
+        ctx.strokeStyle = "rgba(229, 184, 75, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([8, 10]);
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR * 1.18, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Tick marks
+        ctx.setLineDash([]);
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2;
+          const r1 = baseR * 1.06;
+          const r2 = baseR * (i % 3 === 0 ? 1.13 : 1.09);
+          ctx.strokeStyle = i % 3 === 0 ? "rgba(229, 184, 75, 0.45)" : "rgba(229, 184, 75, 0.18)";
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+          ctx.stroke();
+        }
+
+        // Counter-rotating Bifrost ring
+        ctx.rotate(-angle * 1.1);
+        ctx.strokeStyle = mode === "drift" ? "rgba(245, 158, 11, 0.55)" : "rgba(34, 211, 238, 0.4)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([28, 12, 6, 12]);
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR * 0.88, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner diamond / runic octagon
+        ctx.rotate(angle * 0.7);
+        ctx.setLineDash([]);
+        ctx.strokeStyle = ringColor;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const px = Math.cos(a) * baseR * 0.68;
+          const py = Math.sin(a) * baseR * 0.68;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // Bifrost split beam when canary is active
+        if (mode === "canary") {
+          ctx.globalAlpha = 0.65;
+          ctx.strokeStyle = "#22D3EE";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 1.3, 0);
+          ctx.lineTo(baseR * 1.3, -baseR * 0.12);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#E5B84B";
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 1.3, 0);
+          ctx.lineTo(baseR * 1.3, baseR * 0.22);
+          ctx.stroke();
+        }
+
+        ctx.restore();
       };
 
-      function applyState(key) {
-        var s = states[key];
-        if (!s || !pill) return;
-        seq += 1;
-        pill.textContent = s.pillText;
-        pill.className = s.pillClass;
-        splitText.textContent = s.split;
-        barControl.style.width = s.controlPct;
-        barTreatment.style.width = s.treatmentPct;
-        identitiesEl.textContent = s.identities;
-        reconcileEl.textContent = s.reconcile;
-        auditSeq.textContent = "seq #0" + seq;
+      const loop = () => {
+        if (!active) return;
+        t += 0.016;
+        draw();
+        if (!reduced) raf = requestAnimationFrame(loop);
+      };
 
-        var li = document.createElement("li");
-        li.className = "audit-entry";
-        var tag = document.createElement("span");
-        tag.className = "audit-tag";
-        tag.textContent = s.auditTag;
-        var msg = document.createElement("span");
-        msg.className = "audit-msg";
-        msg.textContent = s.auditMsg;
-        li.appendChild(tag);
-        li.appendChild(msg);
-        auditLog.prepend(li);
-        while (auditLog.children.length > 3) {
-          auditLog.removeChild(auditLog.lastChild);
+      const io = new IntersectionObserver(([entry]) => {
+        active = entry.isIntersecting;
+        if (active) {
+          cancelAnimationFrame(raf);
+          loop();
+        } else {
+          cancelAnimationFrame(raf);
         }
+      });
+      io.observe(canvas);
+      draw();
 
-        buttons.forEach(function (btn) {
-          btn.setAttribute(
-            "aria-pressed",
-            btn.getAttribute("data-sim-action") === key ? "true" : "false"
-          );
-        });
-      }
+      // Expose mode setter for the Gatekeeper Simulator
+      (window as any).__setBifrostMode = (next: "sealed" | "canary" | "drift") => {
+        mode = next;
+        if (reduced) draw();
+      };
+    })();
 
-      buttons.forEach(function (btn) {
-        btn.setAttribute("aria-pressed", "false");
-        btn.addEventListener("click", function () {
-          applyState(btn.getAttribute("data-sim-action"));
+    // 2. Interactive Gatekeeper Simulator
+    (() => {
+      const pill = document.getElementById("gate-status-pill");
+      const split = document.getElementById("aperture-split");
+      const beamCtrl = document.getElementById("beam-control");
+      const beamTreat = document.getElementById("beam-treatment");
+      const counts = document.getElementById("sample-counts");
+      const reconcile = document.getElementById("reconcile-state");
+      const auditSeq = document.getElementById("audit-seq");
+      const auditEntry = document.getElementById("audit-entry");
+      if (!pill || !split || !beamCtrl || !beamTreat || !counts || !reconcile || !auditSeq || !auditEntry) return;
+
+      const states = {
+        canary: {
+          mode: "canary" as const,
+          pillText: "active: canary_10_percent",
+          pillClass: "status-pill status-pill--mint",
+          splitText: "90% control / 10% treatment",
+          ctrlW: "90%",
+          treatW: "10%",
+          countsText: "400 sample identities: 366 control / 34 treatment (8.5%)",
+          reconcileText: "readback: 90/10 verified",
+          seq: "seq #042",
+          op: "operation.approved",
+          detail: "hash 9f4c...e2a1 approved -> Flagsmith readback 90/10 verified",
+        },
+        drift: {
+          mode: "drift" as const,
+          pillText: "blocked: needs_reconciliation",
+          pillClass: "status-pill status-pill--amber",
+          splitText: "upstream drift detected",
+          ctrlW: "100%",
+          treatW: "0%",
+          countsText: "400 sample identities: mutation blocked before apply",
+          reconcileText: "GET-only reconcile: mutation_replayed=false",
+          seq: "seq #043",
+          op: "policy.drift_blocked",
+          detail: "observed Flagsmith state diverged from snapshot; zero replay",
+        },
+        rollback: {
+          mode: "sealed" as const,
+          pillText: "sealed: rollback_verified",
+          pillClass: "status-pill status-pill--ready",
+          splitText: "100% control / 0% treatment",
+          ctrlW: "100%",
+          treatW: "0%",
+          countsText: "400 sample identities: 400 control / 0 treatment",
+          reconcileText: "readback: 100/0 snapshot restored",
+          seq: "seq #044",
+          op: "rollback.verified",
+          detail: "pre-canary snapshot restored via separate approved op",
+        },
+      };
+
+      document.querySelectorAll("[data-gate-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const action = btn.getAttribute("data-gate-action") as keyof typeof states;
+          const s = states[action];
+          if (!s) return;
+          pill.textContent = s.pillText;
+          pill.className = s.pillClass;
+          split.textContent = s.splitText;
+          beamCtrl.style.width = s.ctrlW;
+          beamTreat.style.width = s.treatW;
+          counts.textContent = s.countsText;
+          reconcile.textContent = s.reconcileText;
+          auditSeq.textContent = s.seq;
+          auditEntry.innerHTML = `<span class="audit-op">${s.op}</span> <span class="audit-detail">${s.detail}</span>`;
+          if (typeof (window as any).__setBifrostMode === "function") {
+            (window as any).__setBifrostMode(s.mode);
+          }
         });
       });
 
-      var copyBtn = document.getElementById("copy-commands-btn");
-      if (copyBtn && navigator.clipboard) {
-        copyBtn.addEventListener("click", function () {
-          var text = [
-            "make setup",
-            "HEIMDALL_CONFIG_MODE=process make up",
-            "make doctor && make smoke",
-            "http://localhost:3000"
-          ].join("\n");
-          navigator.clipboard.writeText(text).then(function () {
-            copyBtn.textContent = "Copied";
-            setTimeout(function () {
-              copyBtn.textContent = "Copy commands";
-            }, 1800);
-          });
-        });
-      }
+      // Copy quickstart
+      const copyBtn = document.getElementById("copy-quickstart");
+      const codeEl = document.getElementById("quickstart-code");
+      copyBtn?.addEventListener("click", async () => {
+        if (!codeEl) return;
+        try {
+          await navigator.clipboard.writeText(codeEl.textContent || "");
+          copyBtn.textContent = "Copied";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy commands";
+          }, 1800);
+        } catch {
+          copyBtn.textContent = "Select & copy";
+        }
+      });
     })();
   </script>
 </Landing>
 
 <style is:global>
   :root {
-    --bg-obsidian: #0b0f14;
-    --bg-surface: #121821;
-    --bg-elevated: #18202c;
-    --hairline: #1f2937;
-    --text-primary: #f3f4f6;
-    --text-muted: #9ca3af;
-    --signal-teal: #14b8a6;
-    --verified-mint: #34d399;
-    --drift-amber: #f59e0b;
-    --alert-coral: #f87171;
-    --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-    --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --cosmos: #05070c;
+    --altar: #0b0f19;
+    --elevated: #111827;
+    --gold: #e5b84b;
+    --gold-bright: #fde68a;
+    --gold-dim: #9a7424;
+    --cyan: #22d3ee;
+    --mint: #34d399;
+    --amber: #f59e0b;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --border: rgba(229, 184, 75, 0.22);
   }
 
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
+  * { box-sizing: border-box; }
   html {
-    background-color: var(--bg-obsidian);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
-    line-height: 1.6;
     scroll-behavior: smooth;
+    background: var(--cosmos);
+    color: var(--text);
   }
-
   body {
     margin: 0;
-    background-color: var(--bg-obsidian);
-    color: var(--text-primary);
+    padding: 0;
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
     overflow-x: hidden;
   }
-
-  a {
-    color: inherit;
+  code, pre {
+    font-family: "JetBrains Mono", monospace;
   }
-
-  a:focus-visible,
-  button:focus-visible {
-    outline: 2px solid var(--signal-teal);
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--cyan);
     outline-offset: 2px;
-  }
-
-  code {
-    font-family: var(--font-mono);
-    font-size: 0.875em;
-    color: var(--text-primary);
-    background: var(--bg-elevated);
-    padding: 0.125rem 0.375rem;
-    border: 1px solid var(--hairline);
-    border-radius: 3px;
   }
 
   .container {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 1rem;
+    padding: 0 1.25rem;
   }
 
-  @media (min-width: 768px) {
-    .container {
-      padding: 0 2rem;
-    }
+  /* Corner brackets */
+  .corner {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--gold);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+  .bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+  .br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  /* Bifrost thin prismatic hairline */
+  .bifrost-hairline {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(
+      90deg,
+      rgba(229, 184, 75, 0.08) 0%,
+      rgba(229, 184, 75, 0.6) 28%,
+      rgba(34, 211, 238, 0.75) 52%,
+      rgba(52, 211, 153, 0.6) 74%,
+      rgba(229, 184, 75, 0.08) 100%
+    );
   }
 
-  /* Command Rail */
-  .command-rail {
+  /* Top Command Rail */
+  .rail {
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(11, 15, 20, 0.94);
-    border-bottom: 1px solid var(--hairline);
-    backdrop-filter: blur(8px);
+    background: rgba(5, 7, 12, 0.92);
+    backdrop-filter: blur(10px);
   }
-
-  .rail-inner {
+  .rail__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.65rem 1.25rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 64px;
-    flex-wrap: wrap;
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
+    gap: 1rem;
   }
-
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.65rem;
     text-decoration: none;
+    color: var(--text);
     min-height: 44px;
   }
-
-  .brand-wordmark {
-    font-family: var(--font-display);
+  .brand__text {
+    font-family: "Cinzel", serif;
     font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: 0.08em;
-    color: var(--text-primary);
+    font-size: 1.05rem;
+    letter-spacing: 0.14em;
+    color: var(--gold);
   }
-
-  .rail-nav {
+  .rail__links {
     display: none;
-    align-items: center;
-    gap: 0.25rem;
+    gap: 1.5rem;
   }
-
-  @media (min-width: 768px) {
-    .rail-nav {
-      display: flex;
-    }
-  }
-
-  .rail-link {
+  .rail__links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 0.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--text-muted);
-    text-decoration: none;
-    border-radius: 4px;
-    transition: color 0.15s ease, background-color 0.15s ease;
   }
-
-  .rail-link:hover {
-    color: var(--text-primary);
-    background: var(--bg-surface);
-  }
-
-  .rail-actions {
+  .rail__links a:hover { color: var(--gold); }
+  .rail__actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
   }
-
-  .rail-guide,
-  .rail-github {
+  .btn-rail-gold, .btn-rail-ghost {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     min-height: 44px;
-    padding: 0 0.875rem;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    padding: 0 0.9rem;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 0.86rem;
     font-weight: 600;
     text-decoration: none;
-    border-radius: 4px;
   }
-
-  .rail-guide {
-    background: var(--signal-teal);
-    color: var(--bg-obsidian);
+  .btn-rail-gold {
+    background: var(--gold);
+    color: #05070c;
   }
-
-  .rail-guide:hover {
-    background: #2dd4bf;
+  .btn-rail-gold:hover { background: var(--gold-bright); }
+  .btn-rail-ghost {
+    border: 1px solid var(--border);
+    color: var(--text);
   }
+  .btn-rail-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
 
-  .rail-github {
-    border: 1px solid var(--hairline);
-    background: var(--bg-surface);
-    color: var(--text-primary);
-  }
-
-  .rail-github:hover {
-    background: var(--bg-elevated);
+  @media (min-width: 860px) {
+    .rail__links { display: flex; }
   }
 
   /* Hero */
-  .hero-section {
-    padding: 2.5rem 0 3.5rem;
-    border-bottom: 1px solid var(--hairline);
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 3.5rem 0 4.5rem;
+    border-bottom: 1px solid var(--border);
   }
-
-  @media (min-width: 1024px) {
-    .hero-section {
-      padding: 4rem 0 4.5rem;
-    }
+  .bifrost-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
-
-  .hero-grid {
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 25% 50%, rgba(5, 7, 12, 0.35), rgba(5, 7, 12, 0.86) 80%);
+    pointer-events: none;
+  }
+  .hero__grid {
+    position: relative;
+    z-index: 2;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-    align-items: start;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: center;
   }
-
-  @media (min-width: 1024px) {
-    .hero-grid {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 2.5rem;
+  @media (min-width: 980px) {
+    .hero { padding: 4.5rem 0 5.5rem; }
+    .hero__grid {
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 3rem;
     }
   }
 
-  .eyebrow-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    background: rgba(11, 15, 25, 0.85);
+    padding: 0.35rem 0.7rem;
     margin-bottom: 1.25rem;
   }
-
-  .mono-tag {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
-    background: var(--bg-surface);
-    border: 1px solid var(--hairline);
-    padding: 0.25rem 0.625rem;
-    border-radius: 3px;
-  }
-
-  .mono-tag--mint {
-    color: var(--verified-mint);
-    border-color: rgba(52, 211, 153, 0.35);
+  .eyebrow__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
   }
 
   h1 {
-    font-family: var(--font-display);
-    font-size: clamp(2.125rem, 4.5vw, 3.25rem);
+    font-family: "Cinzel", serif;
     font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-    margin: 0 0 1.25rem;
-    color: var(--text-primary);
+    font-size: clamp(2.35rem, 5.2vw, 3.85rem);
+    line-height: 1.06;
+    letter-spacing: 0.03em;
+    margin: 0 0 1.15rem;
   }
+  .gold-text { color: var(--gold); }
 
-  .hero-lead {
-    font-size: 1.0625rem;
-    color: var(--text-muted);
+  .hero__lead {
+    font-size: 1.05rem;
+    color: #d1d5db;
+    max-width: 36rem;
     margin: 0 0 1.75rem;
-    max-width: 58ch;
   }
 
-  .cta-row {
+  .hero__cta {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-bottom: 2rem;
+    margin-bottom: 2.25rem;
   }
-
-  .btn {
+  .btn-gold, .btn-outline {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     min-height: 44px;
-    padding: 0 1.125rem;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
+    padding: 0.65rem 1.25rem;
+    font-family: "Space Grotesk", sans-serif;
     font-weight: 600;
+    font-size: 0.95rem;
     text-decoration: none;
-    border-radius: 4px;
-    border: 1px solid transparent;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: #05070c;
+  }
+  .btn-gold:hover { background: var(--gold-bright); }
+  .btn-outline {
+    border: 1px solid var(--border);
+    background: rgba(11, 15, 25, 0.75);
+    color: var(--text);
+  }
+  .btn-outline:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
   }
 
-  .btn-primary {
-    background: var(--signal-teal);
-    color: var(--bg-obsidian);
-  }
-
-  .btn-primary:hover {
-    background: #2dd4bf;
-  }
-
-  .btn-secondary {
-    background: var(--bg-surface);
-    border-color: var(--hairline);
-    color: var(--text-primary);
-  }
-
-  .btn-secondary:hover {
-    background: var(--bg-elevated);
-  }
-
-  .btn-ghost {
-    background: transparent;
-    border-color: var(--hairline);
-    color: var(--text-muted);
-  }
-
-  .btn-ghost:hover {
-    color: var(--text-primary);
-    background: var(--bg-surface);
-  }
-
-  .hero-specs {
+  .hero__invariants {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
     margin: 0;
     padding-top: 1.25rem;
-    border-top: 1px solid var(--hairline);
+    border-top: 1px solid var(--border);
   }
-
-  @media (min-width: 640px) {
-    .hero-specs {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  .hero__invariants dt {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.07em;
+    color: var(--gold);
+    margin-bottom: 0.2rem;
   }
-
-  .spec-item dt {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--signal-teal);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.25rem;
-  }
-
-  .spec-item dd {
+  .hero__invariants dd {
     margin: 0;
-    font-size: 0.875rem;
-    color: var(--text-muted);
+    font-size: 0.85rem;
+    color: var(--muted);
   }
 
-  /* Simulator Panel */
-  .simulator-panel {
-    background: var(--bg-surface);
-    border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 1.125rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
+  /* Gatekeeper Simulator Console */
+  .gate-console {
+    position: relative;
+    background: rgba(11, 15, 25, 0.92);
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
   }
-
-  .sim-header {
+  .gate-console__head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
+    margin-bottom: 1rem;
   }
-
-  .sim-kicker {
+  .mono-label {
     display: block;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
     letter-spacing: 0.08em;
-    color: var(--signal-teal);
-    margin-bottom: 0.125rem;
+    color: var(--gold);
   }
-
-  .sim-title {
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin: 0;
+  .gate-console__head h2 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.05rem;
+    margin: 0.15rem 0 0;
   }
-
   .status-pill {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.25rem 0.625rem;
-    border-radius: 3px;
-    border: 1px solid var(--hairline);
-    background: var(--bg-elevated);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.74rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid;
   }
-
   .status-pill--ready {
-    color: var(--drift-amber);
-    border-color: rgba(245, 158, 11, 0.4);
+    color: var(--gold);
+    border-color: rgba(229, 184, 75, 0.45);
+    background: rgba(229, 184, 75, 0.08);
   }
-
   .status-pill--mint {
-    color: var(--verified-mint);
-    border-color: rgba(52, 211, 153, 0.4);
+    color: var(--mint);
+    border-color: rgba(52, 211, 153, 0.45);
+    background: rgba(52, 211, 153, 0.1);
+  }
+  .status-pill--amber {
+    color: var(--amber);
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.1);
   }
 
-  .status-pill--coral {
-    color: var(--alert-coral);
-    border-color: rgba(248, 113, 113, 0.45);
+  .aperture-bar {
+    background: var(--cosmos);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.8rem;
+    margin-bottom: 0.85rem;
   }
-
-  .status-pill--teal {
-    color: var(--signal-teal);
-    border-color: rgba(20, 184, 166, 0.45);
-  }
-
-  .sim-block {
-    background: var(--bg-obsidian);
-    border: 1px solid var(--hairline);
-    border-radius: 4px;
-    padding: 0.75rem;
-  }
-
-  .sim-block-bar {
+  .aperture-bar__meta, .aperture-bar__counts {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .mono-gold { color: var(--gold); font-weight: 500; }
+  .mono-cyan { color: var(--cyan); }
+  .beam-track {
+    display: flex;
+    height: 8px;
+    background: #161e2e;
+    margin: 0.55rem 0;
+    overflow: hidden;
+  }
+  .beam-control {
+    background: var(--gold);
+    transition: width 240ms ease;
+  }
+  .beam-treatment {
+    background: var(--cyan);
+    transition: width 240ms ease;
   }
 
-  .sim-label {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
+  .manifest-box {
+    background: var(--cosmos);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 0.9rem;
   }
-
-  .sim-hash,
-  .sim-split {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--signal-teal);
+  .manifest-box__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
   }
-
-  .diff-code {
+  .manifest-code {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    padding: 0.75rem 0.8rem;
+    font-size: 0.76rem;
     line-height: 1.5;
+    color: #e5e7eb;
     overflow-x: auto;
   }
 
-  .diff-code code {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-size: inherit;
-  }
-
-  .diff-ctx {
-    color: var(--text-muted);
-  }
-
-  .diff-del {
-    color: var(--alert-coral);
-  }
-
-  .diff-add {
-    color: var(--verified-mint);
-  }
-
-  .split-bar {
-    display: flex;
-    height: 10px;
-    width: 100%;
-    background: var(--bg-elevated);
-    border-radius: 2px;
-    overflow: hidden;
-    margin-bottom: 0.625rem;
-  }
-
-  .split-control {
-    background: #374151;
-    transition: width 0.2s ease;
-  }
-
-  .split-treatment {
-    background: var(--signal-teal);
-    transition: width 0.2s ease;
-  }
-
-  .sim-metrics {
+  .gate-controls {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
     gap: 0.5rem;
+    margin-bottom: 0.85rem;
   }
-
-  @media (min-width: 520px) {
-    .sim-metrics {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  @media (min-width: 560px) {
+    .gate-controls { grid-template-columns: repeat(3, 1fr); }
   }
-
-  .metric-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-  }
-
-  .metric-label {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    color: var(--text-muted);
-  }
-
-  .metric-value {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-primary);
-  }
-
-  .sim-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
-  }
-
-  @media (min-width: 540px) {
-    .sim-controls {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .sim-btn {
+  .gate-btn {
     min-height: 44px;
-    padding: 0.5rem 0.625rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    font-family: "Space Grotesk", sans-serif;
     font-weight: 600;
-    border-radius: 4px;
-    border: 1px solid var(--hairline);
+    font-size: 0.8rem;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    border: 1px solid transparent;
+    transition: background 150ms ease, border-color 150ms ease;
   }
-
-  .sim-btn--primary {
-    background: rgba(20, 184, 166, 0.15);
-    border-color: rgba(20, 184, 166, 0.5);
-    color: var(--signal-teal);
+  .gate-btn--primary {
+    background: rgba(34, 211, 238, 0.14);
+    border-color: rgba(34, 211, 238, 0.45);
+    color: var(--cyan);
   }
-
-  .sim-btn--primary:hover,
-  .sim-btn--primary[aria-pressed="true"] {
-    background: var(--signal-teal);
-    color: var(--bg-obsidian);
-  }
-
-  .sim-btn--amber {
+  .gate-btn--primary:hover { background: rgba(34, 211, 238, 0.24); }
+  .gate-btn--amber {
     background: rgba(245, 158, 11, 0.12);
     border-color: rgba(245, 158, 11, 0.45);
-    color: var(--drift-amber);
+    color: var(--amber);
   }
-
-  .sim-btn--amber:hover,
-  .sim-btn--amber[aria-pressed="true"] {
-    background: var(--drift-amber);
-    color: var(--bg-obsidian);
+  .gate-btn--amber:hover { background: rgba(245, 158, 11, 0.22); }
+  .gate-btn--ghost {
+    background: rgba(229, 184, 75, 0.1);
+    border-color: rgba(229, 184, 75, 0.35);
+    color: var(--gold);
   }
+  .gate-btn--ghost:hover { background: rgba(229, 184, 75, 0.2); }
 
-  .sim-btn--neutral {
-    background: var(--bg-elevated);
-    color: var(--text-primary);
+  .audit-feed {
+    background: var(--cosmos);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.65rem 0.8rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.74rem;
   }
-
-  .sim-btn--neutral:hover,
-  .sim-btn--neutral[aria-pressed="true"] {
-    background: #283344;
-    border-color: var(--text-muted);
-  }
-
-  .audit-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-  }
-
-  .audit-entry {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.4;
-  }
-
-  .audit-tag {
-    color: var(--verified-mint);
-    flex-shrink: 0;
-  }
-
-  .audit-msg {
-    color: var(--text-muted);
-  }
-
-  /* Sections */
-  .section-block {
-    padding: 3.5rem 0;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .section-head {
-    margin-bottom: 2rem;
-    max-width: 66ch;
-  }
-
-  .section-kicker {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    color: var(--signal-teal);
-    margin-bottom: 0.375rem;
-  }
-
-  h2 {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 700;
-    margin: 0 0 0.625rem;
-    letter-spacing: -0.01em;
-  }
-
-  .section-sub {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.96875rem;
-  }
-
-  /* Capabilities Grid */
-  .cap-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    border: 1px solid var(--hairline);
-    border-radius: 6px;
-    overflow: hidden;
-    background: var(--hairline);
-    gap: 1px;
-  }
-
-  @media (min-width: 768px) {
-    .cap-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .cap-card {
-    background: var(--bg-surface);
-    padding: 1.5rem;
-  }
-
-  .cap-top {
+  .audit-feed__head {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
   }
+  .audit-op { color: var(--mint); margin-right: 0.4rem; }
+  .audit-detail { color: #d1d5db; }
 
-  .cap-index {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--signal-teal);
-    font-weight: 600;
+  /* Sections */
+  .section {
+    padding: 4.25rem 0;
   }
-
-  .cap-paths {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-muted);
+  .section--altar {
+    background: var(--altar);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
   }
-
-  .cap-card h3 {
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin: 0 0 0.5rem;
+  .section__head {
+    max-width: 44rem;
+    margin-bottom: 2.25rem;
   }
-
-  .cap-card p {
+  .eyebrow-plain {
+    display: block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .section__head h2 {
+    font-family: "Cinzel", serif;
+    font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+    margin: 0 0 0.65rem;
+    letter-spacing: 0.02em;
+  }
+  .section__head p {
+    color: var(--muted);
     margin: 0;
-    font-size: 0.9375rem;
-    color: var(--text-muted);
   }
 
-  /* Evidence Ledger Table */
-  .table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    border: 1px solid var(--hairline);
-    border-radius: 6px;
-    background: var(--bg-surface);
+  /* Pillars 2x2 */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
-
-  .evidence-table {
-    width: 100%;
-    min-width: 680px;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: 0.875rem;
+  @media (min-width: 760px) {
+    .pillars-grid { grid-template-columns: 1fr 1fr; }
   }
-
-  .evidence-table th {
-    background: var(--bg-elevated);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    padding: 0.875rem 1rem;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .evidence-table td {
-    padding: 1rem;
-    border-bottom: 1px solid var(--hairline);
-    vertical-align: top;
-    color: var(--text-muted);
-  }
-
-  .evidence-table tbody tr:last-child td {
-    border-bottom: none;
-  }
-
-  .col-flow {
-    font-family: var(--font-display);
-    font-weight: 600;
-    color: var(--text-primary) !important;
-    white-space: nowrap;
-  }
-
-  .badge {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.2rem 0.5rem;
-    border-radius: 3px;
-    white-space: nowrap;
-  }
-
-  .badge--mint {
-    color: var(--verified-mint);
-    background: rgba(52, 211, 153, 0.12);
-    border: 1px solid rgba(52, 211, 153, 0.35);
-  }
-
-  .badge--amber {
-    color: var(--drift-amber);
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.35);
-  }
-
-  /* Demo Video */
-  .video-frame {
-    border: 1px solid var(--hairline);
-    border-radius: 6px;
-    overflow: hidden;
-    background: var(--bg-surface);
-  }
-
-  .video-ratio {
+  .monolith-card {
     position: relative;
+    background: var(--altar);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+  }
+  .monolith-card__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.76rem;
+    margin-bottom: 0.85rem;
+  }
+  .pillar-num { color: var(--gold); font-weight: 500; }
+  .pillar-path { color: var(--cyan); }
+  .monolith-card h3 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.15rem;
+    margin: 0 0 0.55rem;
+  }
+  .monolith-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .monolith-card code {
+    color: var(--gold-bright);
+    font-size: 0.84em;
+  }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    background: var(--cosmos);
+  }
+  .ledger-table {
     width: 100%;
-    padding-top: 56.25%;
+    border-collapse: collapse;
+    min-width: 680px;
+    text-align: left;
+  }
+  .ledger-table th {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(229, 184, 75, 0.04);
+  }
+  .ledger-table td {
+    padding: 0.95rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: top;
+    font-size: 0.9rem;
+    color: #d1d5db;
+  }
+  .ledger-table tr:last-child td { border-bottom: none; }
+  .cell-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .tag {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .tag--mint {
+    color: var(--mint);
+    border-color: rgba(52, 211, 153, 0.45);
+    background: rgba(52, 211, 153, 0.1);
+  }
+  .tag--amber {
+    color: var(--amber);
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.1);
+  }
+
+  /* Video */
+  .video-viewport {
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--altar);
+    padding: 0.75rem;
+  }
+  .video-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
     background: #000;
   }
-
-  .video-ratio iframe {
+  .video-frame iframe {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     border: 0;
   }
-
   .video-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.625rem 1rem;
-    border-top: 1px solid var(--hairline);
+    padding: 0.75rem 0.25rem 0.25rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
   }
-
-  .mono-meta {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-muted);
-  }
-
-  .video-fallback {
+  .video-bar a {
+    color: var(--cyan);
+    text-decoration: none;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--signal-teal);
-    text-decoration: none;
   }
+  .video-bar a:hover { text-decoration: underline; }
 
-  .video-fallback:hover {
-    text-decoration: underline;
+  /* Quickstart */
+  .terminal-box {
+    border: 1px solid var(--border);
+    background: var(--cosmos);
   }
-
-  /* Terminal */
-  .terminal-card {
-    border: 1px solid var(--hairline);
-    border-radius: 6px;
-    background: var(--bg-surface);
-    overflow: hidden;
-  }
-
-  .terminal-bar {
+  .terminal-box__head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.5rem 1rem;
-    background: var(--bg-elevated);
-    border-bottom: 1px solid var(--hairline);
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.76rem;
+    color: var(--muted);
   }
-
-  .terminal-title {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-muted);
-  }
-
   .copy-btn {
     min-height: 44px;
-    padding: 0 0.875rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    padding: 0 0.85rem;
+    background: rgba(229, 184, 75, 0.1);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 0.8rem;
     font-weight: 600;
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    border: 1px solid var(--hairline);
-    border-radius: 4px;
     cursor: pointer;
   }
-
-  .copy-btn:hover {
-    border-color: var(--signal-teal);
-    color: var(--signal-teal);
-  }
-
-  .terminal-pre {
+  .copy-btn:hover { background: rgba(229, 184, 75, 0.2); }
+  .terminal-code {
     margin: 0;
-    padding: 1.25rem;
-    overflow-x: auto;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
+    padding: 1.1rem 1rem;
+    font-size: 0.84rem;
     line-height: 1.6;
-    background: var(--bg-obsidian);
-  }
-
-  .terminal-pre code {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-size: inherit;
-  }
-
-  .term-step {
-    color: var(--text-muted);
+    color: #e5e7eb;
+    overflow-x: auto;
   }
 
   /* Footer */
-  .ledger-footer {
-    padding: 2rem 0;
+  .footer {
+    background: var(--cosmos);
   }
-
-  .footer-inner {
+  .footer__inner {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.75rem;
   }
-
-  .footer-left {
+  .footer__left {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem;
   }
-
-  .footer-brand {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    font-size: 0.875rem;
+  .footer__meta {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
   }
-
-  .footer-meta {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-muted);
-  }
-
-  .footer-links {
+  .footer__links {
     display: flex;
-    gap: 1rem;
+    gap: 1.25rem;
   }
-
-  .footer-link {
+  .footer__links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 0.88rem;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--signal-teal);
-    text-decoration: none;
   }
-
-  .footer-link:hover {
-    text-decoration: underline;
-  }
+  .footer__links a:hover { color: var(--gold); }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    .split-control,
-    .split-treatment,
-    .rail-link,
-    .btn,
-    .sim-btn {
-      transition: none;
-    }
+    html { scroll-behavior: auto; }
+    .beam-control, .beam-treatment { transition: none; }
   }
 </style>
