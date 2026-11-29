@@ -16,6 +16,25 @@ Toggle Wars (Flagsmith / WeMakeDevs), deadline **2026-11-29 20:00 IST**. One pro
 - `infrastructure/flagsmith/`, Compose and `scripts/`: W1, setup, bootstrap, smoke and commands.
 - `contracts/`, root config/docs: lead owns shared interfaces and merge coordination. W2 owns migrations.
 
+## Agent context and living docs
+
+Read the applicable area guide before working: [apps](apps/AGENTS.md), [backend](backend/AGENTS.md), [packages](packages/AGENTS.md), [examples](examples/AGENTS.md), [experiments](experiments/AGENTS.md), [skills](skills/AGENTS.md), [benchmarks](benchmarks/AGENTS.md), [infrastructure](infrastructure/AGENTS.md), [scripts](scripts/AGENTS.md), [contracts](contracts/AGENTS.md), and [docs](docs/AGENTS.md). Area guides inherit this file and link to more specific guides; local rules never weaken these invariants.
+
+At task start read [next steps](docs/NEXT_STEPS.md), the assigned [brief](docs/briefs/README.md), relevant contracts and only needed SPEC sections. For UI work also read [design](docs/DESIGN.md); consult [references](docs/REFERENCES.md) for sources and [Flagsmith evidence](docs/flagsmith-contract.md) for verified integration details.
+
+Before handoff update [next steps](docs/NEXT_STEPS.md) with completed work, verification, blockers and the exact next action. Add reusable verified findings to [learnings](docs/LEARNINGS.md), consequential decisions and reasons to [decisions](docs/DECISIONS.md), and relevant sources to [references](docs/REFERENCES.md). Separate observations, proposals and unverified claims; never include credentials. The lead owns `docs/`: parallel workers report updates in their handoff for lead integration instead of editing shared docs. Merge updates without erasing others' work.
+
+## Local provider configuration
+
+The operator maintains provider-specific names `GEMINI_BASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GROQ_API_KEY`, `GROQ_MODEL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `CPA_BASE_URL`, `CPA_API_KEY` and `CPA_MODEL`. CPA is the operator's private OpenAI-compatible endpoint. These names are operator configuration, not yet an implemented application interface. Never read `.env*` files or expose secrets; see [provider notes](docs/research/free-providers.md). Use a single model/provider for each measured experiment.
+
+## Engineering practice
+
+- State consequential assumptions and resolve ambiguity before implementation.
+- Prefer the smallest solution that satisfies the task; avoid speculative abstractions.
+- Change only relevant code and preserve unrelated work.
+- Define observable acceptance criteria and run appropriate checks; report failures and unverified behavior.
+
 ## Non-negotiable invariants
 
 - Flagsmith owns live allocation and native experiment state. Use real SDK exposures/conversions and same identity; no local bucketing for online experiment. Separate staging experiment and production rollout; active experiment can lock flag. Verify actual state and sample identity evaluations after mutations.
